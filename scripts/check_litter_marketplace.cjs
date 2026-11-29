@@ -52,7 +52,17 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         if(!suffix)main.set(c.jan,c);else assert.deepEqual(c,main.get(c.jan));
       }
       if(cards.length){
-        if(!suffix){const all=page.locator('[data-group-button][data-group="all"]');if(await all.count()&&await all.getAttribute('aria-pressed')!=='true')await all.click();}
+        async function selectAll(){
+          const all=page.locator('[data-group-button][data-group="all"]');
+          assert.equal(await all.count(),1,'All-materials filter is missing');
+          if(!(await all.isVisible())){
+            await page.locator('[data-other-conditions] > summary').click();
+          }
+          assert(await all.isVisible(),'All-materials filter is not visible after opening other conditions');
+          if(await all.getAttribute('aria-pressed')!=='true')await all.click();
+          assert.equal(await all.getAttribute('aria-pressed'),'true');
+        }
+        if(!suffix)await selectAll();
         assert(await page.locator('#litter-marketplace').isVisible());
         assert(await page.locator('[data-usage-input]').isVisible());
         await page.locator('[data-usage-input]').fill('15');
@@ -66,13 +76,14 @@ const groups=['','paper/','okara/','wood/','mineral/'];
           for(const o of c.offers){
             const link=card.locator('a[data-merchant="'+o.mall+'"]');
             assert((await link.boundingBox()).height>=44);
-            assert((await card.locator('[data-litter-mall-price="'+o.price+'"] [data-litter-mall-total]').first().innerText()).includes((sets*o.price).toLocaleString('ja-JP')+'円'));
+            assert((await link.locator('..').locator('[data-litter-mall-total]').innerText()).includes((sets*o.price).toLocaleString('ja-JP')+'円'));
           }
         }
         if(!suffix){
           await page.locator('[data-group-button][data-group="paper"]').click();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.filter(c=>c.group==='paper').length);
-          await page.locator('[data-group-button][data-group="all"]').click();
+          await selectAll();
+          assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
         }
         const card=page.locator('[data-litter-marketplace-jan]:visible').first();
         for(const mall of ['rakuten','yahoo']){
