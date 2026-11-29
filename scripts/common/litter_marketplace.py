@@ -66,8 +66,8 @@ def verified_rakuten(row, product, category):
     return product[0] in codes or target in product[7]
 
 
-def inspect(client, category, fetch_items):
-    report = {}
+def collect_exact(client, category, fetch_items):
+    pairs = []
     for product in PRODUCTS:
         jan, label, liters, group, _, _, _, paths = product
         raw = fetch_items(jan, pages=1)
@@ -77,7 +77,7 @@ def inspect(client, category, fetch_items):
         for row in raw:
             if type(row.get("price")) is int and 5 <= row["price"]/liters <= 10000 and verified_rakuten(row, product, category):
                 target = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
-                rakuten[target] = row["price"]
+                rakuten[target] = row
         yahoo = {}
         for hit in client.search(jan=jan, results=50):
             code, price, name = hit.get("code"), hit.get("price"), hit.get("name")
@@ -87,9 +87,17 @@ def inspect(client, category, fetch_items):
                 continue
             url = client.affiliate_link(hit)
             if url and identity({"name": name}, product, category):
-                yahoo[code] = price
+                yahoo[code] = hit
+        pairs.append((product, list(rakuten.values()), list(yahoo.values())))
+    return pairs
+
+
+def inspect(client, category, fetch_items):
+    report = {}
+    for product, rakuten, yahoo in collect_exact(client, category, fetch_items):
+        jan, _, liters, group, *_ = product
         report[jan] = {"material": group, "liters": liters, "rakuten_verified": len(rakuten),
                        "yahoo_verified": len(yahoo), "matched": bool(rakuten and yahoo),
-                       "rakuten_min_item_price": min(rakuten.values(), default=None),
-                       "yahoo_min_item_price": min(yahoo.values(), default=None)}
+                       "rakuten_min_item_price": min((row["price"] for row in rakuten), default=None),
+                       "yahoo_min_item_price": min((hit["price"] for hit in yahoo), default=None)}
     return report

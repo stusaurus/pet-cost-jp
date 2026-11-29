@@ -152,16 +152,51 @@
       mount.appendChild(container);
     }
 
+    function litterPurchase(liters, price, monthlyLiters) {
+      if (![liters, price, monthlyLiters].every(v => Number.isFinite(v) && v > 0)) return null;
+      // Round only the division's floating-point noise near an integer boundary.
+      const ratio = monthlyLiters / liters;
+      const nearest = Math.round(ratio);
+      const sets = Math.max(1, Math.abs(ratio - nearest) <= Number.EPSILON * Math.max(1, ratio) * 4 ? nearest : Math.ceil(ratio));
+      const payable = sets * price;
+      if (!Number.isSafeInteger(sets) || sets > 1000000 || !Number.isSafeInteger(payable)) return null;
+      return {sets, payable, remaining: Math.max(0, sets * liters - monthlyLiters)};
+    }
+    function updateLitterMarketplace() {
+      const section = $('#litter-marketplace');
+      if (!section || category !== 'cat-litter') return;
+      const cards = $$('[data-litter-marketplace-jan]', section);
+      let shown = 0;
+      for (const card of cards) {
+        card.hidden = Boolean(activeGroup && activeGroup !== 'all' && activeGroup !== card.dataset.litterMallGroup);
+        if (!card.hidden) shown++;
+        const liters = Number(card.dataset.litterMallLiters);
+        const offers = $$('[data-litter-mall-price]', card);
+        const plans = offers.map(o => litterPurchase(liters, Number(o.dataset.litterMallPrice), usage));
+        const valid = plans.length === 2 && plans.every(Boolean);
+        const plan = $('[data-litter-mall-plan]', card);
+        plan.hidden = !valid;
+        plan.textContent = valid ? '30日分：' + usage.toLocaleString('ja-JP', {maximumFractionDigits:6}) + 'L → ' +
+          plans[0].sets.toLocaleString('ja-JP') + '袋購入・残り' +
+          plans[0].remaining.toLocaleString('ja-JP', {maximumFractionDigits:6}) + 'L（商品代金の差 ' +
+          Math.abs(plans[0].payable - plans[1].payable).toLocaleString('ja-JP') + '円）' : '';
+        offers.forEach((o,i) => {
+          const total = $('[data-litter-mall-total]', o);
+          total.hidden = !valid;
+          total.textContent = valid ? '30日分の商品代金（送料未加算）：' + plans[i].payable.toLocaleString('ja-JP') + '円' : '';
+        });
+      }
+      $('[data-litter-marketplace-empty]', section).hidden = shown !== 0;
+    }
+
     function appendLitterPurchasePlan(mount, row) {
       // The entered L/month is a household observation, never a recommended usage rate.
       // An offer can contain multiple bags; one purchased set is not necessarily one bag.
       if (category !== 'cat-litter' || !row || !(usage > 0) ||
           !(quantity(row) > 0) || !(total(row) > 0)) return;
-      const sets = Math.ceil(usage / quantity(row));
-      const payable = sets * total(row);
-      if (!Number.isSafeInteger(sets) || sets < 1 || sets > 1000000 ||
-          !Number.isSafeInteger(payable)) return;
-      const remaining = Math.max(0, sets * quantity(row) - usage);
+      const purchase = litterPurchase(quantity(row), total(row), usage);
+      if (!purchase) return;
+      const {sets, payable, remaining} = purchase;
       const liters = value => value.toLocaleString('ja-JP', { maximumFractionDigits: 6 }) + 'L';
       const container = element('section', 'sheet-purchase-plan');
       container.dataset.litterPurchasePlan = '1';
@@ -269,6 +304,7 @@
         'です（掲載単価最小の商品との試算）。送料・購入セット単位・適合性を反映した支払総額ではありません。';
     }
     function updateUsage() {
+      updateLitterMarketplace();
       if (category === 'pet-sheets') {
         document.querySelectorAll('[data-usage-preset]').forEach(button => {
           const selected = Number(button.dataset.usagePreset) === usage;

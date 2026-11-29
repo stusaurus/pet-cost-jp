@@ -1,0 +1,108 @@
+const {chromium,webkit}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const base='https://stusaurus.github.io/pet-cost-jp/';
+const fixture=process.env.LITTER_QA_FIXTURE==='1';
+const root=path.resolve(__dirname,'..');
+const groups=['','paper/','okara/','wood/','mineral/'];
+(async()=>{
+ const results=[];
+ for(const [name,engine] of Object.entries({chromium,webkit})){
+  const browser=await engine.launch();
+  try{
+   for(const width of [320,390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},locale:'ja-JP'});
+    await context.addInitScript(()=>{window.__qaEvents=[];window.addEventListener('DOMContentLoaded',()=>{
+      window.gtag=(...a)=>window.__qaEvents.push(a);
+      document.addEventListener('click',e=>{if(e.target.closest('#litter-marketplace a[data-affiliate-link]'))e.preventDefault();},true);
+    });});
+    await context.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(fixture&&u.origin==='https://stusaurus.github.io'&&u.pathname.startsWith('/pet-cost-jp/')){
+        const rel=u.pathname.slice('/pet-cost-jp/'.length);
+        const f=path.resolve(root,'site',rel.endsWith('/')?rel+'index.html':rel);
+        if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
+        return route.abort();
+      }
+      if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
+      return route.abort();
+    });
+    const main=new Map();
+    for(const suffix of groups){
+      const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+      const response=await page.goto(base+'categories/cat-litter/'+suffix+'?test=1',{waitUntil:'domcontentloaded'});
+      assert.equal(response.status(),200);
+      const cards=await page.locator('[data-litter-marketplace-jan]').evaluateAll(nodes=>nodes.map(n=>({
+        jan:n.dataset.litterMarketplaceJan, group:n.dataset.litterMallGroup, liters:Number(n.dataset.litterMallLiters),
+        offers:[...n.querySelectorAll('[data-litter-mall-price]')].map(o=>{const a=o.querySelector('a');return {
+          price:Number(o.dataset.litterMallPrice),mall:a.dataset.merchant,href:a.href,metric:a.dataset.metric,unit:Number(a.dataset.unitPrice),id:a.dataset.itemId,
+          category:a.dataset.categoryId,rel:a.rel,source:a.dataset.conversionSource};})
+      })));
+      if(!suffix)assert(cards.length>0,'No fresh cat litter pairs');
+      else assert.deepEqual(cards.map(c=>c.jan),[...main.values()].filter(c=>c.group===suffix.slice(0,-1)).map(c=>c.jan));
+      if(fixture)assert.equal(cards.length,!suffix?5:suffix==='paper/'?2:1);
+      for(const c of cards){
+        assert.deepEqual(c.offers.map(o=>o.mall),['rakuten','yahoo']);
+        for(const o of c.offers){
+          assert.equal(o.id,c.jan);assert.equal(o.metric,'per_liter');assert.equal(o.category,'cat-litter');assert.equal(o.source,'marketplace_comparison');
+          assert(o.rel.includes('sponsored'));assert(Math.abs(o.unit-o.price/c.liters)<=.000051);
+          const url=new URL(o.href);assert.equal(url.protocol,'https:');
+          if(o.mall==='rakuten'){assert.equal(url.hostname,'hb.afl.rakuten.co.jp');assert.equal(new URL(url.searchParams.get('pc')).hostname,'item.rakuten.co.jp');}
+          else{assert.equal(url.hostname,'ck.jp.ap.valuecommerce.com');if(!fixture){assert.equal(url.searchParams.get('sid'),'3790024');assert.equal(url.searchParams.get('pid'),'892760229');}assert(['store.shopping.yahoo.co.jp','lohaco.yahoo.co.jp'].includes(new URL(url.searchParams.get('vc_url')).hostname));}
+        }
+        if(!suffix)main.set(c.jan,c);else assert.deepEqual(c,main.get(c.jan));
+      }
+      if(cards.length){
+        async function selectAll(){
+          const all=page.locator('[data-group-button][data-group="all"]');
+          assert.equal(await all.count(),1,'All-materials filter is missing');
+          if(!(await all.isVisible())){
+            await page.locator('[data-other-conditions] > summary').click();
+          }
+          assert(await all.isVisible(),'All-materials filter is not visible after opening other conditions');
+          if(await all.getAttribute('aria-pressed')!=='true')await all.click();
+          assert.equal(await all.getAttribute('aria-pressed'),'true');
+        }
+        if(!suffix)await selectAll();
+        assert(await page.locator('#litter-marketplace').isVisible());
+        assert(await page.locator('[data-usage-input]').isVisible());
+        await page.locator('[data-usage-input]').fill('15');
+        for(const c of cards){
+          const card=page.locator('[data-litter-marketplace-jan="'+c.jan+'"]');
+          assert(await card.isVisible());
+          const sets=Math.ceil(15/c.liters);
+          const plan=await card.locator('[data-litter-mall-plan]').innerText();
+          assert(plan.includes(sets+'袋購入'));
+          assert(plan.includes('残り'+(sets*c.liters-15)+'L'));
+          for(const o of c.offers){
+            const link=card.locator('a[data-merchant="'+o.mall+'"]');
+            assert((await link.boundingBox()).height>=44);
+            assert((await link.locator('..').locator('[data-litter-mall-total]').innerText()).includes((sets*o.price).toLocaleString('ja-JP')+'円'));
+          }
+        }
+        if(!suffix){
+          await page.locator('[data-group-button][data-group="paper"]').click();
+          assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.filter(c=>c.group==='paper').length);
+          await selectAll();
+          assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
+        }
+        const card=page.locator('[data-litter-marketplace-jan]:visible').first();
+        for(const mall of ['rakuten','yahoo']){
+          await card.locator('a[data-merchant="'+mall+'"]').click();
+          assert(await page.evaluate(m=>window.__qaEvents.some(e=>e[0]==='event'&&e[1]==='affiliate_click'&&e[2]?.merchant===m&&e[2]?.category_id==='cat-litter'&&e[2]?.operator_test==='1'),mall));
+        }
+        await page.locator('[data-usage-input]').fill('-1');
+        assert.equal(await page.locator('[data-litter-mall-total]:visible').count(),0);
+        await page.locator('[data-usage-input]').fill('15');
+        const dir=path.join(root,'audit-results','litter-marketplace',name);fs.mkdirSync(dir,{recursive:true});
+        await page.locator('#litter-marketplace').screenshot({path:path.join(dir,(suffix.replace('/','')||'all')+'-'+width+'.png')});
+      }
+      assert.equal(errors.length,0,errors.join(','));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow');
+      results.push({browser:name,width,page:suffix||'all',pairs:cards.length});await page.close();
+    }
+    await context.close();
+   }
+  }finally{await browser.close();}
+ }
+ console.log('LITTER_MARKETPLACE_AUDIT '+JSON.stringify(results));
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

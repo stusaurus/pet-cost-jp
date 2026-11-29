@@ -1,0 +1,88 @@
+"""Fresh same-JAN cat litter comparison, independent of Rakuten ranking."""
+import os
+from common.litter_marketplace import collect_exact
+from common.rakuten import fetch_items
+from common.yahoo_shopping import YahooShopping
+from sheet_marketplace_ui import CSS, CREDIT, esc, offer
+
+STYLE = CSS.replace("sheet-marketplace", "litter-marketplace")
+MATERIAL = {"paper": "紙系", "okara": "おから系", "wood": "木系", "mineral": "鉱物系"}
+
+
+def select_pairs(rows, client):
+    pairs = []
+    for product, rakuten, yahoo in rows:
+        jan, label, liters, group, _, _, source, _ = product
+        spec = (jan, group, liters, "", source)
+        offers = [[o for row in source_rows if (o := offer(mall, row, spec, client))]
+                  for mall, source_rows in (("rakuten", rakuten), ("yahoo", yahoo))]
+        if all(offers):
+            pairs.append((product, [min(items, key=lambda o: (o["price"], not o["free"], o["shop"], o["url"])) for items in offers]))
+    return pairs
+
+
+def render_offer(o):
+    mall = o["mall"]
+    label = "楽天市場" if mall == "rakuten" else "Yahoo!ショッピング"
+    price, liters = o["price"], o["count"]
+    shipping = "送料無料表示（地域条件は要確認）" if o["free"] else "送料・条件は販売店で確認"
+    return (f'<div class="sheet-mall-offer" data-litter-mall-price="{price}"><h4>{label}</h4><p>{esc(o["shop"])}</p>'
+            f'<p class="sheet-mall-price">{price:,}円</p><p>商品価格の1L単価 {price/liters:,.1f}円</p>'
+            f'<p>送料：{shipping}</p><p data-litter-mall-total hidden></p>'
+            f'<a data-affiliate-link data-merchant="{mall}" data-category-id="cat-litter" '
+            f'data-item-id="{esc(o["jan"])}" data-item-name="{esc(o["name"])}" data-metric="per_liter" '
+            f'data-unit-price="{price/liters:.4f}" data-position="1" data-conversion-source="marketplace_comparison" '
+            f'href="{esc(o["url"])}" target="_blank" rel="nofollow sponsored noopener">{label}で確認</a></div>')
+
+
+def render(pairs, updated, group=None):
+    cards = []
+    for product, offers in pairs:
+        jan, label, liters, material, _, _, source, _ = product
+        if group and group != material:
+            continue
+        a, b = offers
+        diff = abs(a["price"] - b["price"])
+        note = "商品価格は同額" if not diff else f'商品価格では{"楽天市場" if a["price"] < b["price"] else "Yahoo!ショッピング"}が{diff:,}円低い'
+        cards.append(f'<article class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-liters="{liters:g}" data-litter-mall-group="{material}">'
+                     f'<h3>{esc(label)} {liters:g}L（{MATERIAL[material]}・1袋）</h3>'
+                     f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
+                     '<div class="sheet-mall-offers">' + "".join(render_offer(o) for o in offers)
+                     + f'</div><p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
+    if not cards:
+        return ""
+    return ('<section class="section" id="litter-marketplace" aria-labelledby="litter-marketplace-heading">'
+            '<h2 id="litter-marketplace-heading">同じ猫砂を楽天・Yahoo!で比較</h2>'
+            '<p>JAN・容量を確認した同一商品1袋の、取得できた各モールの商品価格最小の販売店です。'
+            '素材やトイレ方式が異なる商品への買い替えを推奨するものではありません。</p>'
+            '<p class="sheet-mall-note"><a class="text-link" href="#litter-marketplace-usage">月間使用量を入力・変更</a>すると、各商品の30日分の袋数・余る量・商品代金も比較できます。</p>'
+            '<p data-litter-marketplace-empty hidden>選んだ素材には現在、同一JANの両モール比較がありません。</p>'
+            + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
+            '商品代金に送料・ポイント・クーポンは加算・反映していません。'
+            '複数袋注文時の送料・在庫・注文上限は販売店で確認してください。既存の楽天単価ランキングとは別の比較です。</p>'
+            f'<p class="sheet-mall-note">{CREDIT}</p></section>')
+
+
+def inject(page, section):
+    if not section:
+        return page
+    anchor = '<div class="condition-start" data-condition-start>'
+    nav = '<nav aria-label="このページでできること" class="results-bridge">'
+    panel = '<details class="usage-panel" data-usage-panel hidden>'
+    if any(page.count(x) != 1 for x in (anchor, nav, panel, "</head>")) or 'id="litter-marketplace"' in page:
+        raise ValueError("litter marketplace anchors")
+    page = page.replace(nav, nav + '<a class="text-link" href="#litter-marketplace">楽天・Yahoo!で同じ猫砂を比較 →</a>', 1)
+    page = page.replace(panel, '<details class="usage-panel" id="litter-marketplace-usage" data-usage-panel open>', 1)
+    page = page.replace("</head>", STYLE + "</head>", 1)
+    return page.replace(anchor, section + anchor, 1)
+
+
+def build_pairs(category):
+    try:
+        client = YahooShopping(os.getenv("YAHOO_APP_ID", ""), os.getenv("YAHOO_AFFILIATE_ID", ""))
+        pairs = select_pairs(collect_exact(client, category, fetch_items), client)
+    except Exception:
+        print("Cat litter marketplace unavailable; Rakuten comparison preserved.")
+        return []
+    print("Cat litter marketplace verified pairs:", len(pairs))
+    return pairs
