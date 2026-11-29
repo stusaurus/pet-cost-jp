@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from common.litter_marketplace import inspect
+from common.litter_marketplace import inspect, inspect_shipping
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 
@@ -17,7 +17,13 @@ def main():
         print("Cat litter marketplace diagnostic unavailable.")
         return 1
     print("LITTER_VERIFIED_OFFERS " + json.dumps(report, ensure_ascii=False, sort_keys=True))
-    print("Aggregate item prices only; shipping and address-specific checkout totals are not verified.")
+    try:
+        shipping_report = inspect_shipping(client, category, fetch_items)
+    except Exception:
+        print("Cat litter free-shipping diagnostic unavailable.")
+        return 1
+    print("LITTER_SHIPPING_PROBE " + json.dumps(shipping_report, ensure_ascii=False, sort_keys=True))
+    print("Shipping flags and caveat screening only; address-specific checkout totals and multi-bag shipping are not verified.")
     return 0
 
 

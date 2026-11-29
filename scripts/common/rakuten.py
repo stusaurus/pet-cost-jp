@@ -48,7 +48,7 @@ def _open_json(req):
     raise RuntimeError("Rakuten API retry loop exhausted")
 
 
-def fetch_items(keyword: str, pages: int = 2, hits: int = 30, shop_code: str = ''):
+def fetch_items(keyword: str, pages: int = 2, hits: int = 30, shop_code: str = '', *, free_only: bool = False):
     app_id = os.environ.get("RAKUTEN_APPLICATION_ID")
     access_key = os.environ.get("RAKUTEN_ACCESS_KEY")
     affiliate_id = os.environ.get("RAKUTEN_AFFILIATE_ID", "")
@@ -67,6 +67,8 @@ def fetch_items(keyword: str, pages: int = 2, hits: int = 30, shop_code: str = '
             "availability": 1,
             "field": 0,
         }
+        if free_only:
+            params["postageFlag"] = 1  # Search filter: postage included only.
         if affiliate_id:
             params["affiliateId"] = affiliate_id
         if shop_code:
