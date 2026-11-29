@@ -1,0 +1,50 @@
+name: Cat litter marketplace card audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tests/test_litter_marketplace*.py'
+      - '.github/workflows/litter-marketplace-audit.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and deploy pet-cost-jp"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: npm install --prefix /tmp/litter-qa --no-audit --no-fund playwright@1.56.1
+      - name: Prepare unpublished fixture
+        if: github.event_name == 'pull_request'
+        run: |
+          python scripts/build_site.py --reuse-data
+          python scripts/prepare_litter_marketplace_qa_fixture.py
+      - name: Check litter marketplace and monthly purchase arithmetic
+        env:
+          NODE_PATH: /tmp/litter-qa/node_modules
+          LITTER_QA_FIXTURE: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+        run: node scripts/check_litter_marketplace.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: litter-marketplace-card-screenshots
+          path: audit-results/litter-marketplace/
+          retention-days: 14
