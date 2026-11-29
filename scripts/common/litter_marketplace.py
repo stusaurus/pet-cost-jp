@@ -3,7 +3,7 @@ import re
 from urllib.parse import urlsplit, parse_qs
 from common.engine import category_matches
 from common.quantity import normalize_text, parse_liters
-from common.sheet_marketplace import rakuten_link
+from common.sheet_marketplace import rakuten_link, free_shipping
 
 IRIS = "https://www.irisohyama.co.jp/products/pet-supplies-pet-food/cat-sand/"
 # Manufacturer JAN, title, nominal contents in liters, material, name/model, source,
@@ -66,20 +66,24 @@ def verified_rakuten(row, product, category):
     return product[0] in codes or target in product[7]
 
 
-def collect_exact(client, category, fetch_items):
+def collect_exact(client, category, fetch_items, *, free_only=False):
     pairs = []
     for product in PRODUCTS:
         jan, label, liters, group, _, _, _, paths = product
-        raw = fetch_items(jan, pages=1)
-        for shop in sorted({p.split("/")[1] for p in paths}):
-            raw += fetch_items(f"{label} {liters:g}L", pages=1, shop_code=shop)
+        if free_only:
+            raw = fetch_items(jan, pages=1, free_only=True)
+        else:
+            raw = fetch_items(jan, pages=1)
+            for shop in sorted({p.split("/")[1] for p in paths}):
+                raw += fetch_items(f"{label} {liters:g}L", pages=1, shop_code=shop)
         rakuten = {}
         for row in raw:
             if type(row.get("price")) is int and 5 <= row["price"]/liters <= 10000 and verified_rakuten(row, product, category):
                 target = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
                 rakuten[target] = row
         yahoo = {}
-        for hit in client.search(jan=jan, results=50):
+        hits = client.search(jan=jan, results=50, shipping="free") if free_only else client.search(jan=jan, results=50)
+        for hit in hits:
             code, price, name = hit.get("code"), hit.get("price"), hit.get("name")
             if (hit.get("janCode") != jan or hit.get("inStock") is not True
                     or hit.get("condition") != "new" or not isinstance(code, str)
@@ -100,4 +104,27 @@ def inspect(client, category, fetch_items):
                        "yahoo_verified": len(yahoo), "matched": bool(rakuten and yahoo),
                        "rakuten_min_item_price": min((row["price"] for row in rakuten), default=None),
                        "yahoo_min_item_price": min((hit["price"] for hit in yahoo), default=None)}
+    return report
+
+
+def inspect_shipping(client, category, fetch_items):
+    """Read-only filtered search; flags are not address-specific checkout quotes."""
+    report = {}
+    for product, rakuten, yahoo in collect_exact(client, category, fetch_items, free_only=True):
+        r = [x for x in rakuten if type(x.get("postage_flag")) is int and x["postage_flag"] == 0]
+        y = [x for x in yahoo if isinstance(x.get("shipping"), dict)
+             and type(x["shipping"].get("code")) is int and x["shipping"]["code"] == 2]
+        r_safe = [x for x in r if free_shipping(x["name"])]
+        y_safe = [x for x in y if free_shipping(" ".join(str(x.get(k) or "") for k in ("name", "description", "headline")))]
+        report[product[0]] = {
+            "rakuten_exact": len(rakuten), "yahoo_exact": len(yahoo),
+            "rakuten_free_flag": len(r), "yahoo_free_flag": len(y),
+            "rakuten_no_caveat_in_title": len(r_safe), "yahoo_no_caveat_in_text": len(y_safe),
+            "rakuten_min_free_flag_price": min((x["price"] for x in r), default=None),
+            "yahoo_min_free_flag_price": min((x["price"] for x in y), default=None),
+            "rakuten_min_candidate_price": min((x["price"] for x in r_safe), default=None),
+            "yahoo_min_candidate_price": min((x["price"] for x in y_safe), default=None),
+            "both_candidate": bool(r_safe and y_safe),
+            "checkout_total_verified": False,
+        }
     return report
