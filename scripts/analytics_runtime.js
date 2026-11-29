@@ -187,7 +187,7 @@
         });
         const shippingPanel = $('[data-litter-shipping-panel]', card);
         if (shippingPanel) {
-          const fields = $('[data-litter-shipping]', shippingPanel);
+          const fields = $$('[data-litter-shipping]', shippingPanel);
           const result = $('[data-litter-shipping-result]', shippingPanel);
           const quantityKey = valid ? String(plans[0].sets) : '';
           if (shippingPanel.dataset.quantityKey !== quantityKey) {
@@ -725,7 +725,7 @@
     $('[data-calculator]')?.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
     $('[data-usage-form]')?.addEventListener('submit', event => { event.preventDefault(); setUsage(true); });
     $('[data-usage-input]')?.addEventListener('input', () => setUsage(false));
-    $('[data-litter-shipping]').forEach(input => input.addEventListener('input', updateLitterMarketplace));
+    $$('[data-litter-shipping]').forEach(input => input.addEventListener('input', updateLitterMarketplace));
     $('[data-litter-current-unit-price]')?.addEventListener('input', updateLitterSwitch);
     $('[data-litter-current-pack-liters]')?.addEventListener('input', updateLitterSwitch);
     $('[data-litter-current-pack-price]')?.addEventListener('input', updateLitterSwitch);
