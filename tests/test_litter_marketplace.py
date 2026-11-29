@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from common.litter_marketplace import PRODUCTS, identity, verified_rakuten, inspect
+from common.litter_marketplace import PRODUCTS, identity, verified_rakuten, inspect, inspect_shipping
 
 CATEGORY = next(c for c in json.loads((ROOT/"config/categories.json").read_text()) if c["id"] == "cat-litter")
 
@@ -67,3 +67,32 @@ class LitterMarketplaceTests(unittest.TestCase):
         self.assertEqual(result[p[0]]["yahoo_verified"],1)
         self.assertTrue(result[p[0]]["matched"])
         self.assertFalse(result[PRODUCTS[1][0]]["matched"])
+
+
+    def test_filtered_shipping_probe_does_not_claim_checkout_totals(self):
+        p = PRODUCTS[0]
+        r = row("アイリスオーヤマ 紙の猫砂 KMN-70N 7L", p[7][0])
+        good = {"code":"s_a", "name":r["name"], "janCode":p[0], "price":650,
+                "condition":"new", "inStock":True, "shipping":{"code":2}}
+        class Client:
+            def search(self, jan, results, shipping):
+                assert shipping == "free"
+                return [good, {**good,"code":"s_b","shipping":{"code":3}},
+                        {**good,"code":"s_c","description":"北海道は別途送料"},
+                        {**good,"code":"s_d","name":r["name"]+" 6袋"}]
+            def affiliate_link(self, hit):
+                return "https://example.invalid/qa"
+        def fetch(keyword, pages, *, free_only):
+            assert free_only is True
+            return [{**r,"postage_flag":0},
+                    {**row(r["name"]+" 北海道別途送料", "/unknown/"+p[0]), "name":r["name"]+" "+p[0]+" 北海道別途送料","postage_flag":0},
+                    {**row(r["name"]+" "+p[0], "/other/"+p[0]), "postage_flag":1}]
+        report = inspect_shipping(Client(),CATEGORY,fetch)
+        first = report[p[0]]
+        self.assertEqual(first["rakuten_free_flag"],2)
+        self.assertEqual(first["yahoo_free_flag"],2)
+        self.assertEqual(first["rakuten_no_caveat_in_title"],1)
+        self.assertEqual(first["yahoo_no_caveat_in_text"],1)
+        self.assertTrue(first["both_candidate"])
+        self.assertFalse(first["checkout_total_verified"])
+        self.assertFalse(report[PRODUCTS[1][0]]["both_candidate"])
