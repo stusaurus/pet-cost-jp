@@ -128,3 +128,66 @@ def inspect_shipping(client, category, fetch_items):
             "checkout_total_verified": False,
         }
     return report
+
+
+def multipack_count(row, product, category):
+    """Explicit per-bag volume and pack count; reject ambiguous or selectable bundles."""
+    title = normalize_text(row.get("name", ""))
+    if re.search(r"単品|ばら売り|選べ|選択|アソート|おまけ|お試し|混合|組み合わせ|旧品|旧パッケージ", title):
+        return None
+    pattern = r"(?<![\d.])(\d+(?:\.\d+)?)\s*l\s*(?:入り|入)?\s*x\s*([2-9]|1[0-2])\s*袋(?:セット)?"
+    matches = list(re.finditer(pattern, title))
+    if len(matches) != 1:
+        return None
+    m = matches[0]
+    liters, count = float(m.group(1)), int(m.group(2))
+    if liters != product[2]:
+        return None
+    parsed = parse_liters(title)
+    if not parsed or parsed["quantity"] != liters * count or parsed["confidence"] < .9:
+        return None
+    # Only remove the one explicit pack expression, not other quantity claims.
+    single = title[:m.start()] + f"{liters:g}l" + title[m.end():]
+    if not identity({"name": single}, product, category):
+        return None
+    return count
+
+
+def inspect_multipacks(client, category, fetch_items):
+    """Diagnostic only; exact unit JAN + explicit identical bag count, never checkout totals."""
+    report = {}
+    for product in PRODUCTS:
+        jan, label, liters, *_ = product
+        r = {}
+        y = {}
+        for row in fetch_items(f"{label} {liters:g}L セット", pages=1):
+            name = normalize_text(row.get("name", ""))
+            codes = set(re.findall(r"(?<!\d)\d{13}(?!\d)", name))
+            count = multipack_count(row, product, category)
+            price = row.get("price")
+            # The reviewed single-bag seller paths cannot establish multipack identity.
+            if not count or codes != {jan} or not rakuten_link(row) or type(price) is not int or not 5 <= price/(liters*count) <= 10000:
+                continue
+            target = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
+            r[target] = (count, price)
+        for hit in client.search(query=f"{label} {liters:g}L セット", results=50):
+            count = multipack_count(hit, product, category)
+            code, price = hit.get("code"), hit.get("price")
+            if (not count or hit.get("janCode") != jan or not isinstance(code, str)
+                    or hit.get("condition") != "new" or hit.get("inStock") is not True
+                    or type(price) is not int or not 5 <= price/(liters*count) <= 10000
+                    or not client.affiliate_link(hit)):
+                continue
+            y[code] = (count, price)
+        sizes = sorted({n for n, _ in r.values()} | {n for n, _ in y.values()})
+        report[jan] = {}
+        for n in sizes:
+            rp = [price for count, price in r.values() if count == n]
+            yp = [price for count, price in y.values() if count == n]
+            report[jan][str(n)] = {
+                "total_liters": liters*n, "rakuten_verified": len(rp), "yahoo_verified": len(yp),
+                "rakuten_min_item_price": min(rp, default=None),
+                "yahoo_min_item_price": min(yp, default=None), "matched": bool(rp and yp),
+                "checkout_total_verified": False,
+            }
+    return report
