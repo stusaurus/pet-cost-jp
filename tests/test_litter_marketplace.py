@@ -172,3 +172,15 @@ class LitterMarketplaceTests(unittest.TestCase):
         self.assertFalse(identity({"name":"猫砂 脱臭ペーパーフレッシュ PFC-7L 7L"},p,CATEGORY))
         p = CANDIDATE_PRODUCTS[-1]
         self.assertFalse(identity({"name":"ガッチリ固まる猫砂 GN-8 KFAG-80 8L"},p,CATEGORY))
+
+
+    def test_candidate_reviewed_paths_still_require_single_bag_and_correct_model(self):
+        for p in CANDIDATE_PRODUCTS:
+            title = f"猫砂 {p[1]} {p[2]:g}L"
+            for path in p[7]:
+                self.assertTrue(verified_rakuten(row(title,path),p,CATEGORY))
+                for suffix in ("×2袋"," 2個セット"," 選べる"," "+PRODUCTS[0][0]):
+                    self.assertFalse(verified_rakuten(row(title+suffix,path),p,CATEGORY))
+        # A retailer URL containing a unit JAN can still sell two bags.
+        p = next(x for x in CANDIDATE_PRODUCTS if x[0]=="4905009998449")
+        self.assertFalse(verified_rakuten(row("ガッチリ固まる猫砂 Ag+ GN-7 7L×2袋 "+p[0],"/hc7/"+p[0]),p,CATEGORY))
