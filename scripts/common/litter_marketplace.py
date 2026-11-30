@@ -23,7 +23,7 @@ PRODUCTS = (
 
 
 # Manufacturer-confirmed candidate JANs; diagnostic only until both malls are verified.
-# No seller paths are assumed for these new products.
+# Reviewed single-bag paths are scoped to the exact product; API availability is checked afresh.
 CANDIDATE_PRODUCTS = (
     ("4967576469753", "ペーパーフレッシュ PFC-7L", 7, "paper", "ペーパーフレッシュ", "pfc-7l",
      IRIS+"kamisuna/paper-fresh", ("/ec-current/4967576469753", "/kurashikenkou/283209")),
