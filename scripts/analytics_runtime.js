@@ -185,6 +185,43 @@
           total.hidden = !valid;
           total.textContent = valid ? '30日分の商品代金（送料未加算）：' + plans[i].payable.toLocaleString('ja-JP') + '円' : '';
         });
+        const shippingPanel = $('[data-litter-shipping-panel]', card);
+        if (shippingPanel) {
+          const fields = $$('[data-litter-shipping]', shippingPanel);
+          const result = $('[data-litter-shipping-result]', shippingPanel);
+          const quantityKey = valid ? String(plans[0].sets) : '';
+          if (shippingPanel.dataset.quantityKey !== quantityKey) {
+            fields.forEach(input => { input.value = ''; input.removeAttribute('aria-invalid'); });
+            shippingPanel.dataset.quantityKey = quantityKey;
+          }
+          shippingPanel.hidden = !valid;
+          if (!valid) {
+            result.textContent = '';
+            shippingPanel.open = false;
+          } else {
+            const parsed = fields.map(input => {
+              const raw = input.value.trim();
+              const ok = /^[0-9]{1,7}$/.test(raw);
+              input.setAttribute('aria-invalid', String(raw !== '' && !ok));
+              return ok ? Number(raw) : null;
+            });
+            const yen = value => value.toLocaleString('ja-JP') + '円';
+            if (fields.length !== 2 || parsed.some(v => v === null)) {
+              result.textContent = fields.some(input => input.getAttribute('aria-invalid') === 'true')
+                ? '送料は0〜9,999,999円の整数で入力してください。'
+                : '両方の注文送料が分かると、送料込みの試算を表示します。';
+            } else {
+              const totals = plans.map((p,i) => p.payable + parsed[i]);
+              if (!totals.every(Number.isSafeInteger)) {
+                result.textContent = '金額が大きすぎるため試算できません。';
+              } else {
+                const delta = totals[0] - totals[1];
+                const verdict = delta === 0 ? '同額' : (delta < 0 ? '楽天市場' : 'Yahoo!ショッピング') + 'が' + yen(Math.abs(delta)) + '低い';
+                result.textContent = '入力送料込みの試算：楽天 ' + yen(totals[0]) + ' ／ Yahoo! ' + yen(totals[1]) + '。' + verdict + '（表示中の2販売店のみ・入力値による試算）';
+              }
+            }
+          }
+        }
       }
       $('[data-litter-marketplace-empty]', section).hidden = shown !== 0;
     }
@@ -688,6 +725,7 @@
     $('[data-calculator]')?.addEventListener('submit', event => { event.preventDefault(); calculate(true); });
     $('[data-usage-form]')?.addEventListener('submit', event => { event.preventDefault(); setUsage(true); });
     $('[data-usage-input]')?.addEventListener('input', () => setUsage(false));
+    $$('[data-litter-shipping]').forEach(input => input.addEventListener('input', updateLitterMarketplace));
     $('[data-litter-current-unit-price]')?.addEventListener('input', updateLitterSwitch);
     $('[data-litter-current-pack-liters]')?.addEventListener('input', updateLitterSwitch);
     $('[data-litter-current-pack-price]')?.addEventListener('input', updateLitterSwitch);

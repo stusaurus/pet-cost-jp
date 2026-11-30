@@ -48,7 +48,13 @@ def render(pairs, updated, group=None):
                      f'<h3>{esc(label)} {liters:g}L（{MATERIAL[material]}・1袋）</h3>'
                      f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
                      '<div class="sheet-mall-offers">' + "".join(render_offer(o) for o in offers)
-                     + f'</div><p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
+                     + '</div><details data-litter-shipping-panel hidden><summary>送料を含めて比較する（任意）</summary>'
+                     '<p class="sheet-mall-note">上の必要袋数を注文した場合の、各販売店で確認した注文全体の送料を入力してください。送料無料を確認した場合は0円。未確認なら空欄のままにしてください。袋数が変わると入力をリセットします。</p>'
+                     '<div class="sheet-mall-offers">'
+                     '<label>楽天の注文送料（円）<input class="input" style="width:100%;min-width:0;box-sizing:border-box" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-litter-shipping="rakuten" placeholder="未確認"></label>'
+                     '<label>Yahoo!の注文送料（円）<input class="input" style="width:100%;min-width:0;box-sizing:border-box" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-litter-shipping="yahoo" placeholder="未確認"></label>'
+                     '</div><p class="sheet-mall-note" data-litter-shipping-result role="status" aria-live="polite"></p></details>'
+                     + f'<p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
     if not cards:
         return ""
     return ('<section class="section" id="litter-marketplace" aria-labelledby="litter-marketplace-heading">'
@@ -58,7 +64,7 @@ def render(pairs, updated, group=None):
             '<p class="sheet-mall-note"><a class="text-link" href="#litter-marketplace-usage">月間使用量を入力・変更</a>すると、各商品の30日分の袋数・余る量・商品代金も比較できます。</p>'
             '<p data-litter-marketplace-empty hidden>選んだ素材には現在、同一JANの両モール比較がありません。</p>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
-            '商品代金に送料・ポイント・クーポンは加算・反映していません。'
+            '表示の商品代金に送料・ポイント・クーポンは加算・反映していません。任意の送料入力による試算は、表示中の2販売店のみが対象です。'
             '複数袋注文時の送料・在庫・注文上限は販売店で確認してください。既存の楽天単価ランキングとは別の比較です。</p>'
             f'<p class="sheet-mall-note">{CREDIT}</p></section>')
 
