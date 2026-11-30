@@ -22,6 +22,24 @@ PRODUCTS = (
 )
 
 
+# Manufacturer-confirmed candidate JANs; diagnostic only until both malls are verified.
+# No seller paths are assumed for these new products.
+CANDIDATE_PRODUCTS = (
+    ("4967576469753", "ペーパーフレッシュ PFC-7L", 7, "paper", "ペーパーフレッシュ", "pfc-7l",
+     IRIS+"kamisuna/paper-fresh", ()),
+    ("4967576469760", "ペーパーフレッシュ PFC-14L", 14, "paper", "ペーパーフレッシュ", "pfc-14l",
+     IRIS+"kamisuna/paper-fresh", ()),
+    ("4967576469777", "ペーパーフレッシュ PFC-18L", 18, "paper", "ペーパーフレッシュ", "pfc-18l",
+     IRIS+"kamisuna/paper-fresh", ()),
+    ("4905009373529", "脱臭ペーパーフレッシュ DPF-70", 7, "paper", "脱臭ペーパーフレッシュ", "dpf-70",
+     IRIS+"kamisuna/deodorizing-paper-fresh", ()),
+    ("4905009998449", "ガッチリ固まる猫砂Ag+ GN-7", 7, "mineral", "ガッチリ固まる猫砂", "gn-7",
+     IRIS+"mineral-sand/gacchirikatamaru-cat-sand", ()),
+    ("4905009776115", "ガッチリ固まる猫砂Ag+ GN-8", 8, "mineral", "ガッチリ固まる猫砂", "gn-8",
+     IRIS+"mineral-sand/gacchirikatamaru-cat-sand", ()),
+)
+
+
 def identity(row, product, category):
     jan, _, liters, group, marker, model, _, _ = product
     title = normalize_text(row.get("name", ""))
@@ -43,13 +61,18 @@ def identity(row, product, category):
     qty = parse_liters(re.sub(r"(?<!\d)1\s*袋", "", title))
     if not qty or qty["quantity"] != liters or qty["confidence"] < .9:
         return False
-    models = set(re.findall(r"(?<![a-z0-9])(?:p?kmn|ocn|hkt|kfag)-\d+[a-z]*(?![a-z0-9])", title))
+    models = set(re.findall(r"(?<![a-z0-9])(?:p?kmn|ocn|hkt|kfag|pfc|dpf|gn)-\d+[a-z]*(?![a-z0-9])", title))
     allowed_models = {model, "ocn-70"} if jan == "4905009714346" else {model}
     if models and not models <= allowed_models:
         return False
     if marker not in title:
         return False
-    if group == "mineral" and not (model in models or ("フレッシュ" in title and ("ag+" in title or "銀イオン" in title))):
+    if product in CANDIDATE_PRODUCTS:
+        if model not in models or "スタンド" in title:
+            return False
+        if model.startswith("pfc-") and "脱臭ペーパーフレッシュ" in title:
+            return False
+    if group == "mineral" and model == "kfag-80" and not (model in models or ("フレッシュ" in title and ("ag+" in title or "銀イオン" in title))):
         return False
     if group == "paper" and any(x in title for x in ("おから", "ベントナイト", "木製", "シリカ")):
         return False
@@ -66,9 +89,9 @@ def verified_rakuten(row, product, category):
     return product[0] in codes or target in product[7]
 
 
-def collect_exact(client, category, fetch_items, *, free_only=False):
+def collect_exact(client, category, fetch_items, *, free_only=False, products=PRODUCTS):
     pairs = []
-    for product in PRODUCTS:
+    for product in products:
         jan, label, liters, group, _, _, _, paths = product
         if free_only:
             raw = fetch_items(jan, pages=1, free_only=True)
@@ -96,9 +119,9 @@ def collect_exact(client, category, fetch_items, *, free_only=False):
     return pairs
 
 
-def inspect(client, category, fetch_items):
+def inspect(client, category, fetch_items, *, products=PRODUCTS):
     report = {}
-    for product, rakuten, yahoo in collect_exact(client, category, fetch_items):
+    for product, rakuten, yahoo in collect_exact(client, category, fetch_items, products=products):
         jan, _, liters, group, *_ = product
         report[jan] = {"material": group, "liters": liters, "rakuten_verified": len(rakuten),
                        "yahoo_verified": len(yahoo), "matched": bool(rakuten and yahoo),
