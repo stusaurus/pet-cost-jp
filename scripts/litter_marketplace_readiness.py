@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from common.litter_marketplace import inspect, inspect_shipping, inspect_multipacks
+from common.litter_marketplace import inspect, inspect_shipping, inspect_multipacks, CANDIDATE_PRODUCTS
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 
@@ -30,6 +30,12 @@ def main():
         print("Cat litter multipack diagnostic unavailable.")
         return 1
     print("LITTER_MULTIPACK_PROBE " + json.dumps(pack_report, ensure_ascii=False, sort_keys=True))
+    try:
+        new_report = inspect(client, category, fetch_items, products=CANDIDATE_PRODUCTS)
+    except Exception:
+        print("Cat litter new JAN diagnostic unavailable.")
+        return 1
+    print("LITTER_NEW_JAN_PROBE " + json.dumps(new_report, ensure_ascii=False, sort_keys=True))
     return 0
 
 
