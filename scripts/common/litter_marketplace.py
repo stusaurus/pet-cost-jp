@@ -153,6 +153,15 @@ def multipack_count(row, product, category):
     return count
 
 
+# Independently checked seller page: exact unit JAN, manufacturer/model and pack count.
+# The path is valid only for this JAN and pack count, never for a single bag.
+REVIEWED_MULTIPACK_TARGETS = {
+    ("4905009778515", 6): ("/chanet/266388",),
+    ("4905009869466", 2): ("/chanet3980/285115",),
+    ("4990968215744", 4): ("/chanet/266417",),
+}
+
+
 def inspect_multipacks(client, category, fetch_items):
     """Diagnostic only; exact unit JAN + explicit identical bag count, never checkout totals."""
     report = {}
@@ -160,15 +169,22 @@ def inspect_multipacks(client, category, fetch_items):
         jan, label, liters, *_ = product
         r = {}
         y = {}
-        for row in fetch_items(f"{label} {liters:g}L セット", pages=1):
+        raw = fetch_items(f"{label} {liters:g}L セット", pages=1)
+        shops = sorted({path.split("/")[1] for (j, n), paths in REVIEWED_MULTIPACK_TARGETS.items()
+                        if j == jan for path in paths})
+        for shop in shops:
+            raw += fetch_items(f"{label} {liters:g}L", pages=1, shop_code=shop)
+        for row in raw:
             name = normalize_text(row.get("name", ""))
             codes = set(re.findall(r"(?<!\d)\d{13}(?!\d)", name))
             count = multipack_count(row, product, category)
             price = row.get("price")
-            # The reviewed single-bag seller paths cannot establish multipack identity.
-            if not count or codes != {jan} or not rakuten_link(row) or type(price) is not int or not 5 <= price/(liters*count) <= 10000:
+            # Neither a search keyword nor a single-bag path is multipack evidence.
+            if not count or (codes and codes != {jan}) or not rakuten_link(row) or type(price) is not int or not 5 <= price/(liters*count) <= 10000:
                 continue
             target = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
+            if codes != {jan} and target not in REVIEWED_MULTIPACK_TARGETS.get((jan, count), ()):
+                continue
             r[target] = (count, price)
         for hit in client.search(query=f"{label} {liters:g}L セット", results=50):
             count = multipack_count(hit, product, category)
