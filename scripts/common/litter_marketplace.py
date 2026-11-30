@@ -23,20 +23,20 @@ PRODUCTS = (
 
 
 # Manufacturer-confirmed candidate JANs; diagnostic only until both malls are verified.
-# No seller paths are assumed for these new products.
+# Reviewed single-bag paths are scoped to the exact product; API availability is checked afresh.
 CANDIDATE_PRODUCTS = (
     ("4967576469753", "ペーパーフレッシュ PFC-7L", 7, "paper", "ペーパーフレッシュ", "pfc-7l",
-     IRIS+"kamisuna/paper-fresh", ()),
+     IRIS+"kamisuna/paper-fresh", ("/ec-current/4967576469753", "/kurashikenkou/283209")),
     ("4967576469760", "ペーパーフレッシュ PFC-14L", 14, "paper", "ペーパーフレッシュ", "pfc-14l",
-     IRIS+"kamisuna/paper-fresh", ()),
+     IRIS+"kamisuna/paper-fresh", ("/emedama/4967576469760", "/lock110/283210")),
     ("4967576469777", "ペーパーフレッシュ PFC-18L", 18, "paper", "ペーパーフレッシュ", "pfc-18l",
-     IRIS+"kamisuna/paper-fresh", ()),
+     IRIS+"kamisuna/paper-fresh", ("/petworldone/283211",)),
     ("4905009373529", "脱臭ペーパーフレッシュ DPF-70", 7, "paper", "脱臭ペーパーフレッシュ", "dpf-70",
-     IRIS+"kamisuna/deodorizing-paper-fresh", ()),
+     IRIS+"kamisuna/deodorizing-paper-fresh", ("/chanet3980/254213", "/chanet/254213")),
     ("4905009998449", "ガッチリ固まる猫砂Ag+ GN-7", 7, "mineral", "ガッチリ固まる猫砂", "gn-7",
      IRIS+"mineral-sand/gacchirikatamaru-cat-sand", ()),
     ("4905009776115", "ガッチリ固まる猫砂Ag+ GN-8", 8, "mineral", "ガッチリ固まる猫砂", "gn-8",
-     IRIS+"mineral-sand/gacchirikatamaru-cat-sand", ()),
+     IRIS+"mineral-sand/gacchirikatamaru-cat-sand", ("/chanet/254210",)),
 )
 
 
