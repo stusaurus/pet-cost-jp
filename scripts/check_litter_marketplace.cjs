@@ -32,24 +32,27 @@ const groups=['','paper/','okara/','wood/','mineral/'];
       const response=await page.goto(base+'categories/cat-litter/'+suffix+'?test=1',{waitUntil:'domcontentloaded'});
       assert.equal(response.status(),200);
       const cards=await page.locator('[data-litter-marketplace-jan]').evaluateAll(nodes=>nodes.map(n=>({
-        jan:n.dataset.litterMarketplaceJan, group:n.dataset.litterMallGroup, liters:Number(n.dataset.litterMallLiters),
+        jan:n.dataset.litterMarketplaceJan, key:n.dataset.litterMallKey, packs:Number(n.dataset.litterMallPacks), group:n.dataset.litterMallGroup, liters:Number(n.dataset.litterMallLiters),
         offers:[...n.querySelectorAll('[data-litter-mall-price]')].map(o=>{const a=o.querySelector('a');return {
           price:Number(o.dataset.litterMallPrice),mall:a.dataset.merchant,href:a.href,metric:a.dataset.metric,unit:Number(a.dataset.unitPrice),id:a.dataset.itemId,
           category:a.dataset.categoryId,rel:a.rel,source:a.dataset.conversionSource};})
       })));
       if(!suffix)assert(cards.length>0,'No fresh cat litter pairs');
-      else assert.deepEqual(cards.map(c=>c.jan),[...main.values()].filter(c=>c.group===suffix.slice(0,-1)).map(c=>c.jan));
-      if(fixture)assert.equal(cards.length,!suffix?5:suffix==='paper/'?2:1);
+      else assert.deepEqual(cards.map(c=>c.key),[...main.values()].filter(c=>c.group===suffix.slice(0,-1)).map(c=>c.key));
+      if(fixture)assert.equal(cards.length,!suffix?8:suffix==='paper/'?3:suffix==='okara/'?1:2);
+      assert.equal(new Set(cards.map(c=>c.key)).size,cards.length);
       for(const c of cards){
         assert.deepEqual(c.offers.map(o=>o.mall),['rakuten','yahoo']);
         for(const o of c.offers){
-          assert.equal(o.id,c.jan);assert.equal(o.metric,'per_liter');assert.equal(o.category,'cat-litter');assert.equal(o.source,'marketplace_comparison');
+          assert.equal(o.id,c.key);assert.equal(o.metric,'per_liter');assert.equal(o.category,'cat-litter');assert.equal(o.source,'marketplace_comparison');
           assert(o.rel.includes('sponsored'));assert(Math.abs(o.unit-o.price/c.liters)<=.000051);
           const url=new URL(o.href);assert.equal(url.protocol,'https:');
           if(o.mall==='rakuten'){assert.equal(url.hostname,'hb.afl.rakuten.co.jp');assert.equal(new URL(url.searchParams.get('pc')).hostname,'item.rakuten.co.jp');}
           else{assert.equal(url.hostname,'ck.jp.ap.valuecommerce.com');if(!fixture){assert.equal(url.searchParams.get('sid'),'3790024');assert.equal(url.searchParams.get('pid'),'892760229');}assert(['store.shopping.yahoo.co.jp','lohaco.yahoo.co.jp'].includes(new URL(url.searchParams.get('vc_url')).hostname));}
         }
-        if(!suffix)main.set(c.jan,c);else assert.deepEqual(c,main.get(c.jan));
+        assert.equal(c.key,c.packs===1?c.jan:c.jan+'-'+c.packs+'pack');
+        assert(Number.isInteger(c.packs)&&c.packs>=1&&c.packs<=12);
+        if(!suffix)main.set(c.key,c);else assert.deepEqual(c,main.get(c.key));
       }
       if(cards.length){
         async function selectAll(){
@@ -67,11 +70,11 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         assert(await page.locator('[data-usage-input]').isVisible());
         await page.locator('[data-usage-input]').fill('15');
         for(const c of cards){
-          const card=page.locator('[data-litter-marketplace-jan="'+c.jan+'"]');
+          const card=page.locator('[data-litter-mall-key="'+c.key+'"]');
           assert(await card.isVisible());
           const sets=Math.ceil(15/c.liters);
           const plan=await card.locator('[data-litter-mall-plan]').innerText();
-          assert(plan.includes(sets+'袋購入'));
+          assert(plan.includes(c.packs===1?sets+'袋購入':sets+'セット購入（計'+(sets*c.packs)+'袋）'));
           assert(plan.includes('残り'+(sets*c.liters-15)+'L'));
           for(const o of c.offers){
             const link=card.locator('a[data-merchant="'+o.mall+'"]');
@@ -85,9 +88,8 @@ const groups=['','paper/','okara/','wood/','mineral/'];
           await selectAll();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
         }
-        const card=page.locator('[data-litter-marketplace-jan]:visible').first();
-        const awaitedJan=await card.getAttribute('data-litter-marketplace-jan');
-        const spec=cards.find(c=>c.jan===awaitedJan);
+        const spec=cards.find(c=>c.packs>1)||cards[0];
+        const card=page.locator('[data-litter-mall-key="'+spec.key+'"]');
         const shipping=card.locator('[data-litter-shipping-panel]');
         const rShip=shipping.locator('[data-litter-shipping="rakuten"]');
         const yShip=shipping.locator('[data-litter-shipping="yahoo"]');
@@ -111,7 +113,7 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         assert.equal(await rShip.getAttribute('aria-invalid'),'true');
         assert(!(await shipResult.innerText()).includes('入力送料込みの試算：'));
         await rShip.fill('0');
-        await page.locator('[data-usage-input]').fill('100');
+        await page.locator('[data-usage-input]').fill(String(Math.max(100,spec.liters*(sets+1))));
         assert.equal(await rShip.inputValue(),'');
         assert.equal(await yShip.inputValue(),'');
         await page.locator('[data-usage-input]').fill('15');
