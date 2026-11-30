@@ -1,6 +1,6 @@
 """Fresh same-JAN cat litter comparison, independent of Rakuten ranking."""
 import os
-from common.litter_marketplace import collect_exact, collect_multipacks
+from common.litter_marketplace import collect_exact, collect_multipacks, PUBLIC_CANDIDATES
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 from sheet_marketplace_ui import CSS, CREDIT, esc, offer
@@ -101,5 +101,10 @@ def build_pairs(category):
         pairs.extend(select_pairs([(p+(n,), r, y) for p,n,r,y in packs], client))
     except Exception:
         print("Cat litter multipack comparison unavailable; single-bag comparison preserved.")
+    # The additional single-bag candidates are isolated from the established eight specs.
+    try:
+        pairs.extend(select_pairs(collect_exact(client, category, fetch_items, products=PUBLIC_CANDIDATES), client))
+    except Exception:
+        print("Additional cat litter comparison unavailable; existing comparison preserved.")
     print("Cat litter marketplace verified pairs:", len(pairs))
     return pairs
