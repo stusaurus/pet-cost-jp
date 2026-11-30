@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from common.litter_marketplace import PRODUCTS, identity, verified_rakuten, inspect, inspect_shipping
+from common.litter_marketplace import PRODUCTS, identity, verified_rakuten, inspect, inspect_shipping, multipack_count, inspect_multipacks
 
 CATEGORY = next(c for c in json.loads((ROOT/"config/categories.json").read_text()) if c["id"] == "cat-litter")
 
@@ -96,3 +96,40 @@ class LitterMarketplaceTests(unittest.TestCase):
         self.assertTrue(first["both_candidate"])
         self.assertFalse(first["checkout_total_verified"])
         self.assertFalse(report[PRODUCTS[1][0]]["both_candidate"])
+
+
+    def test_multipack_requires_explicit_same_volume_and_bag_count(self):
+        p = PRODUCTS[0]
+        base = "アイリスオーヤマ 紙の猫砂 KMN-70N "
+        for n in (2, 3, 6, 12):
+            self.assertEqual(multipack_count({"name":base+f"7L×{n}袋"},p,CATEGORY),n)
+        for title in ("7L", "7kg×3袋", "8L×3袋", "7L 3袋", "7L×13袋",
+                      "7L×3袋 6袋", "7L×3袋 選べる", "7L×3袋 28L",
+                      "7L×3袋 単品", "7L×3袋 4905009714346", "7L×3袋 システムトイレ"):
+            self.assertIsNone(multipack_count({"name":base+title},p,CATEGORY),title)
+        self.assertIsNone(multipack_count({"name":base.replace("KMN-70N","PKMN-70N")+"7L×3袋"},p,CATEGORY))
+
+    def test_multipack_probe_matches_only_same_count_with_jan_evidence(self):
+        p = PRODUCTS[0]
+        base = "アイリスオーヤマ 紙の猫砂 KMN-70N 7L×"
+        r = row(base+"3袋 "+p[0], "/shop/pack3")
+        r6 = row(base+"6袋 "+p[0], "/shop/pack6")
+        y = {"code":"shop_pack3","name":base+"3袋","janCode":p[0],"price":1800,
+             "condition":"new","inStock":True}
+        class Client:
+            def search(self, query, results):
+                return [y,y,{**y,"code":"shop_pack4","name":base+"4袋"},
+                        {**y,"code":"bad_jan","janCode":PRODUCTS[1][0]},
+                        {**y,"code":"bad_stock","inStock":False}]
+            def affiliate_link(self,hit):
+                return "https://example.invalid/qa"
+        def fetch(keyword,pages):
+            return [r,r,r6,row(base+"4袋","/shop/nojan")]
+        report = inspect_multipacks(Client(),CATEGORY,fetch)[p[0]]
+        self.assertEqual(report["3"]["total_liters"],21)
+        self.assertEqual(report["3"]["rakuten_verified"],1)
+        self.assertEqual(report["3"]["yahoo_verified"],1)
+        self.assertTrue(report["3"]["matched"])
+        self.assertFalse(report["4"]["matched"])
+        self.assertFalse(report["6"]["matched"])
+        self.assertFalse(report["3"]["checkout_total_verified"])
