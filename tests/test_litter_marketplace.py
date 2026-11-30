@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from common.litter_marketplace import PRODUCTS, identity, verified_rakuten, inspect, inspect_shipping, multipack_count, inspect_multipacks
+from common.litter_marketplace import PRODUCTS, CANDIDATE_PRODUCTS, identity, verified_rakuten, inspect, inspect_shipping, multipack_count, inspect_multipacks
 
 CATEGORY = next(c for c in json.loads((ROOT/"config/categories.json").read_text()) if c["id"] == "cat-litter")
 
@@ -152,3 +152,23 @@ class LitterMarketplaceTests(unittest.TestCase):
         self.assertEqual(set(report), {"6"})
         self.assertEqual(report["6"]["rakuten_verified"], 1)
         self.assertIn(("ひのきでつくった猫砂 HKT-70 7L", "chanet"), calls)
+
+
+    def test_candidate_jans_models_and_variant_exclusion(self):
+        self.assertEqual(len(CANDIDATE_PRODUCTS), 6)
+        self.assertEqual(len({p[0] for p in PRODUCTS+CANDIDATE_PRODUCTS}), 11)
+        for p in CANDIDATE_PRODUCTS:
+            jan, label, liters, group, marker, model, source, paths = p
+            self.assertEqual((sum(int(d) * (1 if i % 2 == 0 else 3) for i,d in enumerate(jan[:-1])) + int(jan[-1])) % 10,0)
+            title = f"猫砂 {label} {liters:g}L"
+            self.assertTrue(identity({"name":title},p,CATEGORY),title)
+            self.assertFalse(identity({"name":f"猫砂 {marker} {liters:g}L"},p,CATEGORY))
+            self.assertFalse(identity({"name":title+" 2袋"},p,CATEGORY))
+            self.assertFalse(identity({"name":title+" スタンド"},p,CATEGORY))
+            self.assertFalse(verified_rakuten(row(title,"/unknown/123"),p,CATEGORY))
+            self.assertTrue(verified_rakuten(row(title+" "+jan,"/unknown/123"),p,CATEGORY))
+        p = CANDIDATE_PRODUCTS[0]
+        self.assertFalse(identity({"name":"猫砂 ペーパーフレッシュ PFC-7LS 7L"},p,CATEGORY))
+        self.assertFalse(identity({"name":"猫砂 脱臭ペーパーフレッシュ PFC-7L 7L"},p,CATEGORY))
+        p = CANDIDATE_PRODUCTS[-1]
+        self.assertFalse(identity({"name":"ガッチリ固まる猫砂 GN-8 KFAG-80 8L"},p,CATEGORY))
