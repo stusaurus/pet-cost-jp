@@ -162,9 +162,9 @@ REVIEWED_MULTIPACK_TARGETS = {
 }
 
 
-def inspect_multipacks(client, category, fetch_items):
-    """Diagnostic only; exact unit JAN + explicit identical bag count, never checkout totals."""
-    report = {}
+def collect_multipacks(client, category, fetch_items):
+    """Fresh verified offers grouped by unit JAN and explicit bag count."""
+    groups = []
     for product in PRODUCTS:
         jan, label, liters, *_ = product
         r = {}
@@ -185,7 +185,7 @@ def inspect_multipacks(client, category, fetch_items):
             target = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
             if codes != {jan} and target not in REVIEWED_MULTIPACK_TARGETS.get((jan, count), ()):
                 continue
-            r[target] = (count, price)
+            r[target] = (count, row)
         for hit in client.search(query=f"{label} {liters:g}L セット", results=50):
             count = multipack_count(hit, product, category)
             code, price = hit.get("code"), hit.get("price")
@@ -194,16 +194,25 @@ def inspect_multipacks(client, category, fetch_items):
                     or type(price) is not int or not 5 <= price/(liters*count) <= 10000
                     or not client.affiliate_link(hit)):
                 continue
-            y[code] = (count, price)
+            y[code] = (count, hit)
         sizes = sorted({n for n, _ in r.values()} | {n for n, _ in y.values()})
-        report[jan] = {}
         for n in sizes:
-            rp = [price for count, price in r.values() if count == n]
-            yp = [price for count, price in y.values() if count == n]
-            report[jan][str(n)] = {
-                "total_liters": liters*n, "rakuten_verified": len(rp), "yahoo_verified": len(yp),
-                "rakuten_min_item_price": min(rp, default=None),
-                "yahoo_min_item_price": min(yp, default=None), "matched": bool(rp and yp),
-                "checkout_total_verified": False,
-            }
+            groups.append((product, n, [row for count, row in r.values() if count == n],
+                           [hit for count, hit in y.values() if count == n]))
+    return groups
+
+
+def inspect_multipacks(client, category, fetch_items):
+    """Read-only diagnostics from the same verified offers used by the UI."""
+    report = {p[0]: {} for p in PRODUCTS}
+    for product, n, r, y in collect_multipacks(client, category, fetch_items):
+        jan, _, liters, *_ = product
+        rp = [row["price"] for row in r]
+        yp = [hit["price"] for hit in y]
+        report[jan][str(n)] = {
+            "total_liters": liters*n, "rakuten_verified": len(rp), "yahoo_verified": len(yp),
+            "rakuten_min_item_price": min(rp, default=None),
+            "yahoo_min_item_price": min(yp, default=None), "matched": bool(rp and yp),
+            "checkout_total_verified": False,
+        }
     return report
