@@ -1,6 +1,6 @@
 """Fresh same-JAN cat litter comparison, independent of Rakuten ranking."""
 import os
-from common.litter_marketplace import collect_exact
+from common.litter_marketplace import collect_exact, collect_multipacks
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 from sheet_marketplace_ui import CSS, CREDIT, esc, offer
@@ -12,8 +12,10 @@ MATERIAL = {"paper": "紙系", "okara": "おから系", "wood": "木系", "miner
 def select_pairs(rows, client):
     pairs = []
     for product, rakuten, yahoo in rows:
-        jan, label, liters, group, _, _, source, _ = product
-        spec = (jan, group, liters, "", source)
+        jan, label, liters, group, _, _, source, _ = product[:8]
+        packs = product[8] if len(product) == 9 else 1
+        item_id = jan if packs == 1 else f'{jan}-{packs}pack'
+        spec = (item_id, group, liters*packs, "", source)
         offers = [[o for row in source_rows if (o := offer(mall, row, spec, client))]
                   for mall, source_rows in (("rakuten", rakuten), ("yahoo", yahoo))]
         if all(offers):
@@ -38,30 +40,33 @@ def render_offer(o):
 def render(pairs, updated, group=None):
     cards = []
     for product, offers in pairs:
-        jan, label, liters, material, _, _, source, _ = product
+        jan, label, liters, material, _, _, source, _ = product[:8]
+        packs = product[8] if len(product) == 9 else 1
+        key = jan if packs == 1 else f'{jan}-{packs}pack'
+        title = f'{liters:g}L（{MATERIAL[material]}・1袋）' if packs == 1 else f'{liters:g}L×{packs}袋（{MATERIAL[material]}・計{liters*packs:g}L）'
         if group and group != material:
             continue
         a, b = offers
         diff = abs(a["price"] - b["price"])
         note = "商品価格は同額" if not diff else f'商品価格では{"楽天市場" if a["price"] < b["price"] else "Yahoo!ショッピング"}が{diff:,}円低い'
-        cards.append(f'<article class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-liters="{liters:g}" data-litter-mall-group="{material}">'
-                     f'<h3>{esc(label)} {liters:g}L（{MATERIAL[material]}・1袋）</h3>'
+        cards.append(f'<article class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-key="{key}" data-litter-mall-packs="{packs}" data-litter-mall-liters="{liters*packs:g}" data-litter-mall-group="{material}">'
+                     f'<h3>{esc(label)} {title}</h3>'
                      f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
                      '<div class="sheet-mall-offers">' + "".join(render_offer(o) for o in offers)
                      + '</div><details data-litter-shipping-panel hidden><summary>送料を含めて比較する（任意）</summary>'
-                     '<p class="sheet-mall-note">上の必要袋数を注文した場合の、各販売店で確認した注文全体の送料を入力してください。送料無料を確認した場合は0円。未確認なら空欄のままにしてください。袋数が変わると入力をリセットします。</p>'
+                     '<p class="sheet-mall-note">上の必要購入数（袋またはセット）を注文した場合の、各販売店で確認した注文全体の送料を入力してください。送料無料を確認した場合は0円。未確認なら空欄のままにしてください。購入数が変わると入力をリセットします。</p>'
                      '<div class="sheet-mall-offers">'
                      '<label>楽天の注文送料（円）<input class="input" style="width:100%;min-width:0;box-sizing:border-box" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-litter-shipping="rakuten" placeholder="未確認"></label>'
                      '<label>Yahoo!の注文送料（円）<input class="input" style="width:100%;min-width:0;box-sizing:border-box" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-litter-shipping="yahoo" placeholder="未確認"></label>'
                      '</div><p class="sheet-mall-note" data-litter-shipping-result role="status" aria-live="polite"></p></details>'
-                     + f'<p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
+                     + f'<p class="sheet-mall-note">単袋JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
     if not cards:
         return ""
     return ('<section class="section" id="litter-marketplace" aria-labelledby="litter-marketplace-heading">'
             '<h2 id="litter-marketplace-heading">同じ猫砂を楽天・Yahoo!で比較</h2>'
-            '<p>JAN・容量を確認した同一商品1袋の、取得できた各モールの商品価格最小の販売店です。'
+            '<p>単袋JAN・1袋の容量・販売袋数を確認した同一販売規格ごとに、取得できた各モールの商品価格最小の販売店です。'
             '素材やトイレ方式が異なる商品への買い替えを推奨するものではありません。</p>'
-            '<p class="sheet-mall-note"><a class="text-link" href="#litter-marketplace-usage">月間使用量を入力・変更</a>すると、各商品の30日分の袋数・余る量・商品代金も比較できます。</p>'
+            '<p class="sheet-mall-note"><a class="text-link" href="#litter-marketplace-usage">月間使用量を入力・変更</a>すると、各商品の30日分の必要袋数・セット数・余る量・商品代金も比較できます。</p>'
             '<p data-litter-marketplace-empty hidden>選んだ素材には現在、同一JANの両モール比較がありません。</p>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
             '表示の商品代金に送料・ポイント・クーポンは加算・反映していません。任意の送料入力による試算は、表示中の2販売店のみが対象です。'
@@ -90,5 +95,11 @@ def build_pairs(category):
     except Exception:
         print("Cat litter marketplace unavailable; Rakuten comparison preserved.")
         return []
+    # Multipack retrieval failure must not remove the existing single-bag comparison.
+    try:
+        packs = collect_multipacks(client, category, fetch_items)
+        pairs.extend(select_pairs([(p+(n,), r, y) for p,n,r,y in packs], client))
+    except Exception:
+        print("Cat litter multipack comparison unavailable; single-bag comparison preserved.")
     print("Cat litter marketplace verified pairs:", len(pairs))
     return pairs
