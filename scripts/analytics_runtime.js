@@ -171,13 +171,14 @@
         card.hidden = Boolean(activeGroup && activeGroup !== 'all' && activeGroup !== card.dataset.litterMallGroup);
         if (!card.hidden) shown++;
         const liters = Number(card.dataset.litterMallLiters);
+        const packs = Number(card.dataset.litterMallPacks || 1);
         const offers = $$('[data-litter-mall-price]', card);
         const plans = offers.map(o => litterPurchase(liters, Number(o.dataset.litterMallPrice), usage));
         const valid = plans.length === 2 && plans.every(Boolean);
         const plan = $('[data-litter-mall-plan]', card);
         plan.hidden = !valid;
         plan.textContent = valid ? '30日分：' + usage.toLocaleString('ja-JP', {maximumFractionDigits:6}) + 'L → ' +
-          plans[0].sets.toLocaleString('ja-JP') + '袋購入・残り' +
+          plans[0].sets.toLocaleString('ja-JP') + (packs === 1 ? '袋購入' : 'セット購入（計' + (plans[0].sets * packs).toLocaleString('ja-JP') + '袋）') + '・残り' +
           plans[0].remaining.toLocaleString('ja-JP', {maximumFractionDigits:6}) + 'L（商品代金の差 ' +
           Math.abs(plans[0].payable - plans[1].payable).toLocaleString('ja-JP') + '円）' : '';
         offers.forEach((o,i) => {

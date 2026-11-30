@@ -15,7 +15,7 @@ class Client:
         return row["url"]
 
 
-def fixture_pairs():
+def fixture_pairs(include_packs=False):
     pairs = []
     for product in PRODUCTS:
         r = {"name": product[1], "shop": "楽天QA", "price": 1190,
@@ -23,6 +23,9 @@ def fixture_pairs():
         y = {"name": product[1], "seller": {"name": "Yahoo QA"}, "price": 960,
              "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Ffixture%2Fproduct.html"}
         pairs.append((product, [r], [y]))
+        n = {PRODUCTS[2][0]:6, PRODUCTS[3][0]:2, PRODUCTS[4][0]:4}.get(product[0])
+        if include_packs and n:
+            pairs.append((product+(n,), [{**r, "price":1190*n}], [{**y, "price":960*n}]))
     return select_pairs(pairs, Client())
 
 
@@ -52,3 +55,25 @@ class LitterUITests(unittest.TestCase):
     def test_missing_valid_offer(self):
         product = PRODUCTS[0]
         self.assertEqual(select_pairs([(product, [], [])], Client()), [])
+
+
+    def test_multipacks_distinct_spec_and_total_volume(self):
+        pairs = fixture_pairs(include_packs=True)
+        self.assertEqual(len(pairs), 8)
+        section = render(pairs, "QA")
+        self.assertEqual(section.count("data-litter-marketplace-jan="), 8)
+        self.assertIn('data-litter-mall-key="4905009778515-6pack"', section)
+        self.assertIn('data-litter-mall-packs="6" data-litter-mall-liters="42"', section)
+        self.assertIn('7L×6袋（木系・計42L）', section)
+        self.assertEqual(section.count('data-item-id="4905009778515-6pack"'), 2)
+        self.assertIn('12.5L×4袋（紙系・計50L）', section)
+        self.assertEqual(render(pairs,"QA","paper").count("data-litter-marketplace-jan="),3)
+
+    def test_multipack_api_failure_keeps_single_bag_pairs(self):
+        p = PRODUCTS[0]
+        r = {"name":p[1],"shop":"楽天QA","price":1190,"url":"https://example.invalid/r"}
+        y = {"name":p[1],"seller":{"name":"Yahoo QA"},"price":960,"url":"https://example.invalid/y"}
+        with patch("litter_marketplace_ui.YahooShopping",return_value=Client()), \
+             patch("litter_marketplace_ui.collect_exact",return_value=[(p,[r],[y])]), \
+             patch("litter_marketplace_ui.collect_multipacks",side_effect=RuntimeError("secret")):
+            self.assertEqual(len(build_pairs({})),1)
