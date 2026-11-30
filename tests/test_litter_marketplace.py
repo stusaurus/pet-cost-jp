@@ -123,7 +123,7 @@ class LitterMarketplaceTests(unittest.TestCase):
                         {**y,"code":"bad_stock","inStock":False}]
             def affiliate_link(self,hit):
                 return "https://example.invalid/qa"
-        def fetch(keyword,pages):
+        def fetch(keyword,pages,shop_code=""):
             return [r,r,r6,row(base+"4袋","/shop/nojan")]
         report = inspect_multipacks(Client(),CATEGORY,fetch)[p[0]]
         self.assertEqual(report["3"]["total_liters"],21)
@@ -133,3 +133,22 @@ class LitterMarketplaceTests(unittest.TestCase):
         self.assertFalse(report["4"]["matched"])
         self.assertFalse(report["6"]["matched"])
         self.assertFalse(report["3"]["checkout_total_verified"])
+
+
+    def test_reviewed_pack_path_requires_exact_count_and_rejects_conflicting_jan(self):
+        p = PRODUCTS[2]
+        base = "アイリスオーヤマ ひのきでつくった猫砂 HKT-70 7L×"
+        good = row(base+"6袋 お一人様1点限り", "/chanet/266388")
+        calls = []
+        class Client:
+            def search(self, query, results):
+                return []
+        def fetch(keyword, pages, shop_code=""):
+            calls.append((keyword, shop_code))
+            return [good, row(base+"3袋", "/chanet/266388"),
+                    row(base+"6袋", "/chanet/238113"),
+                    row(base+"6袋 "+PRODUCTS[0][0], "/chanet/266388")] if shop_code=="chanet" else []
+        report = inspect_multipacks(Client(),CATEGORY,fetch)[p[0]]
+        self.assertEqual(set(report), {"6"})
+        self.assertEqual(report["6"]["rakuten_verified"], 1)
+        self.assertIn(("ひのきでつくった猫砂 HKT-70 7L", "chanet"), calls)
