@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlsplit, parse_qs
 from common.engine import normalize_item
-from common.quantity import normalize_text
+from common.quantity import normalize_text, parse_count
 
 # Single-pack JANs and quantities from manufacturer product pages.
 PRODUCTS = (
@@ -160,4 +160,65 @@ def inspect_exact(client, category, fetch_items):
                        "rakuten_min_item_price": min((row["price"] for row in r), default=None),
                        "yahoo_min_item_price": min((hit["price"] for hit in y), default=None),
                        "both_free_shipping_flags": any(totals_known(a,b) for a in r for b in y)}
+    return report
+
+
+def multipack_count(row, product, category):
+    """Require one explicit per-pack sheet count and pack count, not a case total alone."""
+    title = normalize_text(row.get("name") or "")
+    if re.search(r"選べ|選択|アソート|おまけ|お試し|単品|ばら売り|組み合わせ|混合|旧品|旧パッケージ", title):
+        return None
+    pattern = r"(?<!\d)(\d{1,5})\s*枚(?:入り|入)?\s*x\s*([2-9]|1[0-2])\s*(?:袋|個|パック)(?:セット)?"
+    matches = list(re.finditer(pattern, title))
+    if len(matches) != 1:
+        return None
+    m = matches[0]
+    each, packs = int(m.group(1)), int(m.group(2))
+    parsed = parse_count(title)
+    if each != product[2] or not parsed or parsed["quantity"] != each*packs or parsed["confidence"] < .9:
+        return None
+    # Remove only the explicit pack expression; remaining variant/quantity claims
+    # must still pass the established single-pack identity guards.
+    single = title[:m.start()] + f"{each}枚" + title[m.end():]
+    if not identity({**row, "name": single}, product, category, exact_evidence=True):
+        return None
+    return packs
+
+
+def inspect_multipacks(client, category, fetch_items):
+    """Read-only: report exact unit JAN and matching package counts, no checkout claims."""
+    report = {}
+    sizes = {"regular": "レギュラー", "wide": "ワイド", "super_wide": "スーパーワイド"}
+    for product in PRODUCTS:
+        jan, group, sheets, family, _ = product
+        series = "デオシート 無香消臭" if family == "deo" else "ネオシーツ FX"
+        query = f"{series} {sizes[group]} {sheets}枚 セット"
+        r, y = {}, {}
+        for row in fetch_items(query, pages=1):
+            count, price = multipack_count(row, product, category), row.get("price")
+            codes = set(re.findall(r"(?<!\d)\d{13}(?!\d)", normalize_text(row.get("name") or "")))
+            # Single-pack reviewed retailer paths cannot prove multipack identity.
+            if not count or codes != {jan} or not rakuten_link(row) or type(price) is not int or price <= 0:
+                continue
+            key = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
+            r[key] = (count, price)
+        for hit in client.search(query=query, results=50):
+            price, code = hit.get("price"), hit.get("code")
+            if (hit.get("janCode") != jan or hit.get("inStock") is not True
+                    or hit.get("condition") != "new" or not isinstance(code, str)
+                    or type(price) is not int or price <= 0):
+                continue
+            link = client.affiliate_link(hit)
+            count = multipack_count({**hit, "url": link}, product, category) if link else None
+            if count:
+                y[code] = (count, price)
+        report[jan] = {}
+        for n in sorted({n for n, _ in r.values()} | {n for n, _ in y.values()}):
+            rp = [p for k, p in r.values() if k == n]
+            yp = [p for k, p in y.values() if k == n]
+            report[jan][str(n)] = {"size": group, "total_sheets": sheets*n,
+                "rakuten_verified": len(rp), "yahoo_verified": len(yp),
+                "rakuten_min_item_price": min(rp, default=None),
+                "yahoo_min_item_price": min(yp, default=None),
+                "matched": bool(rp and yp), "checkout_total_verified": False}
     return report
