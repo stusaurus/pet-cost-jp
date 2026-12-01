@@ -59,7 +59,7 @@ def select_pairs(rows, client):
     return pairs
 
 
-def render_offer(o):
+def render_offer(o, category_id='pet-sheets'):
     mall = o["mall"]
     label = "楽天市場" if mall == "rakuten" else "Yahoo!ショッピング"
     price, count = o["price"], o["count"]
@@ -68,7 +68,7 @@ def render_offer(o):
     return (f'<div class="sheet-mall-offer"><h4>{label}</h4><p>{esc(o["shop"])}</p>'
             f'<p class="sheet-mall-price">{price:,}円</p><p>商品価格の1枚単価 {price/count:,.1f}円</p>'
             f'<p>送料：{shipping}</p><p>購入総額：{total}</p>'
-            f'<a data-affiliate-link data-merchant="{mall}" data-category-id="pet-sheets" '
+            f'<a data-affiliate-link data-merchant="{mall}" data-category-id="{esc(category_id)}" '
             f'data-item-id="{esc(o["jan"])}" data-item-name="{esc(o["name"])}" data-metric="per_sheet" '
             f'data-unit-price="{price/count:.4f}" data-position="1" data-conversion-source="marketplace_comparison" '
             f'href="{esc(o["url"])}" target="_blank" rel="nofollow sponsored noopener">{label}で確認</a></div>')

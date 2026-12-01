@@ -16,6 +16,7 @@ from discovery import journey, catalog_body, profile
 from decisions import enrich
 from sheet_marketplace_ui import build_pairs, render as render_marketplace, inject as inject_marketplace
 import litter_marketplace_ui
+import system_sheet_marketplace_ui
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
@@ -756,14 +757,18 @@ def main():
             ranked = choose_ranked(raw, category)
         pairs = []
         litter_pairs = []
+        system_pairs = []
         if not args.reuse_data and not demo:
             if category['id'] == 'pet-sheets':
                 pairs = build_pairs(category)
             elif category['id'] == 'cat-litter':
                 litter_pairs = litter_marketplace_ui.build_pairs(category)
+            elif category['id'] == 'system-toilet-sheets':
+                system_pairs = system_sheet_marketplace_ui.build_pairs(category)
         def add_marketplace(page, group=None):
             page = inject_marketplace(page, render_marketplace(pairs, category_updated, group))
-            return litter_marketplace_ui.inject(page, litter_marketplace_ui.render(litter_pairs, category_updated, group))
+            page = litter_marketplace_ui.inject(page, litter_marketplace_ui.render(litter_pairs, category_updated, group))
+            return system_sheet_marketplace_ui.inject(page, system_sheet_marketplace_ui.render(system_pairs, category_updated))
         page = category_page(category, ranked, categories, category_updated)
         write_text(SITE / 'categories' / category['id'] / 'index.html', add_marketplace(page))
         if category['id'] in DEDICATED_PATHS:
