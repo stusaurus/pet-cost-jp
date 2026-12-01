@@ -158,9 +158,9 @@
       const calculate = window.petCostSheetPurchaseWithStock;
       const byJan = new Map();
       const yen = n => n.toLocaleString('ja-JP') + '円';
-      for (const card of $('[data-sheet-marketplace-jan]', section)) {
+      for (const card of $$('[data-sheet-marketplace-jan]', section)) {
         const mount = $('[data-sheet-mall-plan]', card);
-        const offers = $('[data-sheet-mall-price]', card);
+        const offers = $$('[data-sheet-mall-price]', card);
         const count = Number(card.dataset.sheetMallCount);
         const packs = Number(card.dataset.sheetMallPacks);
         const selected = Boolean(activeGroup && activeGroup === card.dataset.sheetMallGroup);
