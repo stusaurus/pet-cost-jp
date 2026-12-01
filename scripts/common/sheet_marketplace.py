@@ -224,8 +224,13 @@ def reviewed_multipack_count(row, product, category, target):
     return packs
 
 
-# Live diagnostic 46619757133 verified this exact sale specification on both malls.
-PUBLIC_MULTIPACKS = {("4520699672143", 4)}
+# Live diagnostics 46619757133 and 46630095039 verified these exact sale specifications.
+PUBLIC_MULTIPACKS = {
+    ("4520699667989", 4),
+    ("4520699672143", 2),
+    ("4520699672143", 4),
+    ("4520699676066", 4),
+}
 
 
 def collect_multipacks(client, category, fetch_items, *, products=PRODUCTS):
