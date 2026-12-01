@@ -14,10 +14,10 @@ class FixtureClient:
 def main():
     pairs = []
     for index, product in enumerate(PRODUCTS):
-        if index not in (1, 3):
-            continue
         jan, group, count, family, source = product
-        name = "デオシート しっかり超吸収 無香消臭 ワイド 54枚" if index == 1 else "ネオシーツ FX 薄型 スーパーワイド 36枚"
+        size = {"regular":"レギュラー","wide":"ワイド","super_wide":"スーパーワイド"}[group]
+        series = "デオシート しっかり超吸収 無香消臭" if family == "deo" else "ネオシーツ FX 薄型"
+        name = f"{series} {size} {count}枚"
         from urllib.parse import urlencode
         r = {"name": name, "shop": "検証専用・楽天店舗", "price": 1692 if index == 1 else 1982,
              "url": "https://hb.afl.rakuten.co.jp/hgc/fixture/?" + urlencode({"pc": "https://item.rakuten.co.jp/fixture/item"+str(index)+"/"}),
@@ -26,10 +26,11 @@ def main():
              "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?" + urlencode({"sid": "1", "pid": "2", "vc_url": "https://store.shopping.yahoo.co.jp/fixture/item"+str(index)+".html"}),
              "shipping": {"code": 2}, "description": "沖縄別途送料"}
         pairs.append((product, [r], [y]))
-        if index == 1:
-            pairs.append((product+(4,), [dict(r, name=name+'×4パック',price=10731)], [dict(y,name=name+'×4パック',price=7198)]))
+        pack_prices = {0: [(4,7647,7198)], 1: [(2,4980,4980),(4,10731,7198)], 2: [(4,7414,7271)]}
+        for n,rp,yp in pack_prices.get(index,[]):
+            pairs.append((product+(n,), [dict(r,name=f"{name}×{n}パック",price=rp)], [dict(y,name=f"{name}×{n}パック",price=yp)]))
     selected = select_pairs(pairs, FixtureClient())
-    assert len(selected) == 3
+    assert len(selected) == 10
     directory = ROOT / "site/categories/pet-sheets"
     for slug, group in (("", None), ("regular", "regular"), ("wide", "wide"), ("super-wide", "super_wide")):
         file = directory / slug / "index.html"
