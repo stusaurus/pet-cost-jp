@@ -152,6 +152,57 @@
       mount.appendChild(container);
     }
 
+    function updateSheetMarketplace() {
+      const section = $('#sheet-marketplace');
+      if (!section || category !== 'pet-sheets') return;
+      const calculate = window.petCostSheetPurchaseWithStock;
+      const byJan = new Map();
+      const yen = n => n.toLocaleString('ja-JP') + '円';
+      for (const card of $$('[data-sheet-marketplace-jan]', section)) {
+        const mount = $('[data-sheet-mall-plan]', card);
+        const offers = $$('[data-sheet-mall-price]', card);
+        const count = Number(card.dataset.sheetMallCount);
+        const packs = Number(card.dataset.sheetMallPacks);
+        const selected = Boolean(activeGroup && activeGroup === card.dataset.sheetMallGroup);
+        const plans = selected && stockValid && usage > 0 && typeof calculate === 'function'
+          ? offers.map(o => calculate(count, Number(o.dataset.sheetMallPrice), usage, stockSheets)) : [];
+        const valid = plans.length === 2 && plans.every(Boolean);
+        mount.hidden = !valid;
+        mount.textContent = valid ? '30日分：必要' + plans[0].sheetsRequired + '枚・不足' + plans[0].shortage +
+          '枚 → ' + (plans[0].noBuy ? '買い足し不要' : plans[0].setsToBuy + 'セット購入（計' +
+          (plans[0].setsToBuy * packs) + 'パック）') + '・余り' + plans[0].remainingSheets + '枚' : '';
+        offers.forEach((o,i) => {
+          const output = $('[data-sheet-mall-monthly]', o);
+          output.hidden = !valid;
+          output.textContent = valid ? '30日分の商品代金（送料未加算）：' + yen(plans[i].purchaseTotal) : '';
+        });
+        if (!valid) continue;
+        const jan = card.dataset.sheetMarketplaceJan;
+        if (!byJan.has(jan)) byJan.set(jan, []);
+        const entries = byJan.get(jan);
+        offers.forEach((o,i) => entries.push({
+          key: card.dataset.sheetMallKey, count, packs, plan: plans[i],
+          name: $('h3', card).textContent, mall: $('[data-affiliate-link]', o).dataset.merchant
+        }));
+      }
+      const summary = $('[data-sheet-mall-summary]', section);
+      summary.replaceChildren();
+      for (const entries of byJan.values()) {
+        if (new Set(entries.map(e => e.key)).size < 2) continue;
+        const cheapest = Math.min(...entries.map(e => e.plan.purchaseTotal));
+        const winners = entries.filter(e => e.plan.purchaseTotal === cheapest);
+        if (winners[0].plan.noBuy) {
+          summary.appendChild(element('p', '', winners[0].name + '：手持ち在庫で足ります。買い足し不要（0円）。'));
+          continue;
+        }
+        summary.appendChild(element('p', '', '同一商品・掲載販売規格の中で商品代金が最小：' +
+          winners.map(e => e.name + '／' + (e.mall === 'rakuten' ? '楽天市場' : 'Yahoo!ショッピング') +
+            ' ' + e.plan.setsToBuy + 'セット').join('・') + '、' + yen(cheapest) +
+          '（送料未加算・同一販売規格を繰り返し購入する場合。異なる規格の組み合わせは未計算）'));
+      }
+      summary.hidden = !summary.childElementCount;
+    }
+
     function litterPurchase(liters, price, monthlyLiters) {
       if (![liters, price, monthlyLiters].every(v => Number.isFinite(v) && v > 0)) return null;
       // Round only the division's floating-point noise near an integer boundary.
@@ -342,6 +393,7 @@
         'です（掲載単価最小の商品との試算）。送料・購入セット単位・適合性を反映した支払総額ではありません。';
     }
     function updateUsage() {
+      updateSheetMarketplace();
       updateLitterMarketplace();
       if (category === 'pet-sheets') {
         document.querySelectorAll('[data-usage-preset]').forEach(button => {

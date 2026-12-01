@@ -101,6 +101,56 @@ function verifyLink(link,jan){
        await page.locator('#sheet-marketplace a[data-merchant="'+mall+'"]').first().click();
        assert(await page.evaluate(m=>window.__marketplaceEvents.some(e=>e[0]==='event'&&e[1]==='affiliate_click'&&e[2]?.merchant===m&&e[2]?.operator_test==='1'&&e[2]?.conversion_source==='marketplace_comparison'),mall));
       }
+      // Reuse the household inputs; never send test analytics or visit merchant URLs.
+      const group = !suffix ? specs[cards[0].key][0] : suffix.slice(0,-1);
+      const groupId = group.replace('-','_');
+      const button = page.locator('[data-group-button][data-group="'+groupId+'"]').first();
+      if(await button.getAttribute('aria-pressed')!=='true') await button.click();
+      const usage=page.locator('[data-usage-input]'), stock=page.locator('[data-sheet-stock-input]');
+      async function verifyPlans(daily,inventory){
+       await usage.fill(String(daily));await stock.fill(String(inventory));
+       const required=Math.ceil(daily*30), shortage=Math.max(0,required-inventory);
+       for(const c of cards){
+        const card=page.locator('[data-sheet-mall-key="'+c.key+'"]');
+        const plan=card.locator('[data-sheet-mall-plan]');
+        if(specs[c.key][0]!==group){assert(!(await plan.isVisible()));continue;}
+        const sets=Math.ceil(shortage/c.count);
+        assert(await plan.isVisible());
+        const str=await plan.textContent();
+        assert(str.includes('必要'+required+'枚')&&str.includes('不足'+shortage+'枚'));
+        assert(str.includes('余り'+(inventory+sets*c.count-required)+'枚'));
+        assert(str.includes(sets===0?'買い足し不要':sets+'セット購入（計'+(sets*c.packs)+'パック）'));
+        for(const o of c.offers){
+         const amount=card.locator('[data-sheet-mall-monthly]').nth(o.mall==='rakuten'?0:1);
+         assert(await amount.isVisible());
+         assert((await amount.textContent()).includes((sets*o.price).toLocaleString('ja-JP')+'円'));
+        }
+       }
+      }
+      await verifyPlans(1,0);
+      await verifyPlans(14,0);
+      if(fixture && group==='regular'){
+       const summary=page.locator('[data-sheet-mall-summary]');
+       assert((await summary.textContent()).includes('448枚')&&(await summary.textContent()).includes('7,198円'));
+       await verifyPlans(14,400);
+       assert((await summary.textContent()).includes('112枚')&&(await summary.textContent()).includes('1,936円'));
+      }
+      await verifyPlans(1,100);
+      await stock.fill('-1');
+      assert.equal(await page.locator('#sheet-marketplace [data-sheet-mall-plan]:visible').count(),0);
+      assert(!(await page.locator('[data-sheet-mall-summary]').isVisible()));
+      await stock.fill('0');await usage.fill('');
+      assert.equal(await page.locator('#sheet-marketplace [data-sheet-mall-plan]:visible').count(),0);
+      if(!suffix){
+       await verifyPlans(1,12);
+       const other=page.locator('[data-group-button]:visible');
+       const next=await other.evaluateAll((nodes,current)=>nodes.find(n=>n.dataset.group!==current)?.dataset.group,groupId);
+       if(next){
+        await page.locator('[data-group-button][data-group="'+next+'"]').first().click();
+        assert.equal(await stock.inputValue(),'0');
+        assert.equal(await page.locator('[data-sheet-mall-group="'+groupId+'"] [data-sheet-mall-plan]:visible').count(),0);
+       }
+      }
       const out=path.join(root,'audit-results','marketplace',browserName);fs.mkdirSync(out,{recursive:true});
       await page.locator('#sheet-marketplace').screenshot({path:path.join(out,(suffix.replace('/','')||'all')+'-'+width+'.png')});
      }
