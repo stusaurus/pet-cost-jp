@@ -646,9 +646,9 @@ def category_page(category, items, categories, updated, fixed_group=None):
       {category_choice_guide(category)}
     </main>{footer()}{mobile_dock(categories, category['id'])}'''
     if category['id'] == 'pet-sheets':
-        title = f"ペットシーツの30日必要枚数・買い足し計算｜サイズ別1枚単価を比較 | {SITE_NAME}"
+        title = f"ペットシーツ価格比較｜楽天・Yahoo!・30日分の買い足し計算 | {SITE_NAME}"
         desc = ("ペットシーツの30日分を1日の使用枚数と手持ち在庫から計算。"
-                "レギュラー・ワイド・スーパーワイド別に必要セット数、商品代金、余る枚数、1枚単価と送料条件を比較できます。")
+                "レギュラー・ワイド・スーパーワイド別に必要セット数、商品代金、余る枚数を計算。同一商品を楽天・Yahoo!で照合できた場合は単袋・まとめ買いの価格も比較できます。")
     elif category['id'] == 'cat-litter':
         title = f"猫砂は1か月に何袋必要？購入セット数・商品代金と1L単価を比較 | {SITE_NAME}"
         desc = ("猫砂を月に何L使うか入力すると、紙・おから・木・鉱物など素材別の商品について、"
@@ -657,8 +657,8 @@ def category_page(category, items, categories, updated, fixed_group=None):
         title = f"{category['name']}はどれが安い？{category['metric_label']}あたりで比較 | {SITE_NAME}"
         desc = f"{category['name']}を{category['metric_label']}あたりに換算して安い順に比較。数量が曖昧な商品は除外し、条件別の最安値・総額・数量根拠まで確認できます。"
     if fixed_group:
-        title = (f'ペットシーツ {label}の価格比較｜1枚単価・30日分の購入額 | {SITE_NAME}' if category['id'] == 'pet-sheets' else f'{material_name}の猫砂の価格比較｜1L単価・30日分の購入額 | {SITE_NAME}')
-        desc = search_intro
+        title = (f'ペットシーツ {label}の価格比較｜楽天・Yahoo!・30日購入計算 | {SITE_NAME}' if category['id'] == 'pet-sheets' else f'{material_name}の猫砂の価格比較｜1L単価・30日分の購入額 | {SITE_NAME}')
+        desc = search_intro + (' 同一商品を両モールで照合できた場合は楽天・Yahoo!の価格、単袋・まとめ買いの購入代金も比較できます。' if category['id'] == 'pet-sheets' else '')
     return shell(title, desc, body, category['id'], schema, page_path=f"categories/{category['id']}/{dedicated_paths[fixed_group]}/" if fixed_group else None)
 
 
