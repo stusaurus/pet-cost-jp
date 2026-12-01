@@ -646,7 +646,7 @@ def category_page(category, items, categories, updated, fixed_group=None):
       {category_choice_guide(category)}
     </main>{footer()}{mobile_dock(categories, category['id'])}'''
     if category['id'] == 'pet-sheets':
-        title = f"ペットシーツ価格比較｜楽天・Yahoo!・30日分の買い足し計算 | {SITE_NAME}"
+        title = f"ペットシーツの30日必要枚数・買い足し計算｜楽天・Yahoo!価格比較 | {SITE_NAME}"
         desc = ("ペットシーツの30日分を1日の使用枚数と手持ち在庫から計算。"
                 "レギュラー・ワイド・スーパーワイド別に必要セット数、商品代金、余る枚数を計算。同一商品を楽天・Yahoo!で照合できた場合は単袋・まとめ買いの価格も比較できます。")
     elif category['id'] == 'cat-litter':
