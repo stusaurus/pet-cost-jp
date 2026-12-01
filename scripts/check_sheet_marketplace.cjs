@@ -92,6 +92,16 @@ function verifyLink(link,jan){
       else assert.deepEqual(c.offers.map(o=>[o.mall,o.price,o.href]),expected.get(c.key));
      }
      if(cards.length){
+      const links=page.locator('#sheet-marketplace .sheet-mall-jumps a');
+      assert.equal(await links.count(),cards.length);
+      for(const c of cards){
+       const id='sheet-spec-'+c.key;
+       assert.equal(await page.locator('[id="'+id+'"]').count(),1);
+       assert.equal(await links.filter({hasText:c.title}).count()>=1,true);
+       assert.equal(await page.locator('#sheet-marketplace .sheet-mall-jumps a[href="#'+id+'"]').count(),1);
+      }
+      await links.first().click();
+      assert.equal(new URL(page.url()).hash,'#sheet-spec-'+cards[0].key);
       assert(await page.locator('#sheet-marketplace').isVisible(),'Comparison must be visible before choosing a size');
       assert.equal(await page.locator('nav a[href="#sheet-marketplace"]').count(),1);
       await page.locator('nav a[href="#sheet-marketplace"]').click();
