@@ -8,7 +8,7 @@ const fixture=process.env.SHEET_MARKETPLACE_FIXTURE==='1';
 const groups={regular:'レギュラー',wide:'ワイド','super-wide':'スーパーワイド'};
 const specs={'4520699667989':['regular',112],'4520699672143':['wide',54],
  '4520699676066':['super-wide',23],'4972316207571':['super-wide',36],
- '4972316207557':['regular',180],'4972316208264':['wide',50]};
+ '4972316207557':['regular',180],'4972316208264':['wide',50], '4520699672143-4pack':['wide',216]};
 const pages=['','regular/','wide/','super-wide/'];
 const root=path.resolve(__dirname,'..');
 function verifyLink(link,jan){
@@ -60,7 +60,7 @@ function verifyLink(link,jan){
      const response=await page.goto(base+'categories/pet-sheets/'+suffix+'?test=1',{waitUntil:'domcontentloaded'});
      assert.equal(response.status(),200);
      const cards=await page.locator('[data-sheet-marketplace-jan]').evaluateAll(nodes=>nodes.map(n=>({
-       jan:n.dataset.sheetMarketplaceJan,title:n.querySelector('h3').textContent,
+       jan:n.dataset.sheetMarketplaceJan,key:n.dataset.sheetMallKey,packs:Number(n.dataset.sheetMallPacks),count:Number(n.dataset.sheetMallCount),title:n.querySelector('h3').textContent,
        note:n.querySelector('.sheet-mall-note').textContent,
        offers:[...n.querySelectorAll('.sheet-mall-offer')].map(o=>{const a=o.querySelector('a[data-affiliate-link]');return {
         text:o.textContent,price:Number(o.querySelector('.sheet-mall-price').textContent.replace(/[^0-9]/g,'')),
@@ -68,20 +68,27 @@ function verifyLink(link,jan){
         category:a.dataset.categoryId,source:a.dataset.conversionSource,metric:a.dataset.metric,
         unit:Number(a.dataset.unitPrice),width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height};})})));
      if(!suffix)assert(cards.length>0,'No published comparison pairs; investigate fresh retrieval');
-     else assert.deepEqual(cards.map(c=>c.jan),[...expected.keys()].filter(j=>specs[j][0]===suffix.slice(0,-1)));
+     else assert.deepEqual(cards.map(c=>c.key),[...expected.keys()].filter(j=>specs[j][0]===suffix.slice(0,-1)));
+     if(fixture)assert.equal(cards.length,!suffix?3:suffix==='wide/'?2:suffix==='super-wide/'?1:0);
      for(const c of cards){
-      assert(specs[c.jan],'Unknown JAN');const [group,count]=specs[c.jan];
+      assert(specs[c.jan]&&specs[c.key],'Unknown sale specification');
+      const [group,count]=specs[c.key];
+      assert(Number.isInteger(c.packs)&&c.packs>=1&&c.packs<=12);
+      assert.equal(c.key,c.packs===1?c.jan:c.jan+'-'+c.packs+'pack');
+      assert.equal(count,specs[c.jan][1]*c.packs);
+      assert.equal(c.count,count);
       assert(c.title.includes(groups[group]));assert(c.title.includes(count+'枚'));
+      if(c.packs>1)assert(c.title.includes(specs[c.jan][1]+'枚×'+c.packs+'パック'));
       assert.deepEqual(c.offers.map(o=>o.mall),['rakuten','yahoo']);
-      for(const o of c.offers){verifyLink(o,c.jan);assert(o.price>0);assert(Math.abs(o.unit-o.price/count)<=0.000051);
+      for(const o of c.offers){verifyLink(o,c.key);assert(o.price>0);assert(Math.abs(o.unit-o.price/count)<=0.000051);
        assert(o.text.includes((o.price/count).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'円'));
        assert(o.width>0&&o.height>=44, 'Purchase target size '+o.mall+' '+o.width+' x '+o.height);if(o.text.includes('送料・条件は販売店で確認'))assert(o.text.includes('購入総額：送料未確定'));}
       const [a,b]=c.offers;
       assert(c.note.includes('送料差は未反映'));
       if(a.price===b.price)assert(c.note.includes('同額'));
       else assert(c.note.includes(Math.abs(a.price-b.price).toLocaleString('en-US')+'円低い'));
-      if(!suffix){assert(!expected.has(c.jan));expected.set(c.jan,c.offers.map(o=>[o.mall,o.price,o.href]));}
-      else assert.deepEqual(c.offers.map(o=>[o.mall,o.price,o.href]),expected.get(c.jan));
+      if(!suffix){assert(!expected.has(c.key));expected.set(c.key,c.offers.map(o=>[o.mall,o.price,o.href]));}
+      else assert.deepEqual(c.offers.map(o=>[o.mall,o.price,o.href]),expected.get(c.key));
      }
      if(cards.length){
       assert(await page.locator('#sheet-marketplace').isVisible(),'Comparison must be visible before choosing a size');

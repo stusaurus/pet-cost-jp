@@ -26,8 +26,10 @@ def main():
              "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?" + urlencode({"sid": "1", "pid": "2", "vc_url": "https://store.shopping.yahoo.co.jp/fixture/item"+str(index)+".html"}),
              "shipping": {"code": 2}, "description": "沖縄別途送料"}
         pairs.append((product, [r], [y]))
+        if index == 1:
+            pairs.append((product+(4,), [dict(r, name=name+'×4パック',price=10731)], [dict(y,name=name+'×4パック',price=7198)]))
     selected = select_pairs(pairs, FixtureClient())
-    assert len(selected) == 2
+    assert len(selected) == 3
     directory = ROOT / "site/categories/pet-sheets"
     for slug, group in (("", None), ("regular", "regular"), ("wide", "wide"), ("super-wide", "super_wide")):
         file = directory / slug / "index.html"
