@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from common.litter_marketplace import PRODUCTS
+from common.litter_marketplace import PRODUCTS, PUBLIC_CANDIDATES
 from litter_marketplace_ui import select_pairs, render, inject, build_pairs
 from unittest.mock import patch
 
@@ -15,9 +15,9 @@ class Client:
         return row["url"]
 
 
-def fixture_pairs(include_packs=False):
+def fixture_pairs(include_packs=False, include_candidates=False):
     pairs = []
-    for product in PRODUCTS:
+    for product in PRODUCTS + (PUBLIC_CANDIDATES if include_candidates else ()):
         r = {"name": product[1], "shop": "楽天QA", "price": 1190,
              "url": "https://hb.afl.rakuten.co.jp/hgc/fixture/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffixture%2Fproduct%2F", "postage_flag": 1}
         y = {"name": product[1], "seller": {"name": "Yahoo QA"}, "price": 960,
@@ -74,6 +74,26 @@ class LitterUITests(unittest.TestCase):
         r = {"name":p[1],"shop":"楽天QA","price":1190,"url":"https://example.invalid/r"}
         y = {"name":p[1],"seller":{"name":"Yahoo QA"},"price":960,"url":"https://example.invalid/y"}
         with patch("litter_marketplace_ui.YahooShopping",return_value=Client()), \
-             patch("litter_marketplace_ui.collect_exact",return_value=[(p,[r],[y])]), \
+             patch("litter_marketplace_ui.collect_exact",side_effect=[[(p,[r],[y])], []]), \
              patch("litter_marketplace_ui.collect_multipacks",side_effect=RuntimeError("secret")):
+            self.assertEqual(len(build_pairs({})),1)
+
+
+    def test_new_public_candidates_are_exactly_three_paper_specs(self):
+        self.assertEqual({p[0] for p in PUBLIC_CANDIDATES}, {"4967576469753","4967576469760","4967576469777"})
+        pairs = fixture_pairs(include_packs=True,include_candidates=True)
+        self.assertEqual(len(pairs),11)
+        paper = render(pairs,"QA","paper")
+        self.assertEqual(paper.count("data-litter-marketplace-jan="),6)
+        for p in PUBLIC_CANDIDATES:
+            self.assertIn('data-litter-mall-key="'+p[0]+'"',paper)
+            self.assertIn(f'{p[2]:g}L（紙系・1袋）',paper)
+
+    def test_candidate_failure_preserves_previous_pairs(self):
+        p = PRODUCTS[0]
+        r = {"name":p[1],"shop":"楽天QA","price":1190,"url":"https://example.invalid/r"}
+        y = {"name":p[1],"seller":{"name":"Yahoo QA"},"price":960,"url":"https://example.invalid/y"}
+        with patch("litter_marketplace_ui.YahooShopping",return_value=Client()), \
+             patch("litter_marketplace_ui.collect_exact",side_effect=[[(p,[r],[y])],RuntimeError("secret")]), \
+             patch("litter_marketplace_ui.collect_multipacks",return_value=[]):
             self.assertEqual(len(build_pairs({})),1)

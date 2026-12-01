@@ -9,4 +9,4 @@ from litter_marketplace_ui import inject, render
 if __name__ == "__main__":
     for group in (None, "paper", "okara", "wood", "mineral"):
         page = ROOT / "site/categories/cat-litter" / (group or "") / "index.html"
-        page.write_text(inject(page.read_text(encoding="utf-8"), render(fixture_pairs(include_packs=True), "QA fixture", group)), encoding="utf-8")
+        page.write_text(inject(page.read_text(encoding="utf-8"), render(fixture_pairs(include_packs=True, include_candidates=True), "QA fixture", group)), encoding="utf-8")

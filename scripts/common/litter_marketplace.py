@@ -40,6 +40,12 @@ CANDIDATE_PRODUCTS = (
 )
 
 
+# Only candidates verified on both malls by the 2026-12-01 live diagnostic.
+PUBLIC_CANDIDATES = tuple(p for p in CANDIDATE_PRODUCTS if p[0] in {
+    "4967576469753", "4967576469760", "4967576469777",
+})
+
+
 def identity(row, product, category):
     jan, _, liters, group, marker, model, _, _ = product
     title = normalize_text(row.get("name", ""))

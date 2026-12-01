@@ -39,7 +39,7 @@ const groups=['','paper/','okara/','wood/','mineral/'];
       })));
       if(!suffix)assert(cards.length>0,'No fresh cat litter pairs');
       else assert.deepEqual(cards.map(c=>c.key),[...main.values()].filter(c=>c.group===suffix.slice(0,-1)).map(c=>c.key));
-      if(fixture)assert.equal(cards.length,!suffix?8:suffix==='paper/'?3:suffix==='okara/'?1:2);
+      if(fixture)assert.equal(cards.length,!suffix?11:suffix==='paper/'?6:suffix==='okara/'?1:2);
       assert.equal(new Set(cards.map(c=>c.key)).size,cards.length);
       for(const c of cards){
         assert.deepEqual(c.offers.map(o=>o.mall),['rakuten','yahoo']);
