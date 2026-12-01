@@ -57,7 +57,7 @@ class MarketplaceUITests(unittest.TestCase):
 
     def test_multipack_quantity_and_distinct_id(self):
         product = PRODUCTS[1]
-        self.assertEqual(PUBLIC_MULTIPACKS,{(product[0],4)})
+        self.assertEqual(PUBLIC_MULTIPACKS,{(PRODUCTS[0][0],4),(product[0],2),(product[0],4),(PRODUCTS[2][0],4)})
         selected = select_pairs([(product,[self.r],[self.y]),
                                  (product+(4,),[dict(self.r,price=10731)],[dict(self.y,price=7198)])],Client())
         self.assertEqual(len(selected),2)
@@ -82,6 +82,23 @@ class MarketplaceUITests(unittest.TestCase):
         with patch("sheet_marketplace_ui.YahooShopping",return_value=Client()), \
              patch("sheet_marketplace_ui.collect_exact",return_value=[]), \
              patch("sheet_marketplace_ui.collect_multipacks",return_value=[
-                 (p,4,[self.r],[self.y]),(p,2,[self.r],[self.y]),(PRODUCTS[0],4,[self.r],[self.y])]):
+                 (p,4,[self.r],[self.y]),(p,2,[self.r],[self.y]),(PRODUCTS[0],4,[self.r],[self.y]),
+                 (PRODUCTS[2],4,[self.r],[self.y]),(PRODUCTS[0],2,[self.r],[self.y]),
+                 (PRODUCTS[3],4,[self.r],[self.y]),(p,6,[self.r],[])]):
             pairs = build_pairs({})
-            self.assertEqual([product for product,_ in pairs],[p+(4,)])
+            self.assertEqual([product for product,_ in pairs],[p+(4,),p+(2,),PRODUCTS[0]+(4,),PRODUCTS[2]+(4,)])
+
+
+    def test_all_four_multipacks_render_exact_quantities(self):
+        rows = [(PRODUCTS[0],4,7647,7198),(PRODUCTS[1],2,4980,4980),
+                (PRODUCTS[1],4,10731,7198),(PRODUCTS[2],4,7414,7271)]
+        selected = select_pairs([(p+(n,),[dict(self.r,price=r)],[dict(self.y,price=y)])
+                                 for p,n,r,y in rows],Client())
+        self.assertEqual(len(selected),4)
+        for p,n,r,y in rows:
+            section = render([(spec,offers) for spec,offers in selected if spec==p+(n,)],"QA",p[1])
+            self.assertIn(f'{p[2]}枚×{n}パック（計{p[2]*n}枚）',section)
+            self.assertIn(f'data-sheet-mall-key="{p[0]}-{n}pack"',section)
+            self.assertIn(f'{r/(p[2]*n):.1f}円',section)
+            self.assertIn(f'{y/(p[2]*n):.1f}円',section)
+            self.assertEqual(section.count(f'data-item-id="{p[0]}-{n}pack"'),2)

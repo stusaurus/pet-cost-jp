@@ -8,7 +8,8 @@ const fixture=process.env.SHEET_MARKETPLACE_FIXTURE==='1';
 const groups={regular:'レギュラー',wide:'ワイド','super-wide':'スーパーワイド'};
 const specs={'4520699667989':['regular',112],'4520699672143':['wide',54],
  '4520699676066':['super-wide',23],'4972316207571':['super-wide',36],
- '4972316207557':['regular',180],'4972316208264':['wide',50], '4520699672143-4pack':['wide',216]};
+ '4972316207557':['regular',180],'4972316208264':['wide',50], '4520699672143-4pack':['wide',216],
+ '4520699667989-4pack':['regular',448], '4520699672143-2pack':['wide',108], '4520699676066-4pack':['super-wide',92]};
 const pages=['','regular/','wide/','super-wide/'];
 const root=path.resolve(__dirname,'..');
 function verifyLink(link,jan){
@@ -69,7 +70,7 @@ function verifyLink(link,jan){
         unit:Number(a.dataset.unitPrice),width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height};})})));
      if(!suffix)assert(cards.length>0,'No published comparison pairs; investigate fresh retrieval');
      else assert.deepEqual(cards.map(c=>c.key),[...expected.keys()].filter(j=>specs[j][0]===suffix.slice(0,-1)));
-     if(fixture)assert.equal(cards.length,!suffix?3:suffix==='wide/'?2:suffix==='super-wide/'?1:0);
+     if(fixture)assert.equal(cards.length,!suffix?10:suffix==='wide/'?4:3);
      for(const c of cards){
       assert(specs[c.jan]&&specs[c.key],'Unknown sale specification');
       const [group,count]=specs[c.key];
