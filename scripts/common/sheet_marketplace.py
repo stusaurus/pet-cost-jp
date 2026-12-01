@@ -185,11 +185,15 @@ def multipack_count(row, product, category):
     return packs
 
 
-def inspect_multipacks(client, category, fetch_items):
-    """Read-only: report exact unit JAN and matching package counts, no checkout claims."""
-    report = {}
+# Live diagnostic 46619757133 verified this exact sale specification on both malls.
+PUBLIC_MULTIPACKS = {("4520699672143", 4)}
+
+
+def collect_multipacks(client, category, fetch_items, *, products=PRODUCTS):
+    """Fresh exact unit JAN and explicit package-count offers."""
+    groups = []
     sizes = {"regular": "レギュラー", "wide": "ワイド", "super_wide": "スーパーワイド"}
-    for product in PRODUCTS:
+    for product in products:
         jan, group, sheets, family, _ = product
         series = "デオシート 無香消臭" if family == "deo" else "ネオシーツ FX"
         query = f"{series} {sizes[group]} {sheets}枚 セット"
@@ -201,7 +205,7 @@ def inspect_multipacks(client, category, fetch_items):
             if not count or codes != {jan} or not rakuten_link(row) or type(price) is not int or price <= 0:
                 continue
             key = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
-            r[key] = (count, price)
+            r[key] = (count, row)
         for hit in client.search(query=query, results=50):
             price, code = hit.get("price"), hit.get("code")
             if (hit.get("janCode") != jan or hit.get("inStock") is not True
@@ -211,14 +215,22 @@ def inspect_multipacks(client, category, fetch_items):
             link = client.affiliate_link(hit)
             count = multipack_count({**hit, "url": link}, product, category) if link else None
             if count:
-                y[code] = (count, price)
-        report[jan] = {}
+                y[code] = (count, hit)
         for n in sorted({n for n, _ in r.values()} | {n for n, _ in y.values()}):
-            rp = [p for k, p in r.values() if k == n]
-            yp = [p for k, p in y.values() if k == n]
-            report[jan][str(n)] = {"size": group, "total_sheets": sheets*n,
-                "rakuten_verified": len(rp), "yahoo_verified": len(yp),
-                "rakuten_min_item_price": min(rp, default=None),
-                "yahoo_min_item_price": min(yp, default=None),
-                "matched": bool(rp and yp), "checkout_total_verified": False}
+            groups.append((product, n, [row for k, row in r.values() if k == n],
+                           [hit for k, hit in y.values() if k == n]))
+    return groups
+
+
+def inspect_multipacks(client, category, fetch_items):
+    """Read-only diagnostics; no checkout claims."""
+    report = {p[0]: {} for p in PRODUCTS}
+    for product, n, r, y in collect_multipacks(client, category, fetch_items):
+        jan, group, sheets, _, _ = product
+        rp, yp = [row["price"] for row in r], [hit["price"] for hit in y]
+        report[jan][str(n)] = {"size": group, "total_sheets": sheets*n,
+            "rakuten_verified": len(rp), "yahoo_verified": len(yp),
+            "rakuten_min_item_price": min(rp, default=None),
+            "yahoo_min_item_price": min(yp, default=None),
+            "matched": bool(rp and yp), "checkout_total_verified": False}
     return report
