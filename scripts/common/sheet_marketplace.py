@@ -185,6 +185,45 @@ def multipack_count(row, product, category):
     return packs
 
 
+# Reviewed retailer evidence is scoped to the exact unit JAN AND pack count.
+# A case barcode or a single-pack retailer path is never substitute evidence.
+REVIEWED_MULTIPACK_TARGETS = {
+    ("4520699667989", 4): ("/rakuten24/19145", "/petgo/4520699669433"),
+    ("4520699672143", 2): ("/manosyoten/10000466",),
+    ("4520699676066", 4): ("/rakuten24/19149", "/nyanzaq/19149"),
+}
+
+
+def reviewed_multipack_count(row, product, category, target):
+    """Recognize documented retailer title forms, still checking exact quantities."""
+    approved = {n for (jan, n), paths in REVIEWED_MULTIPACK_TARGETS.items()
+                if jan == product[0] and target in paths}
+    if not approved:
+        return None
+    title = normalize_text(row.get("name") or "")
+    if re.search(r"選べ|選択|各種|よりどり|アソート|おまけ|お試し|単品|ばら売り|組み合わせ|混合|旧品|旧パッケージ", title):
+        return None
+    pattern = r"(?<!\d)(\d{1,5})\s*枚(?:入り|入)?\s*x\s*([2-9]|1[0-2])(?![\d.])\s*(?:(?:袋|個|パック)(?:入り|入)?(?:セット)?)?"
+    matches = list(re.finditer(pattern, title))
+    if len(matches) != 1:
+        return None
+    m = matches[0]
+    each, packs = int(m.group(1)), int(m.group(2))
+    if each != product[2] or packs not in approved:
+        return None
+    parsed = parse_count(title)
+    if not parsed or parsed["quantity"] != each*packs or parsed["confidence"] < .99:
+        return None
+    # Remove redundant explicit statements of this verified bundle only.
+    single = title[:m.start()] + f"{each}枚" + title[m.end():]
+    single = re.sub(r"(?<!\d)" + str(each*packs) + r"\s*枚(?:入り|入)?", "", single)
+    single = re.sub(r"(?<!\d)" + str(packs) + r"\s*(?:袋|個|パック)(?:入り|入)?(?:セット)?", "", single)
+    single = single.replace("まとめ買い", "")
+    if not identity({**row, "name": single}, product, category, exact_evidence=True):
+        return None
+    return packs
+
+
 # Live diagnostic 46619757133 verified this exact sale specification on both malls.
 PUBLIC_MULTIPACKS = {("4520699672143", 4)}
 
@@ -198,13 +237,22 @@ def collect_multipacks(client, category, fetch_items, *, products=PRODUCTS):
         series = "デオシート 無香消臭" if family == "deo" else "ネオシーツ FX"
         query = f"{series} {sizes[group]} {sheets}枚 セット"
         r, y = {}, {}
-        for row in fetch_items(query, pages=1):
-            count, price = multipack_count(row, product, category), row.get("price")
+        raw = fetch_items(query, pages=1)
+        shops = sorted({path.split("/")[1] for (j, n), paths in REVIEWED_MULTIPACK_TARGETS.items()
+                        if j == jan for path in paths})
+        for shop in shops:
+            raw += fetch_items(f"{series} {sizes[group]} {sheets}枚", pages=1, shop_code=shop)
+        for row in raw:
+            price = row.get("price")
             codes = set(re.findall(r"(?<!\d)\d{13}(?!\d)", normalize_text(row.get("name") or "")))
-            # Single-pack reviewed retailer paths cannot prove multipack identity.
-            if not count or codes != {jan} or not rakuten_link(row) or type(price) is not int or price <= 0:
+            if (codes and codes != {jan}) or not rakuten_link(row) or type(price) is not int or price <= 0:
                 continue
             key = urlsplit(parse_qs(urlsplit(row["url"]).query)["pc"][0]).path.rstrip("/")
+            count = (multipack_count(row, product, category) if codes == {jan} else None)
+            if not count:
+                count = reviewed_multipack_count(row, product, category, key)
+            if not count or not .5 <= price/(sheets*count) <= 10000:
+                continue
             r[key] = (count, row)
         for hit in client.search(query=query, results=50):
             price, code = hit.get("price"), hit.get("code")
