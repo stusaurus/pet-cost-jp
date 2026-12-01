@@ -102,3 +102,16 @@ class MarketplaceUITests(unittest.TestCase):
             self.assertIn(f'{r/(p[2]*n):.1f}円',section)
             self.assertIn(f'{y/(p[2]*n):.1f}円',section)
             self.assertEqual(section.count(f'data-item-id="{p[0]}-{n}pack"'),2)
+
+
+    def test_spec_navigation_only_links_available_cards_in_selected_size(self):
+        p, q = PRODUCTS[0], PRODUCTS[1]
+        pairs = select_pairs([(p,[self.r],[self.y]),(p+(4,),[self.r],[self.y]),
+                              (q,[self.r],[self.y]),(q+(2,),[self.r],[])],Client())
+        section = render(pairs,"QA","regular")
+        for key in (p[0],p[0]+"-4pack"):
+            self.assertEqual(section.count(f'id="sheet-spec-{key}"'),1)
+            self.assertEqual(section.count(f'href="#sheet-spec-{key}"'),1)
+        self.assertNotIn(f"sheet-spec-{q[0]}",section)
+        self.assertIn("デオシート しっかり超吸収 無香消臭 レギュラー 112枚×4パック（計448枚）",section)
+        self.assertEqual(render([],"QA"),"")
