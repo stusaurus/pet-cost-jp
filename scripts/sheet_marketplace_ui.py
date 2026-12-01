@@ -1,7 +1,7 @@
 """Optional fresh two-mall section; never alter the Rakuten ranking."""
 import html
 import os
-from common.sheet_marketplace import collect_exact, free_shipping
+from common.sheet_marketplace import collect_exact, free_shipping, collect_multipacks, PRODUCTS, PUBLIC_MULTIPACKS
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 
@@ -28,7 +28,10 @@ def esc(value):
 
 
 def offer(mall, row, product, client):
-    jan, group, count, family, _ = product
+    jan, group, count, family, _ = product[:5]
+    packs = product[5] if len(product) == 6 else 1
+    count *= packs
+    item_id = jan if packs == 1 else f"{jan}-{packs}pack"
     price = row["price"]
     if mall == "rakuten":
         name, shop, url = row["name"], row.get("shop"), row["url"]
@@ -43,7 +46,7 @@ def offer(mall, row, product, client):
     if not url or not isinstance(shop, str) or not shop.strip() or type(price) is not int or not .5 <= price / count <= 10000:
         return None
     return {"mall": mall, "name": name, "shop": shop, "price": price, "url": url,
-            "free": free, "jan": jan, "count": count}
+            "free": free, "jan": item_id, "count": count}
 
 
 def select_pairs(rows, client):
@@ -74,7 +77,10 @@ def render_offer(o):
 def render(pairs, updated, group=None):
     cards = []
     for product, offers in pairs:
-        jan, size, count, family, source = product
+        jan, size, count, family, source = product[:5]
+        packs = product[5] if len(product) == 6 else 1
+        key = jan if packs == 1 else f'{jan}-{packs}pack'
+        quantity = f'{count}枚' if packs == 1 else f'{count}枚×{packs}パック（計{count*packs}枚）'
         if group and group != size:
             continue
         name = "デオシート しっかり超吸収 無香消臭" if family == "deo" else "ネオシーツ FX 薄型"
@@ -85,15 +91,15 @@ def render(pairs, updated, group=None):
             note = f"商品価格では{cheaper}が{diff:,}円低い"
         else:
             note = "商品価格は同額"
-        cards.append(f'<article class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}"><h3>{name} {SIZES[size]} {count}枚</h3>'
+        cards.append(f'<article class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}"><h3>{name} {SIZES[size]} {quantity}</h3>'
                      f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
                      + "".join(render_offer(o) for o in offers)
-                     + f'</div><p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
+                     + f'</div><p class="sheet-mall-note">単袋JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
     if not cards:
         return ""
     return (CSS + '<section class="section" id="sheet-marketplace" aria-labelledby="sheet-marketplace-heading">'
             '<h2 id="sheet-marketplace-heading">同じペットシーツを楽天・Yahoo!で比較</h2>'
-            '<p>JAN・サイズ・枚数を確認した同一規格のうち、取得できた各モールの商品価格最小の販売店を掲載します。</p>'
+            '<p>単袋JAN・サイズ・1パックの枚数・パック数を確認した同一販売規格のうち、取得できた各モールの商品価格最小の販売店を掲載します。</p>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
             '送料・配送地域・在庫・ポイント・クーポンは購入先で確認してください。送料が未確定の場合、支払総額の最安値は判定しません。既存の楽天単価ランキングとは別の比較です。</p>'
             f'<p class="sheet-mall-note">{CREDIT}</p></section>')
@@ -123,5 +129,12 @@ def build_pairs(category):
         # Network errors may include credentials. Never print them or reuse stale prices.
         print("Sheet marketplace unavailable; Rakuten comparison preserved.")
         return []
+    try:
+        products = tuple(p for p in PRODUCTS if any(jan == p[0] for jan, _ in PUBLIC_MULTIPACKS))
+        packs = collect_multipacks(client, category, fetch_items, products=products)
+        pairs.extend(select_pairs([(p+(n,), r, y) for p,n,r,y in packs
+                                   if (p[0],n) in PUBLIC_MULTIPACKS], client))
+    except Exception:
+        print("Sheet multipack comparison unavailable; single-pack comparison preserved.")
     print("Sheet marketplace verified pairs:", len(pairs))
     return pairs
