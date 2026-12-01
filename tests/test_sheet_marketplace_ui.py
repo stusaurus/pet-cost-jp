@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from sheet_marketplace_ui import select_pairs, render, inject, build_pairs
-from common.sheet_marketplace import PRODUCTS
+from common.sheet_marketplace import PRODUCTS, PUBLIC_MULTIPACKS
 
 
 class Client:
@@ -53,3 +53,35 @@ class MarketplaceUITests(unittest.TestCase):
         section = render(select_pairs([(self.product, [r], [self.y])], Client()), "now")
         self.assertNotIn("<script>", section)
         self.assertIn("&lt;script&gt;", section)
+
+
+    def test_multipack_quantity_and_distinct_id(self):
+        product = PRODUCTS[1]
+        self.assertEqual(PUBLIC_MULTIPACKS,{(product[0],4)})
+        selected = select_pairs([(product,[self.r],[self.y]),
+                                 (product+(4,),[dict(self.r,price=10731)],[dict(self.y,price=7198)])],Client())
+        self.assertEqual(len(selected),2)
+        section = render(selected,"QA","wide")
+        self.assertIn('54枚×4パック（計216枚）',section)
+        self.assertIn('data-sheet-mall-key="4520699672143-4pack"',section)
+        self.assertIn('data-sheet-mall-packs="4" data-sheet-mall-count="216"',section)
+        self.assertIn('3,533円低い',section)
+        self.assertIn('49.7円',section)
+        self.assertIn('33.3円',section)
+        self.assertEqual(section.count('data-item-id="4520699672143-4pack"'),2)
+        self.assertEqual(render(selected,"QA","regular"),"")
+
+    def test_multipack_failure_keeps_single_pack(self):
+        with patch("sheet_marketplace_ui.YahooShopping",return_value=Client()), \
+             patch("sheet_marketplace_ui.collect_exact",return_value=[(self.product,[self.r],[self.y])]), \
+             patch("sheet_marketplace_ui.collect_multipacks",side_effect=RuntimeError("secret")):
+            self.assertEqual(len(build_pairs({})),1)
+
+    def test_public_multipacks_only_allow_approved_size(self):
+        p = PRODUCTS[1]
+        with patch("sheet_marketplace_ui.YahooShopping",return_value=Client()), \
+             patch("sheet_marketplace_ui.collect_exact",return_value=[]), \
+             patch("sheet_marketplace_ui.collect_multipacks",return_value=[
+                 (p,4,[self.r],[self.y]),(p,2,[self.r],[self.y]),(PRODUCTS[0],4,[self.r],[self.y])]):
+            pairs = build_pairs({})
+            self.assertEqual([product for product,_ in pairs],[p+(4,)])
