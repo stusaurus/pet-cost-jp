@@ -11,6 +11,9 @@ CSS = """<style id="sheet-marketplace-style">
 #sheet-marketplace{scroll-margin-top:90px;border:1px solid #c9dcd0;border-radius:16px;padding:clamp(14px,3vw,24px);background:#f4f8f5;margin:24px 0}
 #sheet-marketplace h2{font-size:clamp(20px,4vw,26px);line-height:1.4;margin:0 0 8px}
 .sheet-mall-pair{background:white;border:1px solid #d4e0d7;border-radius:12px;padding:12px;margin:12px 0}
+.sheet-mall-pair{scroll-margin-top:100px}
+.sheet-mall-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px;margin:12px 0}
+.sheet-mall-jump{display:flex;align-items:center;min-height:44px;padding:7px 10px;border:1px solid #c9dcd0;border-radius:8px;background:white;color:#234b38;font-size:13px;overflow-wrap:anywhere}
 .sheet-mall-pair h3{font-size:17px;margin:0 0 8px}
 .sheet-mall-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sheet-mall-offer{min-width:0;border:1px solid #d4e0d7;border-radius:8px;padding:10px;overflow-wrap:anywhere}
@@ -81,6 +84,7 @@ def render_offer(o, category_id='pet-sheets'):
 
 def render(pairs, updated, group=None):
     cards = []
+    jumps = []
     for product, offers in pairs:
         jan, size, count, family, source = product[:5]
         packs = product[5] if len(product) == 6 else 1
@@ -96,17 +100,20 @@ def render(pairs, updated, group=None):
             note = f"商品価格では{cheaper}が{diff:,}円低い"
         else:
             note = "商品価格は同額"
-        cards.append(f'<article class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}" data-sheet-mall-group="{size}"><h3>{name} {SIZES[size]} {quantity}</h3>'
+        card_id = f"sheet-spec-{key}"
+        jumps.append(f'<a class="sheet-mall-jump" href="#{card_id}">{esc(name)} {esc(SIZES[size])} {esc(quantity)}</a>')
+        cards.append(f'<article id="{card_id}" class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}" data-sheet-mall-group="{size}"><h3>{name} {SIZES[size]} {quantity}</h3>'
                      f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
                      + "".join(render_offer(o) for o in offers)
                      + f'</div><p class="sheet-mall-plan" data-sheet-mall-plan hidden></p><p class="sheet-mall-note">単袋JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
     if not cards:
         return ""
     return (CSS + '<section class="section" id="sheet-marketplace" aria-labelledby="sheet-marketplace-heading">'
-            '<h2 id="sheet-marketplace-heading">同じペットシーツを楽天・Yahoo!で比較</h2>'
+            '<h2 id="sheet-marketplace-heading">ペットシーツの商品別価格比較｜楽天・Yahoo!の単袋・まとめ買い</h2>'
             '<p>単袋JAN・サイズ・1パックの枚数・パック数を確認した同一販売規格のうち、取得できた各モールの商品価格最小の販売店を掲載します。</p>'
             '<p class="sheet-mall-note"><a href="#comparison-conditions">サイズ・1日の使用枚数・手持ち在庫を設定する</a>と、同じ商品で単袋とまとめ買いの30日分の購入代金・余りを比較できます。送料は含みません。</p>'
-            '<div data-sheet-mall-summary hidden></div>'
+            '<nav aria-label="商品名・枚数別の比較へ移動" class="sheet-mall-jumps">'
+            + "".join(jumps) + '</nav><div data-sheet-mall-summary hidden></div>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
             '送料・配送地域・在庫・ポイント・クーポンは購入先で確認してください。送料が未確定の場合、支払総額の最安値は判定しません。既存の楽天単価ランキングとは別の比較です。</p>'
             f'<p class="sheet-mall-note">{CREDIT}</p></section>')
