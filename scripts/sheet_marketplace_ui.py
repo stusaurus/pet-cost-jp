@@ -28,7 +28,11 @@ CSS = """<style id="sheet-marketplace-style">
 .sheet-spec-quantity small{font-size:12px;font-weight:600;margin-left:6px}
 #sheet-marketplace .sheet-mall-offer{display:flex;flex-direction:column;gap:2px;background:#fafbf9}
 #sheet-marketplace .sheet-mall-offer a{margin-top:auto;background:#fff}
-#sheet-marketplace .sheet-mall-price{color:#234b38;font-variant-numeric:tabular-nums}
+#sheet-marketplace .sheet-mall-offer p.sheet-mall-price{color:#234b38;font-size:clamp(19px,5vw,30px);font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;margin:6px 0}
+#sheet-marketplace .sheet-mall-offer p{line-height:1.45;margin:3px 0}
+#sheet-marketplace .sheet-mall-offer a{text-decoration:none;line-height:1.4}
+#sheet-marketplace .sheet-mall-offer h4{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:399px){#sheet-marketplace .sheet-mall-offer{padding:8px;gap:0}#sheet-marketplace .sheet-mall-offer p:not(.sheet-mall-price){font-size:12px}#sheet-marketplace .sheet-spec-figure{flex-basis:64px}}
 #sheet-marketplace .sheet-mall-offer h4{line-height:1.4;min-height:2.8em;display:flex;align-items:center}
 #sheet-marketplace .sheet-price-difference{margin:10px 0;padding:8px 10px;background:#edf4ee;border-left:3px solid #426553;border-radius:4px;font-weight:650}
 @media(min-width:600px){#sheet-marketplace .sheet-mall-offer h4{min-height:0}}
