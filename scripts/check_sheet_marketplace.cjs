@@ -238,6 +238,24 @@ function verifyLink(link,jan){
       }
       const out=path.join(root,'audit-results','marketplace',browserName);fs.mkdirSync(out,{recursive:true});
       await page.locator('#sheet-marketplace').screenshot({path:path.join(out,(suffix.replace('/','')||'all')+'-'+width+'.png')});
+      if(fixture){
+       const image=page.locator('#sheet-marketplace img[data-sheet-product-image]').first();
+       if(await image.count()){
+        const failed='https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/failed.png';
+        await page.route(failed,route=>route.abort());
+        await image.evaluate((img,src)=>{img.loading='eager';img.src=src;},failed);
+        const figure=image.locator('..');
+        await figure.locator('.sheet-spec-image-unavailable').waitFor({state:'visible'});
+        assert.equal(await figure.getAttribute('data-image-unavailable'),'1');
+        assert(await image.isHidden());
+        assert(await figure.locator('figcaption').isHidden());
+        const product=image.locator('xpath=ancestor::article[1]');
+        assert(await product.locator('h3').isVisible());
+        assert.equal(await product.locator('a[data-affiliate-link]:visible').count(),2);
+        assert.equal(await figure.locator('.sheet-spec-image-unavailable').count(),1);
+        await product.screenshot({path:path.join(out,'image-failure-'+(suffix.replace('/','')||'all')+'-'+width+'.png')});
+       }
+      }
      }
      assert.equal(errors.length,0);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow');
      results.push({browser:browserName,width,page:suffix||'all',pairs:cards.length});

@@ -57,6 +57,25 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const category = document.body.dataset.categoryId || '';
+    // An unavailable listing image must not resemble a product or hide its
+    // verified specifications, prices, and retailer links. No replacement URL.
+    const imageSelector = 'img[data-sheet-product-image], img[data-litter-product-image], img[data-system-product-image]';
+    const showImageUnavailable = img => {
+      const figure = img.closest('.sheet-spec-figure');
+      if (!figure || figure.dataset.imageUnavailable === '1') return;
+      figure.dataset.imageUnavailable = '1';
+      img.hidden = true;
+      const caption = $('figcaption', figure);
+      if (caption) caption.hidden = true;
+      const notice = element('p', 'sheet-spec-image-unavailable', '商品画像を表示できません');
+      figure.appendChild(notice);
+    };
+    document.addEventListener('error', event => {
+      if (event.target instanceof HTMLImageElement && event.target.matches(imageSelector)) showImageUnavailable(event.target);
+    }, true);
+    $$(imageSelector).forEach(img => {
+      if (img.complete && img.naturalWidth === 0) showImageUnavailable(img);
+    });
     const HOME_KEY = 'pet_cost_household_v1';
     let household = {};
     try { const stored = JSON.parse(localStorage.getItem(HOME_KEY) || '{}'); if (stored && typeof stored === 'object' && !Array.isArray(stored)) household = stored; } catch (_) {}
