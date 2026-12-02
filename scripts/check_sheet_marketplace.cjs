@@ -52,8 +52,8 @@ function verifyLink(link,jan){
         if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
         return route.abort();
       }
-      if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&u.pathname.startsWith('/@0_mall/fixture/')){
-        return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#e4ebe5"/><rect x="20" y="16" width="88" height="96" rx="8" fill="#426553"/><text x="64" y="66" font-size="12" text-anchor="middle" fill="white">QA ONLY</text></svg>'});
+      if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&decodeURIComponent(u.pathname).startsWith('/@0_mall/fixture/')){
+        return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAA5UlEQVR42u3UMRHAIBBFQY5BZyREQAREQCSg7agwkSISMgzNvp7m7xyRcxTtq5oAAAABACAAAAQAgAAAEAAAAgBA62t/Hh/XacGvfj8uwBckAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAAAAAQCgXUXOYQUXAEAAAAgAAAEAIAAABACAAADQ4l6SzwlpwZIejwAAAABJRU5ErkJggg==','base64')});
       }
       if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
       return route.abort();
@@ -109,7 +109,7 @@ function verifyLink(link,jan){
         assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(image.hostname));
         assert.equal(await images.first().getAttribute('loading'),'lazy');
         assert.equal(await images.first().getAttribute('width'),'128');
-        if(fixture){await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(img=>img.decode());assert(await images.first().evaluate(img=>img.naturalWidth>0));}
+        if(fixture){await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(img=>{img.loading='eager';});await page.waitForFunction(key=>{const img=document.querySelector('[data-sheet-mall-key="'+key+'"] img[data-sheet-product-image]');return img&&img.complete&&img.naturalWidth===128;},c.key,{timeout:10000});}
        }
       }
       const links=page.locator('#sheet-marketplace .sheet-mall-jumps a');
