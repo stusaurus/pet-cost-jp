@@ -41,3 +41,13 @@ class PetLifeTests(unittest.TestCase):
         for other in pet_life.ARTICLES:
             if other!=a:
                 self.assertEqual(pet_life.checklist(other),"")
+
+    def test_distinct_original_article_scenes(self):
+        self.assertEqual(len({a["art"] for a in pet_life.ARTICLES}),len(pet_life.ARTICLES))
+        for a in pet_life.ARTICLES:
+            self.assertEqual(a["art"],a["slug"])
+            image=Path(__file__).resolve().parents[1]/"assets/living"/(a["art"]+".svg")
+            self.assertTrue(image.is_file())
+            self.assertLess(image.stat().st_size,20000)
+            self.assertIn('width="640" height="480"',image.read_text())
+            self.assertIn(a["art"]+".svg",pet_life.article_body(a))
