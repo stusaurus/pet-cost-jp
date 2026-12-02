@@ -6,6 +6,7 @@ on:
       - 'scripts/sheet_marketplace_ui.py'
       - 'scripts/common/sheet_marketplace.py'
       - 'scripts/check_sheet_marketplace.cjs'
+      - 'scripts/check_real_marketplace_images.cjs'
       - 'scripts/prepare_marketplace_qa_fixture.py'
       - 'scripts/analytics_runtime.js'
       - 'scripts/build_site.py'
@@ -46,6 +47,12 @@ jobs:
           NODE_PATH: /tmp/marketplace-qa/node_modules
           SHEET_MARKETPLACE_FIXTURE: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: node scripts/check_sheet_marketplace.cjs
+      - name: Diagnose actual published product images (read-only)
+        if: github.event_name != 'workflow_run'
+        continue-on-error: true
+        env:
+          NODE_PATH: /tmp/marketplace-qa/node_modules
+        run: node scripts/check_real_marketplace_images.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
