@@ -6,8 +6,8 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),2)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),2)
+        self.assertEqual(len(pet_life.ARTICLES),3)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),3)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
@@ -24,3 +24,20 @@ class PetLifeTests(unittest.TestCase):
         for a in pet_life.ARTICLES:
             self.assertIn(pet_life.article_path(a),pet_life.homepage_section())
             self.assertIn(pet_life.article_path(a),pet_life.index_body())
+
+    def test_litter_checklist_local_only(self):
+        a=next(a for a in pet_life.ARTICLES if a["slug"]=="cat-litter-room")
+        body=pet_life.article_body(a)
+        check=pet_life.checklist(a)
+        self.assertEqual(check.count('type="checkbox"'),4)
+        self.assertIn('type="reset"',check)
+        self.assertNotIn(' name=',check)
+        self.assertNotIn(' action=',check)
+        self.assertNotIn('type="submit"',check)
+        self.assertIn('尿が出ない',body)
+        self.assertIn('すぐに動物病院へ',body)
+        self.assertIn('cat-litter-room.svg',body)
+        self.assertTrue((Path(__file__).resolve().parents[1]/"assets/living/cat-litter-room.svg").is_file())
+        for other in pet_life.ARTICLES:
+            if other!=a:
+                self.assertEqual(pet_life.checklist(other),"")
