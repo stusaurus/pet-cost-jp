@@ -52,6 +52,9 @@ function verifyLink(link,jan){
         if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
         return route.abort();
       }
+      if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&u.pathname.startsWith('/@0_mall/fixture/')){
+        return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#e4ebe5"/><rect x="20" y="16" width="88" height="96" rx="8" fill="#426553"/><text x="64" y="66" font-size="12" text-anchor="middle" fill="white">QA ONLY</text></svg>'});
+      }
       if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
       return route.abort();
     });
@@ -99,12 +102,14 @@ function verifyLink(link,jan){
        assert((await header.locator('.sheet-spec-kind').textContent()).includes(c.packs===1?'単袋':'まとめ買い・'+c.packs+'パック'));
        const images=header.locator('img[data-sheet-product-image]');
        assert(await images.count()<=1);
+       if(fixture)assert.equal(await images.count(),['4520699667989','4520699676066','4972316207557'].includes(c.jan)?1:0);
        if(await images.count()){
         const image=new URL(await images.first().getAttribute('src'));
         assert.equal(image.protocol,'https:');
         assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(image.hostname));
         assert.equal(await images.first().getAttribute('loading'),'lazy');
         assert.equal(await images.first().getAttribute('width'),'128');
+        if(fixture){await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(img=>img.decode());assert(await images.first().evaluate(img=>img.naturalWidth>0));}
        }
       }
       const links=page.locator('#sheet-marketplace .sheet-mall-jumps a');
