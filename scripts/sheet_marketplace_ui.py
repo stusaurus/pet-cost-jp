@@ -28,6 +28,14 @@ CSS = """<style id="sheet-marketplace-style">
 #sheet-marketplace [data-sheet-mall-plan][hidden],#sheet-marketplace [data-sheet-mall-monthly][hidden]{display:none}
 #sheet-marketplace [data-sheet-mall-summary]{background:#fff;border-radius:8px;padding:10px;line-height:1.6}
 #sheet-marketplace [data-sheet-mall-summary][hidden]{display:none}
+#sheet-marketplace [data-sheet-shipping-panel]{margin:12px 0 0;border-top:1px solid #d4e0d7;padding-top:8px}
+#sheet-marketplace [data-sheet-shipping-panel][hidden]{display:none}
+#sheet-marketplace [data-sheet-shipping-panel] summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700;color:#234b38}
+.sheet-shipping-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet-shipping-fields label{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.sheet-shipping-fields input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin-top:4px;padding:6px;border:1px solid #426553;border-radius:6px;background:white;color:#234b38;font:inherit}
+.sheet-shipping-fields input[aria-invalid="true"]{border-color:#b3261e}
+.sheet-shipping-result{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 </style>"""
 
 
@@ -82,6 +90,19 @@ def render_offer(o, category_id='pet-sheets'):
             f'href="{esc(o["url"])}" target="_blank" rel="nofollow sponsored noopener">{label}で確認</a></div>')
 
 
+def render_shipping_panel(key):
+    return (
+        f'<details data-sheet-shipping-panel hidden><summary>注文送料を入力して支払総額を比べる</summary>'
+        f'<p class="sheet-mall-note" id="sheet-shipping-help-{key}">上記の購入セット数すべてを注文したときの送料合計（税込・円）を販売店で確認してください。送料無料と確認した場合は0円を入力。未入力は未確定です。数量が変わると入力をリセットします。</p>'
+        '<div class="sheet-shipping-fields">'
+        + "".join(
+            f'<label>{label}の注文送料（円）<input type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-sheet-shipping="{mall}" aria-describedby="sheet-shipping-help-{key}" placeholder="未入力"></label>'
+            for mall, label in (("rakuten", "楽天市場"), ("yahoo", "Yahoo!ショッピング"))
+        )
+        + '</div><p class="sheet-shipping-result" data-sheet-shipping-result role="status"></p></details>'
+    )
+
+
 def render(pairs, updated, group=None):
     cards = []
     jumps = []
@@ -105,13 +126,15 @@ def render(pairs, updated, group=None):
         cards.append(f'<article id="{card_id}" class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}" data-sheet-mall-group="{size}"><h3>{name} {SIZES[size]} {quantity}</h3>'
                      f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
                      + "".join(render_offer(o) for o in offers)
-                     + f'</div><p class="sheet-mall-plan" data-sheet-mall-plan hidden></p><p class="sheet-mall-note">単袋JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
+                     + '</div><p class="sheet-mall-plan" data-sheet-mall-plan hidden></p>'
+                     + render_shipping_panel(key)
+                     + f'<p class="sheet-mall-note">単袋JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
     if not cards:
         return ""
     return (CSS + '<section class="section" id="sheet-marketplace" aria-labelledby="sheet-marketplace-heading">'
             '<h2 id="sheet-marketplace-heading">ペットシーツの商品別価格比較｜楽天・Yahoo!の単袋・まとめ買い</h2>'
             '<p>単袋JAN・サイズ・1パックの枚数・パック数を確認した同一販売規格のうち、取得できた各モールの商品価格最小の販売店を掲載します。</p>'
-            '<p class="sheet-mall-note"><a href="#comparison-conditions">サイズ・1日の使用枚数・手持ち在庫を設定する</a>と、同じ商品で単袋とまとめ買いの30日分の購入代金・余りを比較できます。送料は含みません。</p>'
+            '<p class="sheet-mall-note"><a href="#comparison-conditions">サイズ・1日の使用枚数・手持ち在庫を設定する</a>と、同じ商品で単袋とまとめ買いの30日分の購入代金・余りを比較できます。商品代金の比較に送料は含みません。各規格で両店舗の注文送料を入力すると、支払総額の試算もできます。</p>'
             '<nav aria-label="商品名・枚数別の比較へ移動" class="sheet-mall-jumps">'
             + "".join(jumps) + '</nav><div data-sheet-mall-summary hidden></div>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
