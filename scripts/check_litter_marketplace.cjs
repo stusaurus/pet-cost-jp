@@ -70,6 +70,20 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         }
         if(!suffix)await selectAll();
         assert(await page.locator('#litter-marketplace').isVisible());
+        const discovery=page.locator('[data-litter-discovery]');
+        assert(await discovery.isVisible());
+        assert.equal(await discovery.locator('a:visible').count(),cards.length);
+        for(const c of cards){
+          const jump=discovery.locator('a[href="#litter-spec-'+c.key+'"]');
+          assert.equal(await jump.count(),1);
+          assert.equal(await jump.getAttribute('data-litter-jump-group'),c.group);
+          assert((await jump.boundingBox()).height>=44);
+          assert.equal(await page.locator('#litter-spec-'+c.key).getAttribute('data-litter-mall-key'),c.key);
+        }
+        const target=cards.find(c=>c.packs>1)||cards[0];
+        await discovery.locator('a[href="#litter-spec-'+target.key+'"]').click();
+        assert.equal(new URL(page.url()).hash,'#litter-spec-'+target.key);
+        assert(await page.locator('#litter-spec-'+target.key).isVisible());
         assert(await page.locator('[data-usage-input]').isVisible());
         await page.locator('[data-usage-input]').fill('15');
         for(const c of cards){
@@ -109,8 +123,11 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         if(!suffix){
           await page.locator('[data-group-button][data-group="paper"]').click();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.filter(c=>c.group==='paper').length);
+          assert.equal(await discovery.locator('a:visible').count(),cards.filter(c=>c.group==='paper').length);
+          assert.equal(await discovery.locator('a[data-litter-jump-group]:visible:not([data-litter-jump-group="paper"])').count(),0);
           await selectAll();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
+          assert.equal(await discovery.locator('a:visible').count(),cards.length);
         }
         if(width<700){
           const bar=page.locator('[data-mobile-best]');

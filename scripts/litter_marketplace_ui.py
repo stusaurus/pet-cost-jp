@@ -16,6 +16,17 @@ STYLE = CSS.replace("sheet-marketplace", "litter-marketplace").replace("</style>
 #litter-marketplace [data-litter-shipping-panel]{margin:12px 0 0;border-top:1px solid #e1d8ca;padding-top:8px}
 #litter-marketplace [data-litter-shipping-panel] summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700;color:#56412e}
 #litter-marketplace [data-litter-shipping-panel] input{min-height:44px}
+#litter-marketplace .litter-discovery{margin:16px 0 20px;padding:12px;border:1px solid #e1d8ca;border-radius:12px;background:#fffdf9}
+#litter-marketplace .litter-discovery h3{font-size:16px;margin:0 0 4px;color:#56412e}
+#litter-marketplace .litter-discovery p{font-size:12px;line-height:1.5;margin:0 0 8px}
+#litter-marketplace .litter-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px}
+#litter-marketplace .litter-discovery-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 10px;border:1px solid #e1d8ca;border-radius:8px;color:#56412e;background:white;text-decoration:none;overflow-wrap:anywhere}
+#litter-marketplace .litter-discovery-link:focus-visible{outline:2px solid #73583d;outline-offset:2px}
+#litter-marketplace .litter-discovery-link strong{display:block;font-size:13px;line-height:1.4}
+#litter-marketplace .litter-discovery-link small{display:block;font-size:11px;color:#73583d;line-height:1.5}
+#litter-marketplace .litter-discovery-link span[aria-hidden]{flex:none;font-size:16px}
+#litter-marketplace .sheet-mall-pair{scroll-margin-top:100px}
+@media(max-width:399px){#litter-marketplace .litter-discovery{padding:8px}}
 </style>""")
 MATERIAL = {"paper": "紙系", "okara": "おから系", "wood": "木系", "mineral": "鉱物系"}
 
@@ -65,6 +76,7 @@ def render_litter_header(label, title, material, liters, packs, image):
 
 def render(pairs, updated, group=None):
     cards = []
+    jumps = []
     for product, offers in pairs:
         jan, label, liters, material, _, _, source, _ = product[:8]
         packs = product[8] if len(product) == 9 else 1
@@ -75,7 +87,11 @@ def render(pairs, updated, group=None):
         a, b = offers
         diff = abs(a["price"] - b["price"])
         note = "商品価格は同額" if not diff else f'商品価格では{"楽天市場" if a["price"] < b["price"] else "Yahoo!ショッピング"}が{diff:,}円低い'
-        cards.append(f'<article class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-key="{key}" data-litter-mall-packs="{packs}" data-litter-mall-liters="{liters*packs:g}" data-litter-mall-group="{material}">'
+        card_id = f"litter-spec-{key}"
+        detail = f"{MATERIAL[material]}・{liters:g}L" + ("・1袋" if packs == 1 else f"×{packs}袋・計{liters*packs:g}L")
+        jumps.append(f'<a class="litter-discovery-link" data-litter-jump-group="{material}" href="#{card_id}">'
+                     f'<span><strong>{esc(label)}</strong><small>{esc(detail)}</small></span><span aria-hidden="true">→</span></a>')
+        cards.append(f'<article id="{card_id}" class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-key="{key}" data-litter-mall-packs="{packs}" data-litter-mall-liters="{liters*packs:g}" data-litter-mall-group="{material}">'
                      + render_litter_header(label, title, material, liters, packs, a.get("image", ""))
                      + f'<p class="sheet-mall-note sheet-price-difference">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
                      '<div class="sheet-mall-offers">' + "".join(render_offer(o) for o in offers)
@@ -94,6 +110,11 @@ def render(pairs, updated, group=None):
             '素材やトイレ方式が異なる商品への買い替えを推奨するものではありません。</p>'
             '<p class="sheet-mall-note"><a class="text-link" href="#litter-marketplace-usage">月間使用量を入力・変更</a>すると、各商品の30日分の必要袋数・セット数・余る量・商品代金も比較できます。</p>'
             '<p data-litter-marketplace-empty hidden>選んだ素材には現在、同一JANの両モール比較がありません。</p>'
+            '<nav class="litter-discovery" data-litter-discovery aria-labelledby="litter-discovery-heading">'
+            '<h3 id="litter-discovery-heading">いつもの猫砂を探す</h3>'
+            '<p>商品名・素材・袋数から、同じ販売規格の価格比較へ移動できます。</p>'
+            '<div class="litter-discovery-grid">'
+            + "".join(jumps) + '</div></nav>'
             + "".join(cards) + f'<p class="sheet-mall-note">取得日時：{esc(updated)}。広告リンクを含みます。'
             '表示の商品代金に送料・ポイント・クーポンは加算・反映していません。任意の送料入力による試算は、表示中の2販売店のみが対象です。'
             '複数袋注文時の送料・在庫・注文上限は販売店で確認してください。既存の楽天単価ランキングとは別の比較です。</p>'

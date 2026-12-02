@@ -111,3 +111,17 @@ class LitterUITests(unittest.TestCase):
         self.assertNotIn('data-litter-product-image', render(pairs, "QA", "okara"))
         self.assertEqual(page.count('data-litter-product-image'), 10)
         self.assertEqual(page.count('data-affiliate-link'), 22)
+
+    def test_discovery_index_exact_spec_links(self):
+        import re
+        pairs = fixture_pairs(include_packs=True, include_candidates=True)
+        for group in (None, "paper", "okara", "wood", "mineral"):
+            page = render(pairs, "QA", group)
+            ids = re.findall(r'id="(litter-spec-[^"]+)"', page)
+            targets = re.findall(r'href="#(litter-spec-[^"]+)"', page)
+            self.assertEqual(targets, ids)
+            self.assertEqual(len(set(ids)), len(ids))
+            self.assertEqual(page.count('data-litter-jump-group='), len(ids))
+            self.assertEqual(page.count('data-litter-marketplace-jan='), len(ids))
+        self.assertIn('href="#litter-spec-4905009778515-6pack"', render(pairs, "QA", "wood"))
+        self.assertIn("木系・7L×6袋・計42L", render(pairs, "QA", "wood"))

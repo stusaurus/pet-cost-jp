@@ -314,6 +314,13 @@
           }
         }
       }
+      const discovery = $('[data-litter-discovery]', section);
+      if (discovery) {
+        discovery.hidden = shown === 0;
+        $$('[data-litter-jump-group]', discovery).forEach(link => {
+          link.hidden = Boolean(activeGroup && activeGroup !== 'all' && activeGroup !== link.dataset.litterJumpGroup);
+        });
+      }
       $('[data-litter-marketplace-empty]', section).hidden = shown !== 0;
     }
 
