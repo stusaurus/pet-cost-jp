@@ -21,7 +21,13 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      page.on('pageerror',e=>errors.push(e.message));
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow: '+name);
+      const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,
+        elements:[...document.querySelectorAll('body *')].filter(el=>{
+          const b=el.getBoundingClientRect();
+          return b.width>0&&b.right>innerWidth+2&&getComputedStyle(el).position!=='fixed';
+        }).map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).slice(0,30)}));
+      if(overflow.document>overflow.viewport+2)console.error('PET_LIFE_OVERFLOW '+JSON.stringify({name,browserName,width,...overflow}));
+      assert(overflow.document<=overflow.viewport+2,'Horizontal overflow: '+name);
       const dir=path.join(output,browserName);fs.mkdirSync(dir,{recursive:true});
       await page.screenshot({path:path.join(dir,name+'-'+width+'.png'),fullPage:true});
       results.push({browser:browserName,width,page:name});
