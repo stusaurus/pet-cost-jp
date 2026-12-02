@@ -39,6 +39,8 @@ jobs:
           node -e "const {chromium,webkit}=require('/tmp/sheet-qa/node_modules/playwright'); const fs=require('fs'); for(const b of [chromium,webkit]) { if (!fs.existsSync(b.executablePath())) throw Error('Missing browser: '+b.executablePath()); }"
           NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_sheet_presentation.cjs
           SHEET_QA_BROWSER=webkit NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_sheet_presentation.cjs
+      - name: Verify lifestyle editorial pages across Chromium and WebKit
+        run: NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_pet_life.cjs
       - name: Save unpublished sheet comparison evidence
         if: always()
         uses: actions/upload-artifact@v4

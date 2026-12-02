@@ -17,6 +17,7 @@ from decisions import enrich
 from sheet_marketplace_ui import build_pairs, render as render_marketplace, inject as inject_marketplace
 import litter_marketplace_ui
 import system_sheet_marketplace_ui
+import pet_life
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
@@ -26,6 +27,7 @@ BASE_URL = 'https://stusaurus.github.io/pet-cost-jp/'
 SITE_NAME = 'ペット用品コスパ比較'
 CSS = (ROOT / 'assets' / 'comparison.css').read_text(encoding='utf-8')
 CSS += '\n' + (ROOT / 'assets' / 'living.css').read_text(encoding='utf-8')
+CSS += '\n' + pet_life.STYLE
 
 
 def yen(value):
@@ -685,6 +687,7 @@ def homepage(categories, summaries, updated):
     schema = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': SITE_NAME, 'url': BASE_URL, 'description': 'うちで使えるペット用品を、うちの条件・使用量で比較するサイト'}
     body = f'''{nav(categories)}<main id="main" class="main wrap">
       <header class="home-intro"><div class="home-intro-copy"><p class="home-kicker">ごはんも、遊びも、いつもの用品も。</p><h1>いつもの用品を、<br><em>うちの条件で比べよう。</em></h1><p class="home-note">いつもの用品を、使える条件から比較。<br>使用量を入れれば、何日もつか・30日分の費用も分かります。</p><nav class="hero-quick-actions" aria-label="商品選びの近道"><a class="hero-start" href="#categories">商品をすぐ比べる <span aria-hidden="true">↓</span></a><a class="hero-secondary" href="#pet-journey">犬・猫から選ぶ →</a></nav></div><figure class="home-scene"><img class="home-photo" src="{BASE_URL}assets/living/home.webp" alt="朝の光の中、犬と猫がラグでくつろぐ。ごはんと遊びの道具が自然にある暮らし" width="1200" height="800" fetchpriority="high"><figcaption>その子に使えるものを、その家の暮らしで。</figcaption></figure></header>
+      {pet_life.homepage_section()}
       {journey()}
       <section class="home-comparison" id="categories" aria-labelledby="categories-heading"><div class="section-head"><div><p class="section-eyebrow">条件が決まっている方へ</p><h2 id="categories-heading">いつもの用品をすぐ比べる</h2></div><span class="section-count">サイズ・素材・本体から</span></div><div class="care-entry-grid">{''.join(starts)}</div></section>
       <nav class="home-extra-categories" aria-label="ペットシーツのサイズ別比較">
@@ -838,10 +841,19 @@ def main():
         raise RuntimeError('Discovery quality audit failed: '+ '; '.join(errors))
     write_text(SITE / 'data' / 'discovery.json', json.dumps(discovery_data, ensure_ascii=False, indent=2))
     write_text(SITE / 'index.html', homepage(categories, summaries, updated))
+    life_title = 'うちの子との毎日｜犬と猫の暮らしの読み物'
+    life_desc = '犬と猫の行動の豆知識や室内遊びを紹介。買い物がない日にも楽しめる暮らしの読み物。'
+    life_schema = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': life_title, 'url': BASE_URL + 'life/', 'description': life_desc}
+    write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories) + pet_life.index_body() + footer() + mobile_dock(categories), schema=life_schema, page_path='life/', page_class='life'))
+    for article in pet_life.ARTICLES:
+        page_path = pet_life.article_path(article)
+        schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja'}
+        write_text(SITE / page_path / 'index.html', shell(article['title'] + ' | ' + SITE_NAME, article['lead'], nav(categories) + pet_life.article_body(article) + footer() + mobile_dock(categories), schema=schema, page_path=page_path, page_class='life-article'))
     write_text(SITE / 'privacy' / 'index.html', privacy_page(categories))
     write_text(SITE / 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = [BASE_URL, BASE_URL + 'privacy/'] + [f"{BASE_URL}categories/{c['id']}/" for c in categories] + [f'{BASE_URL}categories/{key}/' for key in discovery_data]
     urls.extend(BASE_URL + 'categories/' + category_id + '/' + slug + '/' for category_id, paths in DEDICATED_PATHS.items() for slug in paths.values())
+    urls += [BASE_URL + 'life/'] + [BASE_URL + pet_life.article_path(a) for a in pet_life.ARTICLES]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{u}</loc></url>' for u in urls) + '</urlset>'
     write_text(SITE / 'sitemap.xml', sitemap)
     enrich(SITE, ROOT / 'data', display_name)
