@@ -847,7 +847,7 @@ def main():
     write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories) + pet_life.index_body() + footer() + mobile_dock(categories), schema=life_schema, page_path='life/', page_class='life'))
     for article in pet_life.ARTICLES:
         page_path = pet_life.article_path(article)
-        schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja', 'datePublished': pet_life.REVIEWED, 'dateModified': pet_life.REVIEWED}
+        schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja'}
         write_text(SITE / page_path / 'index.html', shell(article['title'] + ' | ' + SITE_NAME, article['lead'], nav(categories) + pet_life.article_body(article) + footer() + mobile_dock(categories), schema=schema, page_path=page_path, page_class='life-article'))
     write_text(SITE / 'privacy' / 'index.html', privacy_page(categories))
     write_text(SITE / 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n')
