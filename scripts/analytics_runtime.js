@@ -521,11 +521,26 @@
       link.rel = 'nofollow sponsored noopener';
       Object.assign(link.dataset, { affiliateLink: '1', merchant: 'rakuten', categoryId: category, itemId: row.dataset.itemId || '', itemName: row.dataset.itemName || '', metric, unitPrice: String(unit(row)), position: String(position), conversionSource: source });
     }
+    // The Rakuten ranking's fixed purchase link must not masquerade as the
+    // selected listing while the independent two-mall comparison is on screen.
+    const sheetMarketplace = category === 'pet-sheets' ? $('#sheet-marketplace') : null;
+    function syncMobileBestVisibility() {
+      if (!mobileBest) return;
+      let comparing = false;
+      if (sheetMarketplace && window.matchMedia('(max-width:699px)').matches) {
+        const rect = sheetMarketplace.getBoundingClientRect();
+        const top = $('.topnav')?.getBoundingClientRect().height || 48;
+        const dock = $('.mobile-dock')?.getBoundingClientRect().height || 61;
+        comparing = rect.height > 0 && rect.bottom > top && rect.top < window.innerHeight - dock;
+      }
+      const show = Boolean(visibleRows[0]) && !comparing;
+      mobileBest.hidden = !show;
+      document.body.classList.toggle('has-mobile-best', show);
+    }
     function updateMobileBest() {
       if (!mobileBest) return;
       const row = visibleRows[0];
-      mobileBest.hidden = !row;
-      document.body.classList.toggle('has-mobile-best', !!row);
+      syncMobileBestVisibility();
       if (!row) return;
       text('[data-mobile-best-label]', (activeGroup === 'all' ? '素材指定なし' : activeLabel) + 'の掲載単価最小', mobileBest);
       text('[data-mobile-best-price]', formatYen(unit(row)) + ' / ' + metricLabel, mobileBest);
@@ -806,6 +821,24 @@
       const labels = { regular: 'レギュラー', wide: 'ワイド', super_wide: 'スーパーワイド', paper: '紙', okara: 'おから', wood: '木', mineral: '鉱物', silica: 'シリカ', mixed: '混合素材', system: 'システムトイレ用', all: '素材指定なし', deotoilet: 'デオトイレ系', nyantomo: 'ニャンとも系', iris: 'アイリス系', universal: '各社共通・汎用', unknown: '素材不明' };
       if (previous && labels[previous.group]) text('[data-saved-condition]', '前回の条件：' + labels[previous.group], link);
     });
+    if (mobileBest && sheetMarketplace) {
+      let scheduled = false;
+      const scheduleVisibility = () => {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(() => {
+          scheduled = false;
+          syncMobileBestVisibility();
+        });
+      };
+      window.addEventListener('scroll', scheduleVisibility, { passive: true });
+      window.addEventListener('resize', scheduleVisibility);
+      window.addEventListener('hashchange', scheduleVisibility);
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(scheduleVisibility).observe(sheetMarketplace);
+      }
+      syncMobileBestVisibility();
+    }
     const panel = $('[data-condition-panel]'), sticky = $('[data-comparison-sticky]');
     if (panel && sticky) {
       let queued = false;

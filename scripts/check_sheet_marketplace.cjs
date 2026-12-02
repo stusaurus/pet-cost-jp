@@ -162,6 +162,20 @@ function verifyLink(link,jan){
        }
       }
       await verifyPlans(1,0);
+      // Do not show an unrelated fixed Rakuten offer over independent marketplace cards.
+      if(width<700){
+       const bar=page.locator('[data-mobile-best]');
+       const first=page.locator('#sheet-marketplace [data-sheet-mall-key]').first();
+       await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+       await bar.waitFor({state:'hidden'});
+       assert(await page.locator('.mobile-dock').isVisible());
+       const ranking=page.locator('#product-ranking');
+       await ranking.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+       await bar.waitFor({state:'visible'});
+       assert.equal(await bar.locator('[data-mobile-best-link]').getAttribute('data-conversion-source'),'mobile_best_bar');
+       await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+       await bar.waitFor({state:'hidden'});
+      }
       // Explicit order postage, per sale specification and per purchase quantity.
       const spec=cards.find(c=>specs[c.key][0]===group);
       const shippingCard=page.locator('[data-sheet-mall-key="'+spec.key+'"]');
