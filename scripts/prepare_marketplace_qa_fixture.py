@@ -22,6 +22,8 @@ def main():
         r = {"name": name, "shop": "検証専用・楽天店舗", "price": 1692 if index == 1 else 1982,
              "url": "https://hb.afl.rakuten.co.jp/hgc/fixture/?" + urlencode({"pc": "https://item.rakuten.co.jp/fixture/item"+str(index)+"/"}),
              "postage_flag": 1}
+        if index % 2 == 0:
+            r["image"] = f"https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/item{index}.png"
         y = {"name": name, "seller": {"name": "検証専用・Yahoo店舗"}, "price": 1692 if index == 1 else 1936,
              "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?" + urlencode({"sid": "1", "pid": "2", "vc_url": "https://store.shopping.yahoo.co.jp/fixture/item"+str(index)+".html"}),
              "shipping": {"code": 2}, "description": "沖縄別途送料"}
