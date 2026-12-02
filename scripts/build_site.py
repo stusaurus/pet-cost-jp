@@ -151,7 +151,7 @@ def nav(categories, current='', life=False):
 
 
 def mobile_dock(categories, current='', life=False):
-    links = [f'<a class="dock-link{" current" if not current and not life else ""}" href="{BASE_URL}" {"aria-current=page" if not current else ""}><span class="dock-icon">{icon("home")}</span><span>トップ</span></a>']
+    links = [f'<a class="dock-link{" current" if not current and not life else ""}" href="{BASE_URL}" {"aria-current=page" if not current and not life else ""}><span class="dock-icon">{icon("home")}</span><span>トップ</span></a>']
     for c in categories:
         label = {'pet-sheets': 'シーツ', 'cat-litter': '猫砂', 'system-toilet-sheets': 'トイレシート'}[c['id']]
         links.append(f'<a class="dock-link{" current" if c["id"] == current else ""}" href="{BASE_URL}categories/{esc(c["id"])}/" aria-label="{esc(c["name"])}" {"aria-current=page" if c["id"] == current else ""}><span class="dock-icon">{icon(c["id"])}</span><span>{label}</span></a>')
