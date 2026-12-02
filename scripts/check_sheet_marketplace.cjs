@@ -153,9 +153,10 @@ function verifyLink(link,jan){
       await rInput.fill('0');
       assert(!(await shippingResult.textContent()).includes('入力送料込みの試算：'));
       await yInput.fill('300');
-      assert((await shippingResult.textContent()).includes('楽天 '+spec.offers[0].price.toLocaleString('ja-JP')+'円'));
-      assert((await shippingResult.textContent()).includes('Yahoo! '+(spec.offers[1].price+300).toLocaleString('ja-JP')+'円'));
-      const delta=spec.offers[0].price-spec.offers[1].price;
+      const baseSets=Math.ceil(30/spec.count);
+      assert((await shippingResult.textContent()).includes('楽天 '+(baseSets*spec.offers[0].price).toLocaleString('ja-JP')+'円'));
+      assert((await shippingResult.textContent()).includes('Yahoo! '+(baseSets*spec.offers[1].price+300).toLocaleString('ja-JP')+'円'));
+      const delta=baseSets*(spec.offers[0].price-spec.offers[1].price);
       await rInput.fill(String(Math.max(0,-delta)));
       await yInput.fill(String(Math.max(0,delta)));
       assert((await shippingResult.textContent()).includes('同額'));
