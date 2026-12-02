@@ -622,8 +622,17 @@ summary::-webkit-details-marker { display: none; }
 
 @media(max-width:699px){
   .page-home .home-intro{
+    grid-template-columns:minmax(0,1fr);
     gap:12px;
     padding:28px 0 22px;
+  }
+  .page-home .home-intro-copy,.page-home .home-scene{
+    min-width:0;
+    max-width:100%;
+  }
+  .page-home .home-intro h1 em{
+    white-space:normal;
+    overflow-wrap:anywhere;
   }
   .page-home .home-intro-copy::before{
     width:48px;
@@ -631,7 +640,7 @@ summary::-webkit-details-marker { display: none; }
     top:-10px;
   }
   .page-home .home-intro h1{
-    font-size:30px;
+    font-size:clamp(24px,7.69vw,30px);
     line-height:1.52;
   }
   .page-home .home-photo{
