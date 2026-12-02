@@ -21,6 +21,23 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      page.on('pageerror',e=>errors.push(e.message));
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
+      if(['cat','dog','litter'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room'}[name];
+       const img=page.locator('.pet-life-hero.scene-art');
+       assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
+       await img.scrollIntoViewIfNeeded();
+       assert(await img.evaluate(async el=>{try{await el.decode();return el.naturalWidth===640&&el.naturalHeight===480}catch{return false}}));
+      }
+      if(name==='index'){
+       const cards=page.locator('.pet-life-index .pet-life-card');
+       assert.equal(await cards.count(),3);
+       for(const card of await cards.all()){
+        const img=card.locator('img.scene-art');
+        await img.scrollIntoViewIfNeeded();
+        assert(await img.evaluate(async el=>{try{await el.decode();return el.naturalWidth===640&&el.naturalHeight===480}catch{return false}}));
+        if(width<561){const b=await card.boundingBox(),a=await img.boundingBox();assert(a.width>=b.width-4,'Mobile magazine art is not full width')}
+       }
+      }
       const inLife=name!=='home'&&name!=='comparison';
       const nav=page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]');
       assert.equal(await nav.count(),1);
