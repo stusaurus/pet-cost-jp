@@ -100,6 +100,10 @@ function verifyLink(link,jan){
        assert.equal(await header.count(),1);
        assert.equal(await header.locator('.sheet-spec-quantity').getAttribute('aria-label'),'1セットの総枚数 '+c.count+'枚');
        assert((await header.locator('.sheet-spec-kind').textContent()).includes(c.packs===1?'単袋':'まとめ買い・'+c.packs+'パック'));
+       const card=page.locator('[data-sheet-mall-key="'+c.key+'"]');
+       for(const price of await card.locator('.sheet-mall-price').all()){
+        assert(await price.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=19),'Price must be visually prominent');
+       }
        const images=header.locator('img[data-sheet-product-image]');
        assert(await images.count()<=1);
        if(fixture)assert.equal(await images.count(),['4520699667989','4520699676066','4972316207557'].includes(c.jan)?1:0);
