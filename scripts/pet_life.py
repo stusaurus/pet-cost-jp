@@ -1,12 +1,11 @@
 """Small, source-checked editorial collection; no medical advice or product ranking."""
 from html import escape
-from discovery import art
 
 BASE = "https://stusaurus.github.io/pet-cost-jp/"
 REVIEWED = "2026-12-02"
 ARTICLES = (
     {
-        "slug": "cat-cardboard-box", "species": "猫", "theme": "行動の豆知識", "art": "entry-cat",
+        "slug": "cat-cardboard-box", "species": "猫", "theme": "行動の豆知識", "art": "cat-cardboard-box",
         "title": "猫はなぜ段ボール箱に入りたがるの？",
         "lead": "届いた荷物を出した途端、空いた箱にすっぽり。猫にとって箱は、安心して休んだり遊んだりできる場所のひとつです。",
         "sections": [
@@ -19,7 +18,7 @@ ARTICLES = (
         "related": "cat-toys", "related_label": "猫のおもちゃを遊び方から探す",
     },
     {
-        "slug": "dog-find-toy", "species": "犬", "theme": "一緒に遊ぶ", "art": "entry-dog",
+        "slug": "dog-find-toy", "species": "犬", "theme": "一緒に遊ぶ", "art": "dog-find-toy",
         "title": "雨の日は、おもちゃ探し。犬と楽しむ室内遊び",
         "lead": "お気に入りのおもちゃがひとつあれば、おうちでも小さな探検ができます。見つけたときの反応を楽しむ遊びです。",
         "sections": [
@@ -82,6 +81,28 @@ STYLE = """
 .pet-life-check :is(input,button):focus-visible{outline:3px solid #406a50;outline-offset:3px}
 .pet-life-article .pet-life-hero.scene-art{max-width:640px;aspect-ratio:4/3}
 @media(min-width:900px){.pet-life-index .pet-life-cards,.pet-life-section .pet-life-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Editorial rhythm: generous headline, scene and comfortable text measure. */
+.pet-life-index>h1{margin:5px 0 12px;letter-spacing:.025em}
+.pet-life-index>p:not(.pet-life-kicker){max-width:38em;line-height:1.85;margin:0 0 24px}
+.pet-life-index .pet-life-cards{gap:18px}
+.pet-life-card .scene-art{object-fit:contain;background:#eee4d0}
+.pet-life-card-copy strong{font-weight:700;letter-spacing:.015em}
+.pet-life-article>.pet-life-kicker{margin-top:20px}
+.pet-life-article>h1{max-width:19em;letter-spacing:.02em}
+.pet-life-article>p:not(.pet-life-kicker){max-width:40em;font-size:17px;line-height:1.95;margin:18px 0}
+.pet-life-article .pet-life-hero.scene-art{max-width:100%;width:100%;margin:24px auto 30px;object-fit:contain;aspect-ratio:4/3}
+.pet-life-article>section:not(.pet-life-related):not(.pet-life-sources):not(.pet-life-check){margin:30px 0}
+.pet-life-article>section p{max-width:43em}
+.pet-life-index .pet-life-card-copy{padding:18px}
+@media(max-width:560px){
+ .pet-life-index .pet-life-cards{gap:14px}
+ .pet-life-index .pet-life-card{display:block}
+ .pet-life-index .pet-life-card img{width:100%;height:auto;aspect-ratio:4/3}
+ .pet-life-index .pet-life-card-copy{padding:16px}
+ .pet-life-index .pet-life-card-copy strong{font-size:18px}
+ .pet-life-article>p:not(.pet-life-kicker){font-size:16px}
+ .pet-life-article .pet-life-hero.scene-art{margin:18px auto 24px}
+}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -90,9 +111,7 @@ def article_path(article):
     return "life/" + article["slug"] + "/"
 
 def article_art(a, cls=""):
-    if a["art"] == "cat-litter-room":
-        return f'<img class="living-art scene-art {e(cls)}" src="{BASE}assets/living/cat-litter-room.svg" width="640" height="480" alt="" aria-hidden="true" decoding="async" loading="lazy">'
-    return art(a["art"], cls)
+    return f'<img class="living-art scene-art {e(cls)}" src="{BASE}assets/living/{e(a["art"])}.svg" width="640" height="480" alt="" aria-hidden="true" decoding="async" loading="lazy">'
 
 def checklist(a):
     if not a.get("checklist"):
