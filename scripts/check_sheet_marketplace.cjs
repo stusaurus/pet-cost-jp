@@ -138,6 +138,42 @@ function verifyLink(link,jan){
        }
       }
       await verifyPlans(1,0);
+      // Explicit order postage, per sale specification and per purchase quantity.
+      const spec=cards.find(c=>specs[c.key][0]===group);
+      const shippingCard=page.locator('[data-sheet-mall-key="'+spec.key+'"]');
+      const panel=shippingCard.locator('[data-sheet-shipping-panel]');
+      const rInput=panel.locator('[data-sheet-shipping="rakuten"]');
+      const yInput=panel.locator('[data-sheet-shipping="yahoo"]');
+      const shippingResult=panel.locator('[data-sheet-shipping-result]');
+      assert(await panel.isVisible());
+      await panel.locator('summary').click();
+      assert.equal(await rInput.inputValue(),'');
+      assert.equal(await yInput.inputValue(),'');
+      assert((await shippingResult.textContent()).includes('両店舗'));
+      await rInput.fill('0');
+      assert(!(await shippingResult.textContent()).includes('入力送料込みの試算：'));
+      await yInput.fill('300');
+      assert((await shippingResult.textContent()).includes('楽天 '+spec.offers[0].price.toLocaleString('ja-JP')+'円'));
+      assert((await shippingResult.textContent()).includes('Yahoo! '+(spec.offers[1].price+300).toLocaleString('ja-JP')+'円'));
+      const delta=spec.offers[0].price-spec.offers[1].price;
+      await rInput.fill(String(Math.max(0,-delta)));
+      await yInput.fill(String(Math.max(0,delta)));
+      assert((await shippingResult.textContent()).includes('同額'));
+      await yInput.fill('-1');
+      assert.equal(await yInput.getAttribute('aria-invalid'),'true');
+      assert(!(await shippingResult.textContent()).includes('入力送料込みの試算：'));
+      await yInput.fill('0');await rInput.fill('50');
+      await usage.fill(String(Math.ceil(spec.count/30)+1));
+      assert.equal(await rInput.inputValue(),'');
+      assert.equal(await yInput.inputValue(),'');
+      assert(!(await shippingResult.textContent()).includes('入力送料込みの試算：'));
+      await verifyPlans(1,0);
+      await rInput.fill('500');
+      await stock.fill('100');
+      assert(!(await panel.isVisible()));
+      assert.equal(await rInput.inputValue(),'');
+      assert.equal(await shippingResult.textContent(),'');
+      await verifyPlans(1,0);
       await verifyPlans(14,0);
       if(fixture && group==='regular'){
        const summary=page.locator('[data-sheet-mall-summary]');
