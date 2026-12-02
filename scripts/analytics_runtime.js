@@ -317,9 +317,14 @@
       const discovery = $('[data-litter-discovery]', section);
       if (discovery) {
         discovery.hidden = shown === 0;
-        $$('[data-litter-jump-group]', discovery).forEach(link => {
-          link.hidden = Boolean(activeGroup && activeGroup !== 'all' && activeGroup !== link.dataset.litterJumpGroup);
+        const condition = activeGroup || 'all';
+        const changed = discovery.dataset.indexCondition !== condition;
+        $$('[data-litter-index-group]', discovery).forEach(index => {
+          const selected = condition === index.dataset.litterIndexGroup;
+          index.hidden = condition !== 'all' && !selected;
+          if (changed) index.open = selected;
         });
+        discovery.dataset.indexCondition = condition;
       }
       $('[data-litter-marketplace-empty]', section).hidden = shown !== 0;
     }
