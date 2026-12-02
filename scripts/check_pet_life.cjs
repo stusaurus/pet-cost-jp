@@ -57,7 +57,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      }
      const life=page.locator('#pet-life');
      assert(await life.isVisible());
-     assert.equal(await life.locator('[data-life-article]').count(),2);
+     assert.equal(await life.locator('[data-life-article]').count(),3);
      for(const link of await life.locator('[data-life-article]').all())assert((await link.boundingBox()).height>=44);
      await shot('home');
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
@@ -75,6 +75,27 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/dog-toys/');
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      await shot('dog');
+     await page.locator('[data-life-article="cat-litter-room"]').click();
+     await page.waitForURL(base+'life/cat-litter-room/');
+     const check=page.locator('[data-life-check]'),boxes=check.locator('input[type=checkbox]');
+     assert.equal(await boxes.count(),4);
+     const before=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)}));
+     for(const box of await boxes.all())assert(!(await box.isChecked()));
+     await check.locator('label').nth(0).click();
+     await boxes.nth(1).focus();
+     await page.keyboard.press('Space');
+     assert.equal(await check.locator('input:checked').count(),2);
+     await shot('litter-checked');
+     await check.getByRole('button',{name:'チェックをクリア'}).click();
+     assert.equal(await check.locator('input:checked').count(),0);
+     assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),before);
+     const scene=page.locator('.pet-life-hero.scene-art');
+     await scene.scrollIntoViewIfNeeded();
+     assert(await scene.evaluate(async img=>{try{await img.decode();return img.naturalWidth>0}catch{return false}}));
+     assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/cat-litter/');
+     assert.equal(await page.locator('.pet-life-sources a').count(),2);
+     assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
+     await shot('litter');
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'categories/pet-sheets/"]').click();
      await page.waitForURL(base+'categories/pet-sheets/');
      await shot('comparison');
