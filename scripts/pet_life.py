@@ -31,6 +31,20 @@ ARTICLES = (
         "sources": [("Blue Cross – Indoor games for dogs", "https://www.bluecross.org.uk/advice/dog/indoor-games-for-dogs"), ("Blue Cross – Scent work for dogs", "https://www.bluecross.org.uk/advice/dog/behaviour-and-training/scent-work-for-dogs")],
         "related": "dog-toys", "related_label": "犬のおもちゃを遊び方から探す",
     },
+    {
+        "slug": "cat-litter-room", "species": "猫", "theme": "暮らしの工夫", "art": "cat-litter-room",
+        "title": "猫のトイレ、どこに置く？ 落ち着ける場所を考えよう",
+        "lead": "部屋のすみ、廊下、洗面所。掃除しやすい場所が、猫にとっても心地よいとは限りません。今あるトイレから暮らしを見直してみましょう。",
+        "sections": [
+            ("静かな場所を選ぶ", "洗濯機の音や頻繁に人が通る場所を避け、猫がいつでも近づける落ち着いた場所を探しましょう。出入りを妨げるものがないかも確認します。"),
+            ("食事と休息の場所から離す", "食器や水入れ、寝床とは場所を分けます。複数のトイレを用意するなら、横に並べるだけでなく別々の場所に置く方法も考えましょう。"),
+            ("今あるトイレを気持ちよく", "排泄物をこまめに取り除き、用品の説明に沿って清潔に保ちます。トイレの種類を変えるときは、今のものを急に撤去せず、猫が選べるようにしましょう。"),
+            ("いつもと違う様子は見逃さない", "急な排泄行動の変化、血尿、排尿時の痛みがあれば速やかに獣医師へ相談してください。尿が出ない、尿路閉塞が疑われる場合は緊急です。すぐに動物病院へ連絡し受診してください。環境の見直しは診察の代わりにはなりません。"),
+        ],
+        "checklist": [("静か", "大きな音や人の往来が少ない"), ("出入り自由", "猫が自分で近づき、離れられる"), ("場所を分ける", "食事・水・寝床から離れている"), ("清潔に", "排泄物をこまめに取り除ける")],
+        "sources": [("Cats Protection – Cats & Toileting", "https://www.cats.org.uk/help-and-advice/cat-behaviour/toileting"), ("Cats Protection – Urinary Problems in Cats", "https://www.cats.org.uk/help-and-advice/health/urinary-problems")],
+        "related": "cat-litter", "related_label": "いつもの猫砂の価格を比べる",
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -54,6 +68,20 @@ STYLE = """
 .pet-life-sources a{overflow-wrap:anywhere}
 .pet-life-article .pet-life-related{padding:18px;background:#f4f0e3;border-radius:14px}
 @media(max-width:560px){.pet-life-section{padding:14px}.pet-life-cards{grid-template-columns:1fr}.pet-life-card{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center}.pet-life-card img{height:100%;min-height:100px;aspect-ratio:auto}.pet-life-card-copy{padding:10px}.pet-life-card-copy strong{font-size:15px}}
+.pet-life-card .pet-life-card-copy small:last-child{font-weight:650}
+.pet-life-card:hover{border-color:#82977a}
+.pet-life-check{border:1px solid #c8d2c0;border-radius:16px;background:#f4f6ef;padding:clamp(14px,3vw,26px)}
+.pet-life-check fieldset{border:0;padding:0;margin:12px 0;min-width:0}
+.pet-life-check legend{font-weight:650;margin-bottom:8px}
+.pet-life-check label{display:flex;gap:12px;align-items:center;min-height:56px;border-top:1px solid #d8dfd0;padding:10px 2px;cursor:pointer}
+.pet-life-check label:has(input:checked){background:#e5eedf}
+.pet-life-check input{width:22px;height:22px;flex:none;accent-color:#426553}
+.pet-life-check label span{min-width:0;line-height:1.65}
+.pet-life-check label small{display:block;color:#4b5b4c}
+.pet-life-check button{min-height:44px;border:1px solid #68816b;border-radius:8px;padding:8px 16px;background:white;color:#334c40;font:inherit;cursor:pointer}
+.pet-life-check :is(input,button):focus-visible{outline:3px solid #406a50;outline-offset:3px}
+.pet-life-article .pet-life-hero.scene-art{max-width:640px;aspect-ratio:4/3}
+@media(min-width:900px){.pet-life-index .pet-life-cards,.pet-life-section .pet-life-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -61,10 +89,24 @@ def e(value):
 def article_path(article):
     return "life/" + article["slug"] + "/"
 
+def article_art(a, cls=""):
+    if a["art"] == "cat-litter-room":
+        return f'<img class="living-art scene-art {e(cls)}" src="{BASE}assets/living/cat-litter-room.svg" width="640" height="480" alt="" aria-hidden="true" decoding="async" loading="lazy">'
+    return art(a["art"], cls)
+
+def checklist(a):
+    if not a.get("checklist"):
+        return ""
+    labels = "".join(f'<label><input type="checkbox" autocomplete="off"><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>' for title,detail in a["checklist"])
+    return ('<section class="pet-life-check" aria-labelledby="life-check-heading"><h2 id="life-check-heading">うちの子のトイレ環境チェック</h2>'
+            '<p>今の環境でできていることを確認しましょう。買い物も登録も不要です。</p>'
+            '<form data-life-check><fieldset><legend>確認できた項目を選ぶ</legend>' + labels + '</fieldset>'
+            '<button type="reset">チェックをクリア</button></form><p>チェックはこの画面だけで利用します。回答を保存・送信する機能はありません。健康の診断や安全性の保証ではありません。</p></section>')
+
 def cards(exclude=None):
     return '<div class="pet-life-cards">' + "".join(
         f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}">'
-        + art(a["art"]) + f'<span class="pet-life-card-copy"><small>{e(a["species"])}との暮らし / {e(a["theme"])}</small>'
+        + article_art(a) + f'<span class="pet-life-card-copy"><small>{e(a["species"])}との暮らし / {e(a["theme"])}</small>'
         f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in ARTICLES if a['slug'] != exclude
     ) + '</div>'
 
@@ -86,7 +128,7 @@ def article_body(a):
     return (f'<main id="main" class="main wrap"><article class="pet-life-article">'
             f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物一覧へ</a>'
             f'<p class="pet-life-kicker">{e(a["species"])}との暮らし / {e(a["theme"])}</p><h1>{e(a["title"])}</h1>'
-            f'<p>{e(a["lead"])}</p>' + art(a["art"],"pet-life-hero") + sections
+            f'<p>{e(a["lead"])}</p>' + article_art(a,"pet-life-hero") + sections + checklist(a)
             + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{REVIEWED}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
             f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="pet-life-link" href="{BASE}categories/{e(a["related"])}/">{e(a["related_label"])} →</a></section>'
             '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug']) + '</section></article></main>')
