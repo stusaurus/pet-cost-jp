@@ -23,6 +23,9 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
         return route.abort();
       }
+      if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&decodeURIComponent(u.pathname).startsWith('/@0_mall/fixture/')){
+        return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAKklEQVR42mN88vopAymAiYFEwAJnxVXl4Ve6qG0SOTaMahjVgAMwkpq8AasTCIljIzEdAAAAAElFTkSuQmCC','base64')});
+      }
       if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
       return route.abort();
     });
@@ -72,6 +75,27 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         for(const c of cards){
           const card=page.locator('[data-litter-mall-key="'+c.key+'"]');
           assert(await card.isVisible());
+          const header=card.locator('.sheet-spec-header');
+          assert.equal(await header.locator('.sheet-spec-quantity').getAttribute('aria-label'),'1セットの総容量 '+c.liters+'L');
+          assert((await header.locator('.sheet-spec-kind').textContent()).includes(c.packs===1?'1袋':'まとめ買い・'+c.packs+'袋'));
+          for(const price of await card.locator('.sheet-mall-price').all()){
+            assert(await price.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=19));
+          }
+          const images=header.locator('img[data-litter-product-image]');
+          assert(await images.count()<=1);
+          if(fixture)assert.equal(await images.count(),c.group==='okara'?0:1);
+          if(await images.count()){
+            const url=new URL(await images.first().getAttribute('src'));
+            assert.equal(url.protocol,'https:');
+            assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(url.hostname));
+            assert.equal(await images.first().getAttribute('loading'),'lazy');
+            assert.equal(await images.first().getAttribute('width'),'128');
+            if(fixture){
+              await images.first().scrollIntoViewIfNeeded();
+              await images.first().evaluate(img=>{img.loading='eager';});
+              await page.waitForFunction(key=>{const img=document.querySelector('[data-litter-mall-key="'+key+'"] img[data-litter-product-image]');return img&&img.complete&&img.naturalWidth===16;},c.key,{timeout:10000});
+            }
+          }
           const sets=Math.ceil(15/c.liters);
           const plan=await card.locator('[data-litter-mall-plan]').innerText();
           assert(plan.includes(c.packs===1?sets+'袋購入':sets+'セット購入（計'+(sets*c.packs)+'袋）'));
@@ -87,6 +111,18 @@ const groups=['','paper/','okara/','wood/','mineral/'];
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.filter(c=>c.group==='paper').length);
           await selectAll();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
+        }
+        if(width<700){
+          const bar=page.locator('[data-mobile-best]');
+          const first=page.locator('#litter-marketplace [data-litter-mall-key]').first();
+          await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await bar.waitFor({state:'hidden'});
+          assert(await page.locator('.mobile-dock').isVisible());
+          await page.locator('#product-ranking').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+          await bar.waitFor({state:'visible'});
+          assert.equal(await bar.locator('[data-mobile-best-link]').getAttribute('data-conversion-source'),'mobile_best_bar');
+          await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await bar.waitFor({state:'hidden'});
         }
         const spec=cards.find(c=>c.packs>1)||cards[0];
         const card=page.locator('[data-litter-mall-key="'+spec.key+'"]');

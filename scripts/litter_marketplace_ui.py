@@ -5,7 +5,18 @@ from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
 from sheet_marketplace_ui import CSS, CREDIT, esc, offer
 
-STYLE = CSS.replace("sheet-marketplace", "litter-marketplace")
+STYLE = CSS.replace("sheet-marketplace", "litter-marketplace").replace("</style>", """
+#litter-marketplace{background:#faf6ee;border-color:#dfd4bf}
+#litter-marketplace .sheet-spec-header{border-color:#e7ddce}
+#litter-marketplace .sheet-spec-kind{color:#73583d}
+#litter-marketplace .sheet-spec-quantity,#litter-marketplace .sheet-mall-offer p.sheet-mall-price{color:#56412e}
+#litter-marketplace .sheet-mall-pair,#litter-marketplace .sheet-mall-offer{border-color:#e1d8ca}
+#litter-marketplace .sheet-mall-offer{background:#fdfbf7}
+#litter-marketplace .sheet-price-difference{background:#f5eddf;border-left-color:#967550}
+#litter-marketplace [data-litter-shipping-panel]{margin:12px 0 0;border-top:1px solid #e1d8ca;padding-top:8px}
+#litter-marketplace [data-litter-shipping-panel] summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700;color:#56412e}
+#litter-marketplace [data-litter-shipping-panel] input{min-height:44px}
+</style>""")
 MATERIAL = {"paper": "紙系", "okara": "おから系", "wood": "木系", "mineral": "鉱物系"}
 
 
@@ -37,6 +48,21 @@ def render_offer(o):
             f'href="{esc(o["url"])}" target="_blank" rel="nofollow sponsored noopener">{label}で確認</a></div>')
 
 
+def render_litter_header(label, title, material, liters, packs, image):
+    figure = ""
+    if image:
+        figure = (f'<figure class="sheet-spec-figure"><img data-litter-product-image src="{esc(image)}" '
+                  'alt="楽天の掲載商品画像" width="128" height="128" loading="lazy" decoding="async">'
+                  '<figcaption>楽天掲載画像<br>袋数は商品表記で確認</figcaption></figure>')
+    kind = "1袋" if packs == 1 else f"まとめ買い・{packs}袋"
+    volume = f"{liters*packs:g}"
+    return (f'<header class="sheet-spec-header">{figure}<div class="sheet-spec-copy">'
+            f'<p class="sheet-spec-kind">{esc(MATERIAL[material])} / {kind}</p>'
+            f'<h3>{esc(label)} {esc(title)}</h3>'
+            f'<p class="sheet-spec-quantity" aria-label="1セットの総容量 {volume}L">{volume}<small>L / 1セット</small></p>'
+            '</div></header>')
+
+
 def render(pairs, updated, group=None):
     cards = []
     for product, offers in pairs:
@@ -50,8 +76,8 @@ def render(pairs, updated, group=None):
         diff = abs(a["price"] - b["price"])
         note = "商品価格は同額" if not diff else f'商品価格では{"楽天市場" if a["price"] < b["price"] else "Yahoo!ショッピング"}が{diff:,}円低い'
         cards.append(f'<article class="sheet-mall-pair" data-litter-marketplace-jan="{jan}" data-litter-mall-key="{key}" data-litter-mall-packs="{packs}" data-litter-mall-liters="{liters*packs:g}" data-litter-mall-group="{material}">'
-                     f'<h3>{esc(label)} {title}</h3>'
-                     f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
+                     + render_litter_header(label, title, material, liters, packs, a.get("image", ""))
+                     + f'<p class="sheet-mall-note sheet-price-difference">{note}（送料差は未反映）</p><p data-litter-mall-plan hidden></p>'
                      '<div class="sheet-mall-offers">' + "".join(render_offer(o) for o in offers)
                      + '</div><details data-litter-shipping-panel hidden><summary>送料を含めて比較する（任意）</summary>'
                      '<p class="sheet-mall-note">上の必要購入数（袋またはセット）を注文した場合の、各販売店で確認した注文全体の送料を入力してください。送料無料を確認した場合は0円。未確認なら空欄のままにしてください。購入数が変わると入力をリセットします。</p>'

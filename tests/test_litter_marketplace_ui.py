@@ -20,6 +20,8 @@ def fixture_pairs(include_packs=False, include_candidates=False):
     for product in PRODUCTS + (PUBLIC_CANDIDATES if include_candidates else ()):
         r = {"name": product[1], "shop": "楽天QA", "price": 1190,
              "url": "https://hb.afl.rakuten.co.jp/hgc/fixture/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffixture%2Fproduct%2F", "postage_flag": 1}
+        if product[3] != "okara":
+            r["image"] = f"https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/{product[0]}.png"
         y = {"name": product[1], "seller": {"name": "Yahoo QA"}, "price": 960,
              "url": "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=https%3A%2F%2Fstore.shopping.yahoo.co.jp%2Ffixture%2Fproduct.html"}
         pairs.append((product, [r], [y]))
@@ -97,3 +99,15 @@ class LitterUITests(unittest.TestCase):
              patch("litter_marketplace_ui.collect_exact",side_effect=[[(p,[r],[y])],RuntimeError("secret")]), \
              patch("litter_marketplace_ui.collect_multipacks",return_value=[]):
             self.assertEqual(len(build_pairs({})),1)
+
+    def test_product_header_image_and_total_volume(self):
+        pairs = fixture_pairs(include_packs=True, include_candidates=True)
+        page = render(pairs, "QA")
+        self.assertIn('aria-label="1セットの総容量 42L">42', page)
+        self.assertIn('aria-label="1セットの総容量 12.5L">12.5', page)
+        self.assertIn("木系 / まとめ買い・6袋", page)
+        self.assertIn('loading="lazy" decoding="async"', page)
+        self.assertIn('src="https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/4905009778515.png"', page)
+        self.assertNotIn('data-litter-product-image', render(pairs, "QA", "okara"))
+        self.assertEqual(page.count('data-litter-product-image'), 10)
+        self.assertEqual(page.count('data-affiliate-link'), 22)
