@@ -50,6 +50,9 @@ function verifyLink(link,jan){
         if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
         return route.abort();
       }
+      if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&decodeURIComponent(u.pathname).startsWith('/@0_mall/fixture/')){
+        return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAKklEQVR42mN88vopAymAiYFEwAJnxVXl4Ve6qG0SOTaMahjVgAMwkpq8AasTCIljIzEdAAAAAElFTkSuQmCC','base64')});
+      }
       if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
       return route.abort();
     });
@@ -75,6 +78,28 @@ function verifyLink(link,jan){
       assert.equal(c.group,group);assert.equal(c.variant,variant);assert.equal(c.count,count);
       assert(c.title.includes(groups[group]));assert(c.title.includes(count+'枚'));
       assert(c.title.includes(variant==='multi'?'複数ねこ用':'標準'));
+      const card=page.locator('[data-system-sheet-jan="'+c.jan+'"]');
+      const header=card.locator('.sheet-spec-header');
+      assert.equal(await header.locator('.sheet-spec-quantity').getAttribute('aria-label'),'1セットの総枚数 '+c.count+'枚');
+      assert((await header.locator('.sheet-spec-kind').textContent()).includes(groups[c.group]+'用 / '+(c.variant==='multi'?'複数ねこ用':'標準')));
+      for(const price of await card.locator('.sheet-mall-price').all()){
+       assert(await price.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=19));
+      }
+      const images=header.locator('img[data-system-product-image]');
+      assert(await images.count()<=1);
+      if(fixture)assert.equal(await images.count(),c.variant==='multi'?0:1);
+      if(await images.count()){
+       const url=new URL(await images.first().getAttribute('src'));
+       assert.equal(url.protocol,'https:');
+       assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(url.hostname));
+       assert.equal(await images.first().getAttribute('loading'),'lazy');
+       assert.equal(await images.first().getAttribute('width'),'128');
+       if(fixture){
+        await images.first().scrollIntoViewIfNeeded();
+        await images.first().evaluate(img=>{img.loading='eager';});
+        await page.waitForFunction(key=>{const img=document.querySelector('[data-system-sheet-jan="'+key+'"] img[data-system-product-image]');return img&&img.complete&&img.naturalWidth===16;},c.jan,{timeout:10000});
+       }
+      }
       assert.deepEqual(c.offers.map(o=>o.mall),['rakuten','yahoo']);
       for(const o of c.offers){verifyLink(o,c.key);assert(o.price>0);assert(Math.abs(o.unit-o.price/count)<=0.000051);
        assert(o.text.includes((o.price/count).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'円'));
@@ -97,6 +122,22 @@ function verifyLink(link,jan){
       for(const mall of ['rakuten','yahoo']){
        await page.locator('#system-sheet-marketplace a[data-merchant="'+mall+'"]').first().click();
        assert(await page.evaluate(m=>window.__marketplaceEvents.some(e=>e[0]==='event'&&e[1]==='affiliate_click'&&e[2]?.merchant===m&&e[2]?.category_id==='system-toilet-sheets'&&e[2]?.operator_test==='1'&&e[2]?.conversion_source==='marketplace_comparison'),mall));
+      }
+      if(width<700){
+       const groupButtons=page.locator('[data-group-button]');
+       if(await groupButtons.count()){
+        const firstGroup=groupButtons.first();
+        if(await firstGroup.getAttribute('aria-pressed')!=='true')await firstGroup.click();
+       }
+       const bar=page.locator('[data-mobile-best]');
+       const ranking=page.locator('#product-ranking');
+       await ranking.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+       await bar.waitFor({state:'visible'});
+       assert.equal(await bar.locator('[data-mobile-best-link]').getAttribute('data-conversion-source'),'mobile_best_bar');
+       const first=page.locator('#system-sheet-marketplace [data-system-sheet-jan]').first();
+       await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+       await bar.waitFor({state:'hidden'});
+       assert(await page.locator('.mobile-dock').isVisible());
       }
       const out=path.join(root,'audit-results','system-sheet',browserName);fs.mkdirSync(out,{recursive:true});
       await page.locator('#system-sheet-marketplace').screenshot({path:path.join(out,(suffix.replace('/','')||'all')+'-'+width+'.png')});

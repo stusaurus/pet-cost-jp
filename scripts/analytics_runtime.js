@@ -523,7 +523,7 @@
     }
     // The Rakuten ranking's fixed purchase link must not masquerade as the
     // selected listing while the independent two-mall comparison is on screen.
-    const activeMarketplace = category === 'pet-sheets' ? $('#sheet-marketplace') : category === 'cat-litter' ? $('#litter-marketplace') : null;
+    const activeMarketplace = category === 'pet-sheets' ? $('#sheet-marketplace') : category === 'cat-litter' ? $('#litter-marketplace') : category === 'system-toilet-sheets' ? $('#system-sheet-marketplace') : null;
     function syncMobileBestVisibility() {
       if (!mobileBest) return;
       let comparing = false;
