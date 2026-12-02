@@ -18,8 +18,9 @@ CSS = """<style id="sheet-marketplace-style">
 .sheet-mall-pair h3{font-size:17px;margin:0 0 8px}
 #sheet-marketplace .sheet-mall-pair{padding:clamp(10px,3vw,20px);border-color:#c9dcd0}
 .sheet-spec-header{display:flex;align-items:center;gap:clamp(10px,3vw,22px);padding:0 0 12px;border-bottom:1px solid #e4ebe5}
-.sheet-spec-figure{flex:0 0 clamp(72px,25%,140px);margin:0;min-width:0;text-align:center}
+.sheet-spec-figure{flex:0 0 clamp(72px,25%,128px);margin:0;min-width:0;text-align:center}
 .sheet-spec-figure img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:white;border:1px solid #e4ebe5;border-radius:10px}
+.sheet-spec-image-unavailable{display:grid;place-items:center;box-sizing:border-box;aspect-ratio:1;margin:0;padding:6px;border:1px solid #e4ebe5;border-radius:10px;background:#f7f8f6;color:#52625a;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
 .sheet-spec-figure figcaption{font-size:10px;line-height:1.4;color:#52625a;margin-top:3px}
 .sheet-spec-copy{flex:1;min-width:0;overflow-wrap:anywhere}
 .sheet-spec-copy h3{font-size:clamp(15px,3.7vw,21px);line-height:1.45;margin:4px 0 6px}
