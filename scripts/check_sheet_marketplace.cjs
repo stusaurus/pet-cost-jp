@@ -53,7 +53,7 @@ function verifyLink(link,jan){
         return route.abort();
       }
       if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&decodeURIComponent(u.pathname).startsWith('/@0_mall/fixture/')){
-        return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAA5UlEQVR42u3UMRHAIBBFQY5BZyREQAREQCSg7agwkSISMgzNvp7m7xyRcxTtq5oAAAABACAAAAQAgAAAEAAAAgBA62t/Hh/XacGvfj8uwBckAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAAAAAQCgXUXOYQUXAEAAAAgAAAEAIAAABACAAADQ4l6SzwlpwZIejwAAAABJRU5ErkJggg==','base64')});
+        return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAKklEQVR42mN88vopAymAiYFEwAJnxVXl4Ve6qG0SOTaMahjVgAMwkpq8AasTCIljIzEdAAAAAElFTkSuQmCC','base64')});
       }
       if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
       return route.abort();
@@ -109,7 +109,7 @@ function verifyLink(link,jan){
         assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(image.hostname));
         assert.equal(await images.first().getAttribute('loading'),'lazy');
         assert.equal(await images.first().getAttribute('width'),'128');
-        if(fixture){await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(img=>{img.loading='eager';});await page.waitForFunction(key=>{const img=document.querySelector('[data-sheet-mall-key="'+key+'"] img[data-sheet-product-image]');return img&&img.complete&&img.naturalWidth===128;},c.key,{timeout:10000});}
+        if(fixture){await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(img=>{img.loading='eager';});await page.waitForFunction(key=>{const img=document.querySelector('[data-sheet-mall-key="'+key+'"] img[data-sheet-product-image]');return img&&img.complete&&img.naturalWidth===16;},c.key,{timeout:10000});}
        }
       }
       const links=page.locator('#sheet-marketplace .sheet-mall-jumps a');
