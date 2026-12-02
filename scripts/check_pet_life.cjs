@@ -34,6 +34,11 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      await page.goto(base,{waitUntil:'domcontentloaded'});
      assert(await page.locator('#categories').isVisible());
+     const hero=await page.locator('.home-intro').boundingBox();
+     for(const selector of ['.home-intro-copy','.home-scene','.home-photo']){
+      const bounds=await page.locator(selector).boundingBox();
+      assert(bounds&&bounds.x>=hero.x-1&&bounds.x+bounds.width<=hero.x+hero.width+1,'Hero child exceeds grid: '+selector+' at '+width);
+     }
      const life=page.locator('#pet-life');
      assert(await life.isVisible());
      assert.equal(await life.locator('[data-life-article]').count(),2);
