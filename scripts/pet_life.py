@@ -33,18 +33,18 @@ ARTICLES = (
     },
 )
 STYLE = """
-.pet-life-section{margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
+.pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
 .pet-life-section h2,.pet-life-article h1,.pet-life-index h1{color:#334c40}
 .pet-life-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#53654b;margin:0 0 8px}
 .pet-life-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pet-life-card{display:block;background:white;color:#304737;border:1px solid #e0e2d8;border-radius:14px;overflow:hidden;text-decoration:none}
-.pet-life-card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
-.pet-life-card-copy{padding:14px;display:block}
+.pet-life-card{min-width:0;display:block;background:white;color:#304737;border:1px solid #e0e2d8;border-radius:14px;overflow:hidden;text-decoration:none}
+.pet-life-card img{min-width:0;max-width:100%;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.pet-life-card-copy{min-width:0;padding:14px;display:block;overflow-wrap:anywhere}
 .pet-life-card-copy strong{display:block;font-size:18px;line-height:1.55;margin:8px 0}
 .pet-life-card-copy small{display:block;color:#576859;font-size:12px;line-height:1.65}
 .pet-life-link{display:inline-flex;align-items:center;min-height:44px;color:#304d3c;text-decoration:underline;text-underline-offset:4px}
 .pet-life-card:focus-visible,.pet-life-link:focus-visible{outline:3px solid #406a50;outline-offset:3px}
-.pet-life-article,.pet-life-index{max-width:850px;margin:20px auto 40px}
+.pet-life-article,.pet-life-index{min-width:0;max-width:850px;margin:20px auto 40px}
 .pet-life-article h1,.pet-life-index h1{font-size:clamp(25px,4.3vw,40px);line-height:1.4;overflow-wrap:anywhere}
 .pet-life-article .pet-life-hero{display:block;width:100%;max-width:420px;height:auto;margin:20px auto;border-radius:20px}
 .pet-life-article p{line-height:1.95;overflow-wrap:anywhere}
