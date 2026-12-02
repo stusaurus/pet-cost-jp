@@ -92,6 +92,21 @@ function verifyLink(link,jan){
       else assert.deepEqual(c.offers.map(o=>[o.mall,o.price,o.href]),expected.get(c.key));
      }
      if(cards.length){
+      for(const c of cards){
+       const header=page.locator('[data-sheet-mall-key="'+c.key+'"] .sheet-spec-header');
+       assert.equal(await header.count(),1);
+       assert.equal(await header.locator('.sheet-spec-quantity').getAttribute('aria-label'),'1セットの総枚数 '+c.count+'枚');
+       assert((await header.locator('.sheet-spec-kind').textContent()).includes(c.packs===1?'単袋':'まとめ買い・'+c.packs+'パック'));
+       const images=header.locator('img[data-sheet-product-image]');
+       assert(await images.count()<=1);
+       if(await images.count()){
+        const image=new URL(await images.first().getAttribute('src'));
+        assert.equal(image.protocol,'https:');
+        assert(['thumbnail.image.rakuten.co.jp','image.rakuten.co.jp'].includes(image.hostname));
+        assert.equal(await images.first().getAttribute('loading'),'lazy');
+        assert.equal(await images.first().getAttribute('width'),'128');
+       }
+      }
       const links=page.locator('#sheet-marketplace .sheet-mall-jumps a');
       assert.equal(await links.count(),cards.length);
       for(const c of cards){
