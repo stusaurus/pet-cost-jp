@@ -15,7 +15,7 @@ ARTICLES = (
             ("今日できる工夫", "清潔で安定した空箱を、出入りしやすく静かな場所に置きます。テープやひも、金具などは取り除き、食事やトイレとは離します。箱に無理に入れず、自由に出られるようにします。捨てる前には中に猫がいないか確認してください。"),
             ("いつもと違うとき", "急に隠れる時間が増えた場合は、ストレスや体調不良の可能性もあります。行動だけで原因を決めつけず、獣医師に相談してください。"),
         ],
-        "sources": [("Cats Protection – Cats hiding", "https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-hiding"), ("Cats Protection – Preparing your home for a cat", "https://www.cats.org.uk/help-and-advice/getting-a-cat/preparing-for-a-cat")],
+        "sources": [("Cats Protection – Cats hiding", "https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-hiding"), ("Cats Protection – Preparing your home for a cat", "https://www.cats.org.uk/adopt-a-cat/preparing-for-a-cat")],
         "related": "cat-toys", "related_label": "猫のおもちゃを遊び方から探す",
     },
     {
