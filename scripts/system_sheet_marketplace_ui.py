@@ -7,7 +7,17 @@ from sheet_marketplace_ui import CSS, CREDIT, esc, offer, render_offer
 
 CATEGORY_ID = "system-toilet-sheets"
 GROUPS = {"deotoilet": "デオトイレ", "nyantomo": "ニャンとも清潔トイレ"}
-STYLE = CSS.replace("sheet-marketplace", "system-sheet-marketplace")
+STYLE = CSS.replace("sheet-marketplace", "system-sheet-marketplace").replace("</style>", """
+#system-sheet-marketplace{background:#eff6f5;border-color:#c4dad8}
+#system-sheet-marketplace [data-system-sheet-series]{margin-top:18px}
+#system-sheet-marketplace .system-series-heading{font-size:18px;line-height:1.5;color:#285b58;border-bottom:2px solid #afcfca;padding:8px 0}
+#system-sheet-marketplace .sheet-spec-header{border-color:#dbe9e7}
+#system-sheet-marketplace .sheet-spec-kind{color:#326763}
+#system-sheet-marketplace .sheet-spec-quantity,#system-sheet-marketplace .sheet-mall-offer p.sheet-mall-price{color:#214f4c}
+#system-sheet-marketplace .sheet-mall-pair,#system-sheet-marketplace .sheet-mall-offer{border-color:#d1e2df}
+#system-sheet-marketplace .sheet-mall-offer{background:#f7fbfa}
+#system-sheet-marketplace .sheet-price-difference{background:#e6f1ee;border-left-color:#50847e}
+</style>""")
 
 
 def select_pairs(rows, client):
@@ -21,6 +31,19 @@ def select_pairs(rows, client):
         if all(offers):
             pairs.append((product, [min(items, key=lambda o: (o["price"], not o["free"], o["shop"], o["url"])) for items in offers]))
     return pairs
+
+
+def render_system_header(label, series, variant, count, image):
+    figure = ""
+    if image:
+        figure = (f'<figure class="sheet-spec-figure"><img data-system-product-image src="{esc(image)}" '
+                  'alt="楽天の掲載商品画像" width="128" height="128" loading="lazy" decoding="async">'
+                  '<figcaption>楽天掲載画像<br>対応・枚数は商品表記で確認</figcaption></figure>')
+    return (f'<header class="sheet-spec-header">{figure}<div class="sheet-spec-copy">'
+            f'<p class="sheet-spec-kind">{esc(label)}用 / {esc(variant)}</p>'
+            f'<h3>{esc(label)} {esc(series)} {esc(variant)} {count}枚</h3>'
+            f'<p class="sheet-spec-quantity" aria-label="1セットの総枚数 {count}枚">{count}<small>枚 / 1セット</small></p>'
+            '</div></header>')
 
 
 def render(pairs, updated):
@@ -42,12 +65,12 @@ def render(pairs, updated):
             cards.append(
                 f'<article class="sheet-mall-pair" data-system-sheet-jan="{jan}" data-system-sheet-group="{group}" '
                 f'data-system-sheet-count="{count}" data-system-sheet-variant="{"multi" if multi else "standard"}">'
-                f'<h3>{label} {series} {variant} {count}枚</h3>'
-                f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
+                + render_system_header(label, series, variant, count, a.get("image", ""))
+                + f'<p class="sheet-mall-note sheet-price-difference">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
                 + "".join(render_offer(o, CATEGORY_ID) for o in offers)
                 + f'</div><p class="sheet-mall-note">JAN {jan} · <a href="{esc(source)}" rel="noopener" target="_blank">メーカー規格</a></p></article>')
         if cards:
-            sections.append(f'<section aria-label="{label}" data-system-sheet-series="{group}"><h3>{label}用の比較</h3>'
+            sections.append(f'<section aria-label="{label}" data-system-sheet-series="{group}"><h3 class="system-series-heading">{label}用の比較</h3>'
                             + "".join(cards) + '</section>')
     if not sections:
         return ""
