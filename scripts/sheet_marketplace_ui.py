@@ -1,6 +1,7 @@
 """Optional fresh two-mall section; never alter the Rakuten ranking."""
 import html
 import os
+from urllib.parse import urlsplit
 from common.sheet_marketplace import collect_exact, free_shipping, collect_multipacks, PRODUCTS, PUBLIC_MULTIPACKS
 from common.rakuten import fetch_items
 from common.yahoo_shopping import YahooShopping
@@ -15,6 +16,26 @@ CSS = """<style id="sheet-marketplace-style">
 .sheet-mall-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px;margin:12px 0}
 .sheet-mall-jump{display:flex;align-items:center;min-height:44px;padding:7px 10px;border:1px solid #c9dcd0;border-radius:8px;background:white;color:#234b38;font-size:13px;overflow-wrap:anywhere}
 .sheet-mall-pair h3{font-size:17px;margin:0 0 8px}
+#sheet-marketplace .sheet-mall-pair{padding:clamp(10px,3vw,20px);border-color:#c9dcd0}
+.sheet-spec-header{display:flex;align-items:center;gap:clamp(10px,3vw,22px);padding:0 0 12px;border-bottom:1px solid #e4ebe5}
+.sheet-spec-figure{flex:0 0 clamp(72px,25%,140px);margin:0;min-width:0;text-align:center}
+.sheet-spec-figure img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:white;border:1px solid #e4ebe5;border-radius:10px}
+.sheet-spec-figure figcaption{font-size:10px;line-height:1.4;color:#52625a;margin-top:3px}
+.sheet-spec-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.sheet-spec-copy h3{font-size:clamp(15px,3.7vw,21px);line-height:1.45;margin:4px 0 6px}
+.sheet-spec-kind{font-size:12px;color:#426553;font-weight:700;letter-spacing:.04em;margin:0}
+.sheet-spec-quantity{font-size:clamp(20px,5vw,32px);line-height:1.2;font-weight:750;color:#234b38;margin:4px 0}
+.sheet-spec-quantity small{font-size:12px;font-weight:600;margin-left:6px}
+#sheet-marketplace .sheet-mall-offer{display:flex;flex-direction:column;gap:2px;background:#fafbf9}
+#sheet-marketplace .sheet-mall-offer a{margin-top:auto;background:#fff}
+#sheet-marketplace .sheet-mall-offer p.sheet-mall-price{color:#234b38;font-size:clamp(19px,5vw,30px);font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;margin:6px 0}
+#sheet-marketplace .sheet-mall-offer p{line-height:1.45;margin:3px 0}
+#sheet-marketplace .sheet-mall-offer a{text-decoration:none;line-height:1.4}
+#sheet-marketplace .sheet-mall-offer h4{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:399px){#sheet-marketplace .sheet-mall-offer{padding:8px;gap:0}#sheet-marketplace .sheet-mall-offer p:not(.sheet-mall-price){font-size:12px}#sheet-marketplace .sheet-spec-figure{flex-basis:64px}}
+#sheet-marketplace .sheet-mall-offer h4{line-height:1.4;min-height:2.8em;display:flex;align-items:center}
+#sheet-marketplace .sheet-price-difference{margin:10px 0;padding:8px 10px;background:#edf4ee;border-left:3px solid #426553;border-radius:4px;font-weight:650}
+@media(min-width:600px){#sheet-marketplace .sheet-mall-offer h4{min-height:0}}
 .sheet-mall-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sheet-mall-offer{min-width:0;border:1px solid #d4e0d7;border-radius:8px;padding:10px;overflow-wrap:anywhere}
 .sheet-mall-offer h4{margin:0;font-size:14px}
@@ -43,6 +64,21 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+def rakuten_product_image(value):
+    # Use only the selected listing's API-returned Rakuten product image.
+    # Never infer a product image from JAN, substitute a different listing, or fetch it server-side.
+    if not isinstance(value, str) or not value:
+        return ""
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return ""
+    if (url.scheme != "https" or url.netloc not in {"thumbnail.image.rakuten.co.jp", "image.rakuten.co.jp"}
+            or not url.path or url.fragment or any(ch.isspace() for ch in value)):
+        return ""
+    return value
+
+
 def offer(mall, row, product, client):
     jan, group, count, family, _ = product[:5]
     packs = product[5] if len(product) == 6 else 1
@@ -62,7 +98,8 @@ def offer(mall, row, product, client):
     if not url or not isinstance(shop, str) or not shop.strip() or type(price) is not int or not .5 <= price / count <= 10000:
         return None
     return {"mall": mall, "name": name, "shop": shop, "price": price, "url": url,
-            "free": free, "jan": item_id, "count": count}
+            "free": free, "jan": item_id, "count": count,
+            "image": rakuten_product_image(row.get("image")) if mall == "rakuten" else ""}
 
 
 def select_pairs(rows, client):
@@ -103,6 +140,20 @@ def render_shipping_panel(key):
     )
 
 
+def render_spec_header(name, size, quantity, count, packs, image):
+    figure = ""
+    if image:
+        figure = (f'<figure class="sheet-spec-figure"><img data-sheet-product-image src="{esc(image)}" '
+                  'alt="楽天の掲載商品画像" width="128" height="128" loading="lazy" decoding="async">'
+                  '<figcaption>楽天掲載画像<br>入数は商品表記で確認</figcaption></figure>')
+    kind = "単袋" if packs == 1 else f"まとめ買い・{packs}パック"
+    return (f'<header class="sheet-spec-header">{figure}<div class="sheet-spec-copy">'
+            f'<p class="sheet-spec-kind">{esc(SIZES[size])} / {kind}</p>'
+            f'<h3>{esc(name)} {esc(SIZES[size])} {esc(quantity)}</h3>'
+            f'<p class="sheet-spec-quantity" aria-label="1セットの総枚数 {count*packs}枚">{count*packs}<small>枚 / 1セット</small></p>'
+            '</div></header>')
+
+
 def render(pairs, updated, group=None):
     cards = []
     jumps = []
@@ -123,8 +174,9 @@ def render(pairs, updated, group=None):
             note = "商品価格は同額"
         card_id = f"sheet-spec-{key}"
         jumps.append(f'<a class="sheet-mall-jump" href="#{card_id}">{esc(name)} {esc(SIZES[size])} {esc(quantity)}</a>')
-        cards.append(f'<article id="{card_id}" class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}" data-sheet-mall-group="{size}"><h3>{name} {SIZES[size]} {quantity}</h3>'
-                     f'<p class="sheet-mall-note">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
+        cards.append(f'<article id="{card_id}" class="sheet-mall-pair" data-sheet-marketplace-jan="{jan}" data-sheet-mall-key="{key}" data-sheet-mall-packs="{packs}" data-sheet-mall-count="{count*packs}" data-sheet-mall-group="{size}">'
+                     + render_spec_header(name, size, quantity, count, packs, a.get("image", ""))
+                     + f'<p class="sheet-mall-note sheet-price-difference">{note}（送料差は未反映）</p><div class="sheet-mall-offers">'
                      + "".join(render_offer(o) for o in offers)
                      + '</div><p class="sheet-mall-plan" data-sheet-mall-plan hidden></p>'
                      + render_shipping_panel(key)

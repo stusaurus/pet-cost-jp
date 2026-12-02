@@ -115,3 +115,22 @@ class MarketplaceUITests(unittest.TestCase):
         self.assertNotIn(f"sheet-spec-{q[0]}",section)
         self.assertIn("デオシート しっかり超吸収 無香消臭 レギュラー 112枚×4パック（計448枚）",section)
         self.assertEqual(render([],"QA"),"")
+
+    def test_selected_listing_image_and_quantity_hierarchy(self):
+        p = PRODUCTS[0]
+        url = "https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/product.jpg?_ex=128x128"
+        higher = dict(self.r, price=3000, image="https://thumbnail.image.rakuten.co.jp/wrong.jpg")
+        pairs = select_pairs([(p+(4,), [higher, dict(self.r, image=url)], [self.y])], Client())
+        section = render(pairs, "QA", "regular")
+        self.assertIn(f'src="{url}"', section)
+        self.assertNotIn("wrong.jpg", section)
+        self.assertIn('loading="lazy" decoding="async"', section)
+        self.assertIn("楽天掲載画像", section)
+        self.assertIn("まとめ買い・4パック", section)
+        self.assertIn('aria-label="1セットの総枚数 448枚">448', section)
+        for bad in ("javascript:alert(1)", "https://thumbnail.image.rakuten.co.jp.evil.test/a.jpg",
+                    "https://evil.test/a.jpg", "https://evil.test@thumbnail.image.rakuten.co.jp/a.jpg", "", None):
+            section = render(select_pairs([(p, [dict(self.r, image=bad)], [self.y])], Client()), "QA")
+            self.assertNotIn('data-sheet-product-image src=', section)
+            self.assertIn('aria-label="1セットの総枚数 112枚">112', section)
+            self.assertEqual(section.count('data-affiliate-link'), 2)
