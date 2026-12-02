@@ -61,11 +61,11 @@ def e(value):
 def article_path(article):
     return "life/" + article["slug"] + "/"
 
-def cards():
+def cards(exclude=None):
     return '<div class="pet-life-cards">' + "".join(
         f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}">'
         + art(a["art"]) + f'<span class="pet-life-card-copy"><small>{e(a["species"])}との暮らし / {e(a["theme"])}</small>'
-        f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in ARTICLES
+        f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in ARTICLES if a['slug'] != exclude
     ) + '</div>'
 
 def homepage_section():
@@ -89,4 +89,4 @@ def article_body(a):
             f'<p>{e(a["lead"])}</p>' + art(a["art"],"pet-life-hero") + sections
             + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{REVIEWED}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
             f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="pet-life-link" href="{BASE}categories/{e(a["related"])}/">{e(a["related_label"])} →</a></section>'
-            '<section><h2>ほかの暮らしの読み物</h2>' + cards() + '</section></article></main>')
+            '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug']) + '</section></article></main>')
