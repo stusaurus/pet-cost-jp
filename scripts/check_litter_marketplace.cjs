@@ -72,6 +72,20 @@ const groups=['','paper/','okara/','wood/','mineral/'];
         assert(await page.locator('#litter-marketplace').isVisible());
         const discovery=page.locator('[data-litter-discovery]');
         assert(await discovery.isVisible());
+        const indices=discovery.locator('[data-litter-index-group]');
+        assert.equal(await indices.count(),new Set(cards.map(c=>c.group)).size);
+        if(!suffix)assert.equal(await discovery.locator('details[open]').count(),0);
+        else assert.equal(await discovery.locator('details[open]').count(),1);
+        const compactHeight=(await discovery.boundingBox()).height;
+        for(const index of await indices.all()){
+          assert((await index.locator('summary').boundingBox()).height>=44);
+          const group=await index.getAttribute('data-litter-index-group');
+          assert((await index.locator('summary').innerText()).includes(cards.filter(c=>c.group===group).length+'規格'));
+          if(await index.getAttribute('open')===null)await index.locator('summary').click();
+        }
+        if(!suffix&&cards.length>new Set(cards.map(c=>c.group)).size){
+          assert((await discovery.boundingBox()).height>compactHeight,'Expanded index should be larger');
+        }
         assert.equal(await discovery.locator('a:visible').count(),cards.length);
         for(const c of cards){
           const jump=discovery.locator('a[href="#litter-spec-'+c.key+'"]');
@@ -125,9 +139,16 @@ const groups=['','paper/','okara/','wood/','mineral/'];
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.filter(c=>c.group==='paper').length);
           assert.equal(await discovery.locator('a:visible').count(),cards.filter(c=>c.group==='paper').length);
           assert.equal(await discovery.locator('a[data-litter-jump-group]:visible:not([data-litter-jump-group="paper"])').count(),0);
+          const paperIndex=discovery.locator('[data-litter-index-group="paper"]');
+          assert(await paperIndex.getAttribute('open')!==null);
+          await paperIndex.locator('summary').click();
+          await page.locator('[data-usage-input]').fill('16');
+          assert.equal(await paperIndex.getAttribute('open'),null,'Changing usage must not reopen user-collapsed index');
+          await page.locator('[data-usage-input]').fill('15');
           await selectAll();
           assert.equal(await page.locator('[data-litter-marketplace-jan]:visible').count(),cards.length);
-          assert.equal(await discovery.locator('a:visible').count(),cards.length);
+          assert.equal(await discovery.locator('details[open]').count(),0);
+          assert.equal(await indices.count(),new Set(cards.map(c=>c.group)).size);
         }
         if(width<700){
           const bar=page.locator('[data-mobile-best]');
