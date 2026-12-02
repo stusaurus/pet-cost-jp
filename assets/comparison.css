@@ -499,7 +499,7 @@ summary::-webkit-details-marker { display: none; }
   .footer-box { display: block; }
   .footer-brand { margin-bottom: 14px; }
   .rakuten-credit { margin-top: 12px; }
-  .mobile-dock { position: fixed; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); z-index: 35; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--line); background: #fffdf8; padding: 5px 6px max(6px, env(safe-area-inset-bottom)); }
+  .mobile-dock { position: fixed; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 35; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--line); background: #fffdf8; padding: 5px 6px max(6px, env(safe-area-inset-bottom)); }
   .dock-link { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); text-decoration: none; font-size: 12px; line-height: 1.4; }
   .dock-icon { width: 20px; height: 20px; display: inline-flex; }
   .dock-link.current { color: var(--theme); font-weight: 750; background: var(--soft); border-radius: 4px; }
@@ -747,3 +747,14 @@ summary::-webkit-details-marker { display: none; }
 .sheet-stock-field .usage-input-wrap{width:min(100%,280px)}
 .sheet-stock-field .usage-input-wrap .input{width:100%;min-width:0}
 .sheet-stock-field [aria-invalid="true"]{outline:2px solid #a33b2b}
+
+/* Keep all five destinations accessible at narrow phone widths. */
+@media(max-width:699px){
+ .mobile-dock .dock-link{min-width:0;text-align:center;padding:0 2px;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .mobile-dock .dock-link{font-size:10px}
+}
+@media(min-width:700px){
+ .category-nav .life-nav-link{white-space:nowrap}
+}

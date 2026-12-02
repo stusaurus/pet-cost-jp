@@ -85,6 +85,7 @@ def shell(title, description, body, category_id='', schema=None, page_path=None,
 
 def icon(kind):
     shapes = {
+        'book': '<path d="M3 5h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6z"/>',
         'home': '<path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/>',
         'pet-sheets': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
         'cat-litter': '<path d="M3 10h18l-2 11H5zM7 6h.01M12 3h.01M17 6h.01M8 15h.01M13 17h.01M17 14h.01"/>',
@@ -142,17 +143,19 @@ def short_name(category):
     return category['name'].replace('猫用システムトイレシート', 'システムトイレシート')
 
 
-def nav(categories, current=''):
+def nav(categories, current='', life=False):
     links = ''.join(f'<a class="chip{" current" if c["id"] == current else ""}" href="{BASE_URL}categories/{esc(c["id"])}/" {"aria-current=page" if c["id"] == current else ""}><span class="nav-icon">{icon(c["id"])}</span>{esc(short_name(c))}</a>' for c in categories)
     tool = '<a class="nav-tool" href="#comparison-conditions">うちの条件</a>' if current else f'<a class="nav-tool" href="{BASE_URL}#pet-journey">うちの子から選ぶ</a>'
-    return f'<nav class="topnav" aria-label="メインナビ"><div class="wrap"><a class="brand" href="{BASE_URL}" aria-label="ペット用品コスパ比較 トップ"><img class="brand-logo" src="{BASE_URL}assets/pet-cost-logo.svg" alt="ペット用品コスパ比較" width="204" height="40"></a><div class="category-nav">{links}</div>{tool}</div></nav>'
+    life_link = f'<a class="chip life-nav-link{" current" if life else ""}" href="{BASE_URL}life/" {"aria-current=page" if life else ""}>読み物</a>'
+    return f'<nav class="topnav" aria-label="メインナビ"><div class="wrap"><a class="brand" href="{BASE_URL}" aria-label="ペット用品コスパ比較 トップ"><img class="brand-logo" src="{BASE_URL}assets/pet-cost-logo.svg" alt="ペット用品コスパ比較" width="204" height="40"></a><div class="category-nav">{links}{life_link}</div>{tool}</div></nav>'
 
 
-def mobile_dock(categories, current=''):
-    links = [f'<a class="dock-link{" current" if not current else ""}" href="{BASE_URL}" {"aria-current=page" if not current else ""}><span class="dock-icon">{icon("home")}</span><span>トップ</span></a>']
+def mobile_dock(categories, current='', life=False):
+    links = [f'<a class="dock-link{" current" if not current and not life else ""}" href="{BASE_URL}" {"aria-current=page" if not current and not life else ""}><span class="dock-icon">{icon("home")}</span><span>トップ</span></a>']
     for c in categories:
-        label = {'pet-sheets': 'シーツ', 'cat-litter': '猫砂', 'system-toilet-sheets': 'トイレシート'}[c['id']]
+        label = {'pet-sheets': 'シーツ', 'cat-litter': '猫砂', 'system-toilet-sheets': 'トイレ用'}[c['id']]
         links.append(f'<a class="dock-link{" current" if c["id"] == current else ""}" href="{BASE_URL}categories/{esc(c["id"])}/" aria-label="{esc(c["name"])}" {"aria-current=page" if c["id"] == current else ""}><span class="dock-icon">{icon(c["id"])}</span><span>{label}</span></a>')
+    links.append(f'<a class="dock-link{" current" if life else ""}" href="{BASE_URL}life/" {"aria-current=page" if life else ""}><span class="dock-icon">{icon("book")}</span><span>読み物</span></a>')
     return '<nav class="mobile-dock" aria-label="モバイルナビ">' + ''.join(links) + '</nav>'
 
 
@@ -454,7 +457,7 @@ def faq_html(category):
 
 def footer():
     discovery_links = ''.join(f'<a href="{BASE_URL}categories/{key}/">{name}</a> ' for key,name in [('dog-food','犬のごはん'),('cat-food','猫のごはん'),('dog-toys','犬のおもちゃ'),('cat-toys','猫のおもちゃ')])
-    return f'''<footer class="footer"><div class="wrap footer-box"><nav aria-label="ごはんと遊びの用品" class="discovery-links">{discovery_links}</nav><div class="footer-brand"><img class="footer-logo" src="{BASE_URL}assets/pet-cost-logo.svg" alt="ペット用品コスパ比較" width="184" height="36"></div><div>当サイトはアフィリエイト広告を利用しています。価格・在庫・送料・商品仕様は取得後に変更される場合があるため、購入前に各販売店の商品ページでご確認ください。<p><a href="{BASE_URL}privacy/">プライバシーポリシー・アクセス解析について</a></p></div><div class="rakuten-credit"><!-- Rakuten Web Services Attribution Snippet FROM HERE --><a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a><!-- Rakuten Web Services Attribution Snippet TO HERE --></div></div></footer>'''
+    return f'''<footer class="footer"><div class="wrap footer-box"><nav aria-label="暮らしと用品" class="discovery-links">{discovery_links}<a href="{BASE_URL}life/">暮らしの読み物</a></nav><div class="footer-brand"><img class="footer-logo" src="{BASE_URL}assets/pet-cost-logo.svg" alt="ペット用品コスパ比較" width="184" height="36"></div><div>当サイトはアフィリエイト広告を利用しています。価格・在庫・送料・商品仕様は取得後に変更される場合があるため、購入前に各販売店の商品ページでご確認ください。<p><a href="{BASE_URL}privacy/">プライバシーポリシー・アクセス解析について</a></p></div><div class="rakuten-credit"><!-- Rakuten Web Services Attribution Snippet FROM HERE --><a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a><!-- Rakuten Web Services Attribution Snippet TO HERE --></div></div></footer>'''
 
 
 def privacy_page(categories):
@@ -686,7 +689,7 @@ def homepage(categories, summaries, updated):
         starts.append(f'''<a class="care-entry {category_theme(c['id'])}" data-pet-category="{c['id']}" href="{BASE_URL}categories/{c['id']}/"><span class="care-art">{care_art(c['id'])}</span><div class="care-copy"><span class="care-for">{pet}</span><h3>{esc(short_name(c))}</h3><p class="care-question">{question}</p><p class="care-choices" data-saved-condition>{choices}</p></div><span class="care-arrow" aria-hidden="true">→</span></a>''')
     schema = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': SITE_NAME, 'url': BASE_URL, 'description': 'うちで使えるペット用品を、うちの条件・使用量で比較するサイト'}
     body = f'''{nav(categories)}<main id="main" class="main wrap">
-      <header class="home-intro"><div class="home-intro-copy"><p class="home-kicker">ごはんも、遊びも、いつもの用品も。</p><h1>いつもの用品を、<br><em>うちの条件で比べよう。</em></h1><p class="home-note">いつもの用品を、使える条件から比較。<br>使用量を入れれば、何日もつか・30日分の費用も分かります。</p><nav class="hero-quick-actions" aria-label="商品選びの近道"><a class="hero-start" href="#categories">商品をすぐ比べる <span aria-hidden="true">↓</span></a><a class="hero-secondary" href="#pet-journey">犬・猫から選ぶ →</a></nav></div><figure class="home-scene"><img class="home-photo" src="{BASE_URL}assets/living/home.webp" alt="朝の光の中、犬と猫がラグでくつろぐ。ごはんと遊びの道具が自然にある暮らし" width="1200" height="800" fetchpriority="high"><figcaption>その子に使えるものを、その家の暮らしで。</figcaption></figure></header>
+      <header class="home-intro"><div class="home-intro-copy"><p class="home-kicker">ごはんも、遊びも、いつもの用品も。</p><h1>いつもの用品を、<br><em>うちの条件で比べよう。</em></h1><p class="home-note">いつもの用品を、使える条件から比較。<br>使用量を入れれば、何日もつか・30日分の費用も分かります。</p><nav class="hero-quick-actions" aria-label="商品選びの近道"><a class="hero-start" href="#categories">商品をすぐ比べる <span aria-hidden="true">↓</span></a><a class="hero-secondary" href="#pet-journey">犬・猫から選ぶ →</a><a class="hero-secondary" href="#pet-life">暮らしの読み物 →</a></nav></div><figure class="home-scene"><img class="home-photo" src="{BASE_URL}assets/living/home.webp" alt="朝の光の中、犬と猫がラグでくつろぐ。ごはんと遊びの道具が自然にある暮らし" width="1200" height="800" fetchpriority="high"><figcaption>その子に使えるものを、その家の暮らしで。</figcaption></figure></header>
       {pet_life.homepage_section()}
       {journey()}
       <section class="home-comparison" id="categories" aria-labelledby="categories-heading"><div class="section-head"><div><p class="section-eyebrow">条件が決まっている方へ</p><h2 id="categories-heading">いつもの用品をすぐ比べる</h2></div><span class="section-count">サイズ・素材・本体から</span></div><div class="care-entry-grid">{''.join(starts)}</div></section>
@@ -844,11 +847,11 @@ def main():
     life_title = 'うちの子との毎日｜犬と猫の暮らしの読み物'
     life_desc = '犬と猫の行動の豆知識や室内遊びを紹介。買い物がない日にも楽しめる暮らしの読み物。'
     life_schema = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': life_title, 'url': BASE_URL + 'life/', 'description': life_desc}
-    write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories) + pet_life.index_body() + footer() + mobile_dock(categories), schema=life_schema, page_path='life/', page_class='life'))
+    write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories, life=True) + pet_life.index_body() + footer() + mobile_dock(categories, life=True), schema=life_schema, page_path='life/', page_class='life'))
     for article in pet_life.ARTICLES:
         page_path = pet_life.article_path(article)
         schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja'}
-        write_text(SITE / page_path / 'index.html', shell(article['title'] + ' | ' + SITE_NAME, article['lead'], nav(categories) + pet_life.article_body(article) + footer() + mobile_dock(categories), schema=schema, page_path=page_path, page_class='life-article'))
+        write_text(SITE / page_path / 'index.html', shell(article['title'] + ' | ' + SITE_NAME, article['lead'], nav(categories, life=True) + pet_life.article_body(article) + footer() + mobile_dock(categories, life=True), schema=schema, page_path=page_path, page_class='life-article'))
     write_text(SITE / 'privacy' / 'index.html', privacy_page(categories))
     write_text(SITE / 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = [BASE_URL, BASE_URL + 'privacy/'] + [f"{BASE_URL}categories/{c['id']}/" for c in categories] + [f'{BASE_URL}categories/{key}/' for key in discovery_data]

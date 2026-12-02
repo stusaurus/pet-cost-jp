@@ -21,6 +21,22 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      page.on('pageerror',e=>errors.push(e.message));
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
+      const inLife=name!=='home'&&name!=='comparison';
+      const nav=page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]');
+      assert.equal(await nav.count(),1);
+      assert(await nav.isVisible());
+      assert.equal(await nav.getAttribute('aria-current'),inLife?'page':null);
+      assert((await nav.boundingBox()).height>=44);
+      if(width<700){
+       const dock=page.locator('.mobile-dock');
+       assert.equal(await dock.locator('a').count(),5);
+       const bounds=await dock.boundingBox();
+       for(const link of await dock.locator('a').all()){
+        const b=await link.boundingBox();
+        assert(b&&b.width>=44&&b.height>=44&&b.x>=bounds.x&&b.x+b.width<=bounds.x+bounds.width+1,'Dock target exceeds viewport or too small');
+       }
+       assert.equal(await dock.locator('a[aria-current="page"]').count(),1);
+      }
       const overflow=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,
         elements:[...document.querySelectorAll('body *')].filter(el=>{
           const b=el.getBoundingClientRect();
@@ -44,7 +60,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await life.locator('[data-life-article]').count(),2);
      for(const link of await life.locator('[data-life-article]').all())assert((await link.boundingBox()).height>=44);
      await shot('home');
-     await life.locator('a[href="'+base+'life/"]').click();
+     await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
      await page.waitForURL(base+'life/');
      await shot('index');
      await page.locator('[data-life-article="cat-cardboard-box"]').click();
@@ -59,6 +75,11 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/dog-toys/');
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      await shot('dog');
+     await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'categories/pet-sheets/"]').click();
+     await page.waitForURL(base+'categories/pet-sheets/');
+     await shot('comparison');
+     await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
+     await page.waitForURL(base+'life/');
      assert.deepEqual(errors,[]);
     }finally{await context.close();}
    }
