@@ -18,6 +18,8 @@ def fixture_rows():
         name=f"{group} {count}枚"
         r={"name":name,"shop":"楽天QA","price":rp,"postage_flag":1,
            "url":"https://hb.afl.rakuten.co.jp/hgc/fixture/?"+urlencode({"pc":f"https://item.rakuten.co.jp/fixture/{jan}/"})}
+        if not multi:
+            r["image"] = f"https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/{jan}.png"
         y={"name":name,"seller":{"name":"Yahoo QA"},"price":yp,
            "url":"https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"1","pid":"2","vc_url":f"https://store.shopping.yahoo.co.jp/fixture/{jan}.html"}),
            "shipping":{"code":2},"description":"離島別途送料"}
@@ -49,3 +51,18 @@ class SystemSheetUITests(unittest.TestCase):
         page='<head></head><nav aria-label="このページでできること" class="results-bridge"></nav><div class="condition-start" data-condition-start></div>'
         self.assertEqual(inject(page,""),page)
         self.assertIn('href="#system-sheet-marketplace"',inject(page,render(select_pairs([(p,r,y)],Client()),"QA")))
+
+    def test_product_images_and_compatibility_hierarchy(self):
+        section = render(select_pairs(list(fixture_rows()), Client()), "QA")
+        self.assertEqual(section.count("data-system-product-image"), 3)
+        self.assertEqual(section.count('class="system-series-heading"'), 2)
+        self.assertIn("デオトイレ用 / 標準", section)
+        self.assertIn("ニャンとも清潔トイレ用 / 複数ねこ用", section)
+        self.assertIn('aria-label="1セットの総枚数 16枚">16', section)
+        self.assertIn('loading="lazy" decoding="async"', section)
+        self.assertIn('src="https://thumbnail.image.rakuten.co.jp/@0_mall/fixture/4520699613443.png"', section)
+        p, r, y = next(fixture_rows())
+        r[0]["image"] = "https://example.invalid/product.png"
+        fallback = render(select_pairs([(p, r, y)], Client()), "QA")
+        self.assertNotIn("data-system-product-image", fallback)
+        self.assertEqual(fallback.count("data-affiliate-link"), 2)
