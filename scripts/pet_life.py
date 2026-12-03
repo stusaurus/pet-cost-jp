@@ -183,6 +183,28 @@ STYLE = """
 .pet-life-season{background:#f3f2e8;border:1px solid #d8dfd1;border-radius:18px;padding:clamp(14px,3vw,26px)}
 .pet-life-season .pet-life-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.pet-life-season .pet-life-cards{grid-template-columns:1fr}}
+.pet-life-index [hidden]{display:none!important}
+.pet-life-feature{background:#eef1e6;border:1px solid #cfd9c8;border-radius:18px;padding:20px;margin:20px 0}
+.pet-life-feature h2{font-size:22px;color:#334c40;margin:4px 0 8px}
+.pet-life-feature p{margin:0;line-height:1.7}
+.pet-life-filters{margin:20px 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pet-life-filters label{display:grid;gap:6px;font-weight:650;color:#334c40;min-width:0}
+.pet-life-filters select,.pet-life-filter-button{min-height:44px;max-width:100%;border:1px solid #879b82;border-radius:10px;background:#fff;color:#334c40;font:inherit;padding:8px;cursor:pointer}
+.pet-life-filter-button{padding:8px 18px}
+.pet-life-filters :focus-visible,.pet-life-filter-button:focus-visible{outline:3px solid #406a50;outline-offset:3px}
+.pet-life-results{margin:16px 0;color:#50634e;font-size:14px}
+.pet-life-magazine .pet-life-card[data-life-theme="季節の暮らし"]{border-color:#a2b49a}
+.pet-life-magazine .pet-life-card[data-life-theme="季節の暮らし"] .pet-life-card-copy small:first-child{color:#335b43;font-weight:700}
+.pet-life-magazine .pet-life-card-copy strong{overflow-wrap:anywhere;line-break:strict}
+.pet-life-magazine .pet-life-more{display:block;width:100%;margin:20px 0}
+@media(max-width:560px){
+ .pet-life-index .pet-life-magazine .pet-life-cards{grid-template-columns:1fr;gap:10px}
+ .pet-life-index .pet-life-magazine .pet-life-card{display:grid;grid-template-columns:minmax(92px,32%) minmax(0,1fr);align-items:center}
+ .pet-life-index .pet-life-magazine .pet-life-card img{width:100%;height:auto;min-height:0;aspect-ratio:4/3;object-fit:contain}
+ .pet-life-index .pet-life-magazine .pet-life-card-copy{padding:10px}
+ .pet-life-index .pet-life-magazine .pet-life-card-copy strong{font-size:16px;line-height:1.5;margin:5px 0}
+ .pet-life-feature{padding:15px}
+}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -202,12 +224,14 @@ def checklist(a):
             '<form data-life-check><fieldset><legend>確認できた項目を選ぶ</legend>' + labels + '</fieldset>'
             '<button type="reset">チェックをクリア</button></form><p>チェックはこの画面だけで利用します。回答を保存・送信する機能はありません。健康の診断や安全性の保証ではありません。</p></section>')
 
-def cards(exclude=None, species=None, limit=None, theme=None):
+def cards(exclude=None, species=None, limit=None, theme=None, magazine=False):
     selected = [a for a in ARTICLES if a["slug"] != exclude and (species is None or a["species"] == species) and (theme is None or a["theme"] == theme)]
     if limit is not None:
         selected = selected[-limit:][::-1]
+    if magazine:
+        selected.sort(key=lambda a: a["theme"] != "季節の暮らし")
     return '<div class="pet-life-cards">' + "".join(
-        f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}">'
+        f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}" data-life-species="{e(a["species"])}" data-life-theme="{e(a["theme"])}">'
         + article_art(a) + f'<span class="pet-life-card-copy"><small>{e(a["species"])}との暮らし / {e(a["theme"])}</small>'
         f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in selected
     ) + '</div>'
@@ -218,16 +242,59 @@ def homepage_section():
             '<p>買い物がない日にも。犬と猫の小さな発見を集めました。</p>'
             + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
 
+MAGAZINE_SCRIPT = """
+<script>
+(function(){
+ const root=document.querySelector('.pet-life-magazine');
+ if(!root)return;
+ const filters=root.querySelector('.pet-life-filters');
+ const species=root.querySelector('#life-filter-species'),theme=root.querySelector('#life-filter-theme');
+ const items=Array.from(root.querySelectorAll('[data-life-article]'));
+ const status=root.querySelector('#life-result-count'),more=root.querySelector('#life-more'),reset=root.querySelector('#life-reset');
+ const empty=root.querySelector('#life-empty');
+ const batch=6;
+ let limit=batch;
+ function update(){
+   const matches=items.filter(a=>(!species.value||a.dataset.lifeSpecies===species.value)&&(!theme.value||a.dataset.lifeTheme===theme.value));
+   const visible=new Set(matches.slice(0,limit));
+   items.forEach(a=>{a.hidden=!visible.has(a)});
+   status.textContent=matches.length+'件中 '+visible.size+'件を表示';
+   empty.hidden=matches.length!==0;
+   more.hidden=visible.size>=matches.length;
+   reset.disabled=!species.value&&!theme.value;
+ }
+ function resetLimit(){limit=batch;update()}
+ species.addEventListener('change',resetLimit);
+ theme.addEventListener('change',resetLimit);
+ reset.addEventListener('click',()=>{species.value='';theme.value='';resetLimit();species.focus()});
+ more.addEventListener('click',()=>{
+   const firstNew=items.filter(a=>(!species.value||a.dataset.lifeSpecies===species.value)&&(!theme.value||a.dataset.lifeTheme===theme.value))[limit];
+   limit+=batch;update();if(firstNew)firstNew.focus();
+ });
+ const legacy={'#life-cat':['猫',''],'#life-dog':['犬',''],'#life-season':['','季節の暮らし'],'#life-care':['','お手入れ']};
+ if(legacy[location.hash]){const values=legacy[location.hash];species.value=values[0];theme.value=values[1]}
+ filters.hidden=false;status.hidden=false;update();
+})();
+</script>
+"""
+
 def index_body():
+    themes = list(dict.fromkeys(a["theme"] for a in ARTICLES))
+    options = "".join(f'<option value="{e(theme)}">{e(theme)}</option>' for theme in themes)
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            + '<nav class="pet-life-species" aria-label="読み物をテーマや動物から探す"><a href="#life-season">季節の暮らし</a><a href="#life-care">お手入れ</a><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
-            + '<section id="life-season" class="pet-life-shelf pet-life-season"><p class="pet-life-kicker">季節の特集</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。</p>' + cards(theme="季節の暮らし") + '</section>'
-            + '<section id="life-care" class="pet-life-shelf pet-life-season"><p class="pet-life-kicker">日常のお手入れ</p><h2>うちの子のペースで</h2><p>毎日の仕草を知り、無理なく触れ合う時間を。</p>' + cards(theme="お手入れ") + '</section>'
-            + '<section id="life-cat" class="pet-life-shelf"><h2>猫との暮らし</h2>' + cards(species="猫") + '</section>'
-            + '<section id="life-dog" class="pet-life-shelf"><h2>犬との暮らし</h2>' + cards(species="犬") + '</section>'
-            + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>')
+            '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を一覧の先頭に集めました。</p></section>'
+            '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
+            '<div class="pet-life-filters" hidden><label for="life-filter-species">動物<select id="life-filter-species"><option value="">すべて</option><option value="猫">猫</option><option value="犬">犬</option></select></label>'
+            '<label for="life-filter-theme">テーマ<select id="life-filter-theme"><option value="">すべて</option>' + options + '</select></label>'
+            '<button id="life-reset" class="pet-life-filter-button" type="button">絞り込みを解除</button></div>'
+            '<p id="life-result-count" class="pet-life-results" role="status" aria-live="polite" hidden></p>'
+            '<p id="life-empty" hidden>この組み合わせの読み物はまだありません。条件を変えてみてください。</p>'
+            + cards(magazine=True)
+            + '<button id="life-more" class="pet-life-filter-button pet-life-more" type="button" hidden>もっと読む</button></section>'
+            + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>'
+            + MAGAZINE_SCRIPT)
 
 def article_body(a):
     sources = "".join(f'<li><a href="{e(url)}" rel="noopener" target="_blank">{e(label)}</a></li>' for label,url in a["sources"])
