@@ -43,19 +43,21 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing'}[name];
+      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog','head-tilt','high-places'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing','head-tilt':'dog-head-tilt','high-places':'cat-high-places'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),9);
-       assert.equal(await cards.evaluateAll(els=>new Set(els.map(el=>el.dataset.lifeArticle)).size),9);
-       assert.equal(await cards.filter({has:page.locator('img.scene-art')}).count(),9);
+       assert.equal(await cards.count(),11);
+       assert.equal(await cards.evaluateAll(els=>new Set(els.map(el=>el.dataset.lifeArticle)).size),11);
+       assert.equal(await cards.filter({has:page.locator('img.scene-art')}).count(),11);
        assert.equal(await page.locator('.pet-life-magazine .pet-life-card:visible').count(),6);
        assert.equal(await cards.first().getAttribute('data-life-theme'),'季節の暮らし');
+       assert.equal(await cards.nth(2).getAttribute('data-life-article'),'cat-high-places');
+       assert.equal(await cards.nth(3).getAttribute('data-life-article'),'dog-head-tilt');
        for(const card of await page.locator('.pet-life-magazine .pet-life-card:visible').all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
@@ -117,14 +119,14 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');
      const visibleCards=page.locator('.pet-life-magazine .pet-life-card:visible');
      const count=page.locator('#life-result-count'),more=page.locator('#life-more');
-     assert.equal(await count.textContent(),'9件中 6件を表示');
+     assert.equal(await count.textContent(),'11件中 6件を表示');
      await more.click();
-     assert.equal(await visibleCards.count(),9);
-     assert.equal(await count.textContent(),'9件中 9件を表示');
+     assert.equal(await visibleCards.count(),11);
+     assert.equal(await count.textContent(),'11件中 11件を表示');
      assert(!(await more.isVisible()));
      for(const card of await visibleCards.all())await verifyScene(card.locator('img.scene-art'),'index-expanded');
      await species.selectOption('猫');
-     assert.equal(await visibleCards.count(),5);
+     assert.equal(await visibleCards.count(),6);
      await theme.selectOption('季節の暮らし');
      assert.equal(await visibleCards.count(),1);
      assert.equal(await visibleCards.first().getAttribute('data-life-article'),'cat-winter-rest');
@@ -174,7 +176,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('litter');
-     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog']]){
+     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog'],['dog-head-tilt','head-tilt'],['cat-high-places','high-places']]){
       await page.locator('.pet-life-article > a').first().click();
       await page.waitForURL(base+'life/');
       await page.locator('#life-filter-species').selectOption(slug.startsWith('cat-')?'猫':'犬');
