@@ -43,17 +43,18 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      if(['cat','dog','litter','blink','sniff'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk'}[name];
+      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),5);
-       assert.equal(await page.locator('#life-cat .pet-life-card').count(),3);
-       assert.equal(await page.locator('#life-dog .pet-life-card').count(),2);
+       assert.equal(await cards.count(),9);
+       assert.equal(await page.locator('#life-season .pet-life-card').count(),2);
+       assert.equal(await page.locator('#life-cat .pet-life-card').count(),4);
+       assert.equal(await page.locator('#life-dog .pet-life-card').count(),3);
        for(const card of await cards.all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
@@ -85,6 +86,12 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       assert(overflow.document<=overflow.viewport+2,'Horizontal overflow: '+name);
       const dir=path.join(output,browserName);fs.mkdirSync(dir,{recursive:true});
       await page.evaluate(()=>window.scrollTo(0,0));
+      await page.waitForFunction(()=>window.scrollY===0);
+      if(inLife){
+       const headline=await page.locator('h1').boundingBox(),header=await page.locator('.topnav').boundingBox();
+       assert(headline&&header&&headline.y>=header.y+header.height-1,'Headline obscured by top navigation '+name+' '+width);
+       await page.screenshot({path:path.join(dir,name+'-viewport-'+width+'.png')});
+      }
       await page.screenshot({path:path.join(dir,name+'-'+width+'.png'),fullPage:true});
       results.push({browser:browserName,width,page:name});
      };
@@ -103,6 +110,8 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
      await page.waitForURL(base+'life/');
      await shot('index');
+     await page.locator('.pet-life-species a[href="#life-season"]').click();
+     assert.equal(new URL(page.url()).hash,'#life-season');
      await page.locator('.pet-life-species a[href="#life-dog"]').click();
      assert.equal(new URL(page.url()).hash,'#life-dog');
      await page.locator('.pet-life-species a[href="#life-cat"]').click();
@@ -114,12 +123,16 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/cat-toys/');
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('cat');
-     await page.locator('[data-life-article="dog-find-toy"]').click();
+     await page.locator('.pet-life-article > a').first().click();
+     await page.waitForURL(base+'life/');
+     await page.locator('#life-dog [data-life-article="dog-find-toy"]').click();
      await page.waitForURL(base+'life/dog-find-toy/');
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/dog-toys/');
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      await shot('dog');
-     await page.locator('[data-life-article="cat-litter-room"]').click();
+     await page.locator('.pet-life-article > a').first().click();
+     await page.waitForURL(base+'life/');
+     await page.locator('#life-cat [data-life-article="cat-litter-room"]').click();
      await page.waitForURL(base+'life/cat-litter-room/');
      const check=page.locator('[data-life-check]'),boxes=check.locator('input[type=checkbox]');
      assert.equal(await boxes.count(),4);
@@ -140,8 +153,10 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('litter');
-     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff']]){
-      await page.locator('[data-life-article="'+slug+'"]').click();
+     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog']]){
+      await page.locator('.pet-life-article > a').first().click();
+      await page.waitForURL(base+'life/');
+      await page.locator('.pet-life-shelf [data-life-article="'+slug+'"]').first().click();
       await page.waitForURL(base+'life/'+slug+'/');
       assert.equal(await page.locator('.pet-life-sources a').count(),2);
       assert.equal(await page.locator('.pet-life-related').count(),0);
