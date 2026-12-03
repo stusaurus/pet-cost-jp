@@ -254,6 +254,21 @@ STYLE = """
  .pet-life-index .pet-life-magazine .pet-life-card-copy strong{font-size:16px;line-height:1.5;margin:5px 0}
  .pet-life-feature{padding:15px}
 }
+
+.pet-quiz{margin:18px 0;padding:14px 18px;background:#f2f5eb;border:1px solid #bccdb8;border-radius:16px;color:#334c40}
+.pet-quiz summary{cursor:pointer;font-weight:700;min-height:44px;line-height:1.6;padding:8px 0}
+.pet-quiz h3{font-size:20px;line-height:1.55;overflow-wrap:anywhere}
+.pet-quiz-art{display:block;width:min(100%,320px);height:auto;margin:12px auto;border-radius:12px}
+.pet-quiz-options{display:grid;gap:8px}
+.pet-quiz button{font:inherit;line-height:1.55;min-height:44px;max-width:100%;padding:10px 14px;border:1px solid #839b80;border-radius:10px;background:#fff;color:#334c40;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.pet-quiz button:disabled{cursor:default;opacity:1}
+.pet-quiz button[data-result="correct"]{background:#e0eedb;border:2px solid #426553}
+.pet-quiz button[data-result="incorrect"]{background:#f1e9df;border:2px dashed #8d7764}
+.pet-quiz button:focus-visible,.pet-quiz summary:focus-visible{outline:3px solid #406a50;outline-offset:3px}
+.pet-quiz-feedback{padding:12px;background:#fff;border-radius:12px;margin:12px 0;line-height:1.75}
+.pet-quiz-verdict{font-weight:700}
+.pet-quiz #quiz-next,.pet-quiz #quiz-reset{margin:8px 8px 0 0}
+.pet-quiz [hidden]{display:none!important}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -328,6 +343,82 @@ MAGAZINE_SCRIPT = """
 </script>
 """
 
+
+QUIZ_QUESTIONS = (
+    ("cat-cardboard-box", "猫が箱に入る理由の一つは？", ("安心して隠れられるから", "箱の色で性格が決まるから", "箱に入ると必ず空腹になるから"), 0, "箱は落ち着いて休む場所の一つ。猫が自分で出入りできることも大切です。"),
+    ("dog-sniff-walk", "犬が散歩でにおいを嗅ぐのはなぜ？", ("歩数を数えるため", "周囲の情報を集めるため", "道の色を変えるため"), 1, "犬は鼻で周囲を探索します。安全な場所では、その子のペースを尊重しましょう。"),
+    ("cat-slow-blink", "猫のゆっくりしたまばたきについて、適切な説明は？", ("必ず空腹の合図", "反応しない猫は人を嫌っている", "穏やかなやり取りの一つかもしれない"), 2, "研究では人のまばたきに猫が目を細める反応が見られました。気持ちは仕草一つで決めつけません。"),
+    ("dog-head-tilt", "犬の首かしげの研究から言えることは？", ("意味のある音声への注意と関係する可能性がある", "すべての犬が同じ理由で首をかしげる", "首かしげだけで知能が測れる"), 0, "特定の課題で見られた研究結果です。すべての犬に一般化したり知能を判定したりはできません。"),
+    ("cat-high-places", "猫の高い居場所で大切なのは？", ("高さだけを優先する", "安全に上り下りでき、低い場所も選べること", "いつも同じ場所に乗せること"), 1, "安定した場所と自由な選択が大切。好みや体調に合わせましょう。"),
+    ("dog-bedtime-circles", "犬が寝る前に回る行動の説明として適切なのは？", ("必ず夢を見ている", "すべての犬が同じ回数だけ回る", "寝る位置を整える行動という考えがある"), 2, "休む場所を整える習性との関係が考えられますが、理由は一つに決められません。"),
+)
+
+def quiz_section():
+    by_slug = {a["slug"]: a for a in ARTICLES}
+    questions = []
+    for i, (slug, prompt, options, correct, explanation) in enumerate(QUIZ_QUESTIONS):
+        a = by_slug[slug]
+        buttons = "".join(f'<button type="button" class="pet-quiz-option" data-answer="{j}">{e(option)}</button>' for j, option in enumerate(options))
+        questions.append(
+            f'<section class="pet-quiz-question" data-question="{i}" data-correct="{correct}" hidden>'
+            f'<p class="pet-quiz-progress">第{i+1}問 / {len(QUIZ_QUESTIONS)}問</p>'
+            + article_art(a, "pet-quiz-art")
+            + f'<h3 tabindex="-1">{e(prompt)}</h3><div class="pet-quiz-options">{buttons}</div>'
+            + f'<div class="pet-quiz-feedback" hidden><p role="status" class="pet-quiz-verdict"></p><p>{e(explanation)}</p>'
+            + f'<a class="pet-life-link" href="{BASE}{article_path(a)}">関連する読み物へ →</a></div></section>'
+        )
+    return ('<details id="life-quiz" class="pet-quiz"><summary>遊びながら知る｜犬猫ものしりクイズ</summary>'
+            '<p>全6問。点数よりも、新しい発見を楽しみましょう。</p>'
+            '<noscript><p>クイズにはJavaScriptが必要です。下の読み物はそのまま読めます。</p></noscript>'
+            '<button type="button" id="quiz-start" hidden>クイズを始める</button>'
+            + "".join(questions)
+            + '<button type="button" id="quiz-next" hidden>次の問題</button>'
+            '<div id="quiz-finish" hidden><h3 tabindex="-1">6問おつかれさまでした！</h3><p id="quiz-score" role="status"></p>'
+            '<p>気になった仕草は、読み物で詳しく調べてみましょう。</p></div>'
+            '<button type="button" id="quiz-reset" hidden>最初から遊ぶ</button></details>')
+
+QUIZ_SCRIPT = """
+<script>
+(function(){
+ const root=document.querySelector('#life-quiz');
+ if(!root)return;
+ const qs=[...root.querySelectorAll('[data-question]')];
+ const start=root.querySelector('#quiz-start'),next=root.querySelector('#quiz-next'),reset=root.querySelector('#quiz-reset');
+ const finish=root.querySelector('#quiz-finish'),scoreText=root.querySelector('#quiz-score');
+ let index=0,score=0,answered=false;
+ function show(){
+   qs.forEach((q,i)=>{q.hidden=i!==index; q.querySelector('.pet-quiz-feedback').hidden=true;
+     q.querySelectorAll('button').forEach(b=>{b.disabled=false;b.removeAttribute('data-result')})});
+   answered=false;next.hidden=true;finish.hidden=true;reset.hidden=false;start.hidden=true;
+   qs[index].querySelector('h3').focus();
+ }
+ function begin(){index=0;score=0;show()}
+ start.hidden=false;start.addEventListener('click',begin);reset.addEventListener('click',begin);
+ qs.forEach((q,i)=>q.querySelectorAll('button[data-answer]').forEach(b=>b.addEventListener('click',()=>{
+   if(i!==index||answered)return;
+   answered=true;
+   const correct=b.dataset.answer===q.dataset.correct;
+   if(correct)score++;
+   q.querySelectorAll('button').forEach(option=>{
+     option.disabled=true;
+     if(option.dataset.answer===q.dataset.correct)option.dataset.result='correct';
+     else if(option===b)option.dataset.result='incorrect';
+   });
+   const feedback=q.querySelector('.pet-quiz-feedback');
+   feedback.querySelector('.pet-quiz-verdict').textContent=correct?'正解！':'正解は「'+q.querySelector('[data-answer="'+q.dataset.correct+'"]').textContent+'」です。';
+   feedback.hidden=false;
+   next.textContent=index===qs.length-1?'結果を見る':'次の問題';next.hidden=false;next.focus();
+ })));
+ next.addEventListener('click',()=>{
+   if(!answered)return;
+   if(index<qs.length-1){index++;show();return}
+   qs[index].hidden=true;next.hidden=true;finish.hidden=false;answered=false;
+   scoreText.textContent=qs.length+'問中 '+score+'問正解。';finish.querySelector('h3').focus();
+ });
+})();
+</script>
+"""
+
 def index_body():
     themes = list(dict.fromkeys(a["theme"] for a in ARTICLES))
     options = "".join(f'<option value="{e(theme)}">{e(theme)}</option>' for theme in themes)
@@ -335,7 +426,8 @@ def index_body():
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
             '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を先頭に、そのあと新着順で紹介します。</p></section>'
-            '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
+            + quiz_section()
+            + '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
             '<div class="pet-life-filters" hidden><label for="life-filter-species">動物<select id="life-filter-species"><option value="">すべて</option><option value="猫">猫</option><option value="犬">犬</option></select></label>'
             '<label for="life-filter-theme">テーマ<select id="life-filter-theme"><option value="">すべて</option>' + options + '</select></label>'
             '<button id="life-reset" class="pet-life-filter-button" type="button">絞り込みを解除</button></div>'
@@ -344,7 +436,7 @@ def index_body():
             + cards(magazine=True)
             + '<button id="life-more" class="pet-life-filter-button pet-life-more" type="button" hidden>もっと読む</button></section>'
             + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>'
-            + MAGAZINE_SCRIPT)
+            + MAGAZINE_SCRIPT + QUIZ_SCRIPT)
 
 def article_body(a):
     sources = "".join(f'<li><a href="{e(url)}" rel="noopener" target="_blank">{e(label)}</a></li>' for label,url in a["sources"])
