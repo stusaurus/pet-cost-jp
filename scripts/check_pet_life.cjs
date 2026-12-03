@@ -116,6 +116,31 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
      await page.waitForURL(base+'life/');
      await shot('index');
+     const quiz=page.locator('#life-quiz');
+     const quizStored=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)}));
+     await quiz.locator('summary').click();
+     await quiz.locator('#quiz-start').click();
+     assert.equal(await quiz.locator('[data-question]:visible').count(),1);
+     await shot('quiz-question');
+     for(let i=0;i<6;i++){
+      const q=quiz.locator('[data-question]:visible');
+      const correct=Number(await q.getAttribute('data-correct'));
+      await q.locator('button[data-answer="'+(i===0?(correct+1)%3:correct)+'"]').click();
+      assert(await q.locator('.pet-quiz-feedback').isVisible());
+      assert.equal(await q.locator('button:disabled').count(),3);
+      assert.equal(await q.locator('button[data-result="correct"]').count(),1);
+      assert((await q.locator('.pet-quiz-feedback a').getAttribute('href')).startsWith(base+'life/'));
+      if(i===0){assert((await q.locator('.pet-quiz-verdict').textContent()).startsWith('正解は'));await shot('quiz-feedback')}
+      else assert.equal(await q.locator('.pet-quiz-verdict').textContent(),'正解！');
+      await quiz.locator('#quiz-next').click();
+     }
+     assert.equal(await quiz.locator('#quiz-score').textContent(),'6問中 5問正解。');
+     await shot('quiz-finish');
+     await quiz.locator('#quiz-reset').click();
+     assert.equal(await quiz.locator('[data-question]:visible').getAttribute('data-question'),'0');
+     assert.equal(await quiz.locator('[data-question]:visible button:enabled').count(),3);
+     assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
+     await quiz.locator('summary').click();
      const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');
      const visibleCards=page.locator('.pet-life-magazine .pet-life-card:visible');
      const count=page.locator('#life-result-count'),more=page.locator('#life-more');
