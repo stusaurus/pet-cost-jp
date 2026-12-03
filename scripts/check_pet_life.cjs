@@ -51,16 +51,19 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),13);
-       assert.equal(await page.locator('#life-care .pet-life-card').count(),2);
-       assert.equal(await page.locator('#life-season .pet-life-card').count(),2);
-       assert.equal(await page.locator('#life-cat .pet-life-card').count(),5);
-       assert.equal(await page.locator('#life-dog .pet-life-card').count(),4);
-       for(const card of await cards.all()){
+       assert.equal(await cards.count(),9);
+       assert.equal(await cards.evaluateAll(els=>new Set(els.map(el=>el.dataset.lifeArticle)).size),9);
+       assert.equal(await cards.filter({has:page.locator('img.scene-art')}).count(),9);
+       assert.equal(await page.locator('.pet-life-magazine .pet-life-card:visible').count(),6);
+       assert.equal(await cards.first().getAttribute('data-life-theme'),'季節の暮らし');
+       for(const card of await page.locator('.pet-life-magazine .pet-life-card:visible').all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
-        if(width<561){const b=await card.boundingBox(),a=await img.boundingBox();assert(a.width>=b.width-4,'Mobile magazine art is not full width')}
+        if(width<561){const b=await card.boundingBox(),a=await img.boundingBox();assert(a.width<b.width&&a.width>=80,'Mobile compact art size')}
        }
+       const height=await page.locator('body').evaluate(el=>el.scrollHeight);
+       console.log('PET_LIFE_INDEX_HEIGHT '+JSON.stringify({browserName,width,height}));
+       if(width===390)assert(height<3500,'Initial index too long: '+height);
       }
       const inLife=name!=='home'&&name!=='comparison';
       const nav=page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]');
@@ -111,14 +114,27 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
      await page.waitForURL(base+'life/');
      await shot('index');
-     await page.locator('.pet-life-species a[href="#life-season"]').click();
-     assert.equal(new URL(page.url()).hash,'#life-season');
-     await page.locator('.pet-life-species a[href="#life-care"]').click();
-     assert.equal(new URL(page.url()).hash,'#life-care');
-     await page.locator('.pet-life-species a[href="#life-dog"]').click();
-     assert.equal(new URL(page.url()).hash,'#life-dog');
-     await page.locator('.pet-life-species a[href="#life-cat"]').click();
-     assert.equal(new URL(page.url()).hash,'#life-cat');
+     const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');
+     const visibleCards=page.locator('.pet-life-magazine .pet-life-card:visible');
+     const count=page.locator('#life-result-count'),more=page.locator('#life-more');
+     assert.equal(await count.textContent(),'9件中 6件を表示');
+     await more.click();
+     assert.equal(await visibleCards.count(),9);
+     assert.equal(await count.textContent(),'9件中 9件を表示');
+     assert(!(await more.isVisible()));
+     for(const card of await visibleCards.all())await verifyScene(card.locator('img.scene-art'),'index-expanded');
+     await species.selectOption('猫');
+     assert.equal(await visibleCards.count(),5);
+     await theme.selectOption('季節の暮らし');
+     assert.equal(await visibleCards.count(),1);
+     assert.equal(await visibleCards.first().getAttribute('data-life-article'),'cat-winter-rest');
+     await theme.selectOption('一緒に遊ぶ');
+     assert.equal(await visibleCards.count(),0);
+     assert(await page.locator('#life-empty').isVisible());
+     await page.locator('#life-reset').click();
+     assert.equal(await visibleCards.count(),6);
+     assert(!(await page.locator('#life-empty').isVisible()));
+     await species.selectOption('猫');
      await page.locator('[data-life-article="cat-cardboard-box"]').click();
      await page.waitForURL(base+'life/cat-cardboard-box/');
      assert(await page.locator('.pet-life-sources').isVisible());
@@ -128,14 +144,16 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await shot('cat');
      await page.locator('.pet-life-article > a').first().click();
      await page.waitForURL(base+'life/');
-     await page.locator('#life-dog [data-life-article="dog-find-toy"]').click();
+     await page.locator('#life-filter-species').selectOption('犬');
+     await page.locator('[data-life-article="dog-find-toy"]').click();
      await page.waitForURL(base+'life/dog-find-toy/');
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/dog-toys/');
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      await shot('dog');
      await page.locator('.pet-life-article > a').first().click();
      await page.waitForURL(base+'life/');
-     await page.locator('#life-cat [data-life-article="cat-litter-room"]').click();
+     await page.locator('#life-filter-species').selectOption('猫');
+     await page.locator('[data-life-article="cat-litter-room"]').click();
      await page.waitForURL(base+'life/cat-litter-room/');
      const check=page.locator('[data-life-check]'),boxes=check.locator('input[type=checkbox]');
      assert.equal(await boxes.count(),4);
@@ -159,7 +177,8 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog']]){
       await page.locator('.pet-life-article > a').first().click();
       await page.waitForURL(base+'life/');
-      await page.locator('.pet-life-shelf [data-life-article="'+slug+'"]').first().click();
+      await page.locator('#life-filter-species').selectOption(slug.startsWith('cat-')?'猫':'犬');
+      await page.locator('[data-life-article="'+slug+'"]').click();
       await page.waitForURL(base+'life/'+slug+'/');
       assert.equal(await page.locator('.pet-life-sources a').count(),2);
       assert.equal(await page.locator('.pet-life-related').count(),0);
