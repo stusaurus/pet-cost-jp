@@ -90,3 +90,23 @@ class PetLifeTests(unittest.TestCase):
             body=pet_life.article_body(a)
             self.assertEqual(body.count('data-life-article='),3)
             self.assertIn("すべての読み物へ",body)
+
+    def test_knowledge_quiz(self):
+        questions = pet_life.QUIZ_QUESTIONS
+        self.assertEqual(len(questions),6)
+        self.assertEqual(len({q[0] for q in questions}),6)
+        by_slug = {a["slug"]:a for a in pet_life.ARTICLES}
+        body = pet_life.quiz_section()
+        for slug,prompt,options,correct,explanation in questions:
+            self.assertIn(slug,by_slug)
+            self.assertEqual(len(options),3)
+            self.assertEqual(len(set(options)),3)
+            self.assertIn(correct,range(3))
+            self.assertIn(pet_life.article_path(by_slug[slug]),body)
+            self.assertTrue(explanation)
+        self.assertEqual(body.count('data-question='),6)
+        self.assertEqual(body.count('data-answer='),18)
+        self.assertNotIn('data-affiliate-link',body)
+        self.assertIn('id="life-quiz"',pet_life.index_body())
+        self.assertNotIn('localStorage',pet_life.QUIZ_SCRIPT)
+        self.assertNotIn('fetch(',pet_life.QUIZ_SCRIPT)
