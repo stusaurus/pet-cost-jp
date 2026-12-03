@@ -6,23 +6,28 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),3)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),3)
+        self.assertEqual(len(pet_life.ARTICLES),5)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),5)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
             self.assertIn("編集時の確認日",body)
-            self.assertIn("新しく買う必要はありません",body)
+            if a.get("related"):
+                self.assertIn("新しく買う必要はありません",body)
+            else:
+                self.assertNotIn('class="pet-life-related"',body)
             self.assertIn("獣医師",body)
             self.assertNotIn('data-affiliate-link',body)
             for _, url in a["sources"]:
                 self.assertIn(url,body)
             self.assertNotIn('data-life-article="'+a["slug"]+'"',body)
-            self.assertIn('categories/'+a["related"]+'/',body)
+            if a.get("related"):
+                self.assertIn('categories/'+a["related"]+'/',body)
 
     def test_discovery_links(self):
         for a in pet_life.ARTICLES:
-            self.assertIn(pet_life.article_path(a),pet_life.homepage_section())
+            if a in pet_life.ARTICLES[-3:]:
+                self.assertIn(pet_life.article_path(a),pet_life.homepage_section())
             self.assertIn(pet_life.article_path(a),pet_life.index_body())
 
     def test_litter_checklist_local_only(self):
@@ -51,3 +56,14 @@ class PetLifeTests(unittest.TestCase):
             self.assertLess(image.stat().st_size,20000)
             self.assertIn('width="640" height="480"',image.read_text())
             self.assertIn(a["art"]+".svg",pet_life.article_body(a))
+
+    def test_species_shelves_and_optional_purchase(self):
+        home=pet_life.homepage_section()
+        self.assertEqual(home.count('data-life-article='),3)
+        self.assertIn('href="'+pet_life.BASE+'life/"',home)
+        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),3)
+        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),2)
+        for a in pet_life.ARTICLES[-2:]:
+            body=pet_life.article_body(a)
+            self.assertIn("2026-12-03",body)
+            self.assertNotIn('class="pet-life-related"',body)

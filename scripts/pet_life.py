@@ -44,6 +44,30 @@ ARTICLES = (
         "sources": [("Cats Protection – Cats & Toileting", "https://www.cats.org.uk/help-and-advice/cat-behaviour/toileting"), ("Cats Protection – Urinary Problems in Cats", "https://www.cats.org.uk/help-and-advice/health/urinary-problems")],
         "related": "cat-litter", "related_label": "いつもの猫砂の価格を比べる",
     },
+    {
+        "slug": "cat-slow-blink", "species": "猫", "theme": "行動の豆知識", "art": "cat-slow-blink", "reviewed": "2026-12-03",
+        "title": "猫がゆっくりまばたきするのは、どんな気持ち？",
+        "lead": "ふと目が合ったとき、ゆっくり目を細める猫。何気ない仕草に、猫と人とのコミュニケーションの手がかりが隠れています。",
+        "sections": [
+            ("小さな目の動きに注目", "目をゆっくり細めて開く仕草は、人と猫の穏やかなやり取りの一つかもしれません。2020年の研究では、人がゆっくりまばたきした場合に、猫も目を細める動きが増えました。"),
+            ("まばたきだけで気持ちは決まらない", "リラックスしているときだけでなく、緊張している場面でも見られることがあります。耳や体の姿勢、周囲の状況も一緒に見ましょう。"),
+            ("今日、そっと試してみる", "猫が落ち着いていて自分からこちらを見たら、目を優しく細めてから視線を外してみましょう。近づいたり、じっと見つめ続けたりせず、猫が離れる自由を残します。反応がなくても、信頼されていないと考える必要はありません。"),
+            ("目の変化には気をつけて", "片目を閉じ続ける、まばたきが急に増えるなど、普段と異なる様子があれば獣医師に相談してください。気持ちを表す仕草だと決めつけないことが大切です。"),
+        ],
+        "sources": [("Humphrey et al. (2020), Scientific Reports", "https://www.nature.com/articles/s41598-020-73426-0"), ("Cats Protection – Why do cats slow blink?", "https://www.cats.org.uk/cats-blog/why-do-cats-slow-blink")],
+    },
+    {
+        "slug": "dog-sniff-walk", "species": "犬", "theme": "行動の豆知識", "art": "dog-sniff-walk", "reviewed": "2026-12-03",
+        "title": "犬が散歩で立ち止まるのはなぜ？ においを楽しむ散歩",
+        "lead": "いつもの道なのに、同じ場所を何度もくんくん。犬にとって散歩は、足を動かすだけでなく、鼻で周りを探る時間でもあります。",
+        "sections": [
+            ("鼻で読む、いつもの道", "犬はにおいから周囲の情報を集めます。人には見慣れた風景でも、犬には嗅いで確かめたいものがあるかもしれません。"),
+            ("急がない時間をつくる", "交通や周囲の人に注意しながら、安全な場所で犬が立ち止まり、自分のペースでにおいを嗅ぐ時間をとってみましょう。無理に興味を引き出す必要はありません。"),
+            ("安全を守るのは飼い主", "リードをつけ、車道や危険物、拾い食いにつながるものには近づけないようにします。立入禁止の場所には入らず、ほかの人や犬にも配慮しましょう。"),
+            ("その子に合った散歩を", "散歩の楽しみ方や運動量は個体や体調によって違います。におい嗅ぎだけで必要な運動を満たせるとは限りません。急に歩けなくなるなど体調に変化があれば獣医師へ相談してください。"),
+        ],
+        "sources": [("Blue Cross – Enrichment for dogs", "https://www.bluecross.org.uk/advice/dog/enrichment-for-dogs"), ("Blue Cross – Keeping walks on a lead fun", "https://www.bluecross.org.uk/advice/dog/behaviour-and-training/life-on-a-lead")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -103,6 +127,11 @@ STYLE = """
  .pet-life-article>p:not(.pet-life-kicker){font-size:16px}
  .pet-life-article .pet-life-hero.scene-art{margin:18px auto 24px}
 }
+.pet-life-species{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 26px}
+.pet-life-species a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid #8ca28b;border-radius:22px;color:#334c40;background:#f3f6ee;text-decoration:none;font-weight:650}
+.pet-life-species a:focus-visible{outline:3px solid #406a50;outline-offset:3px}
+.pet-life-shelf{scroll-margin-top:100px;margin:26px 0 36px}
+.pet-life-shelf h2{font-size:23px;color:#334c40;border-bottom:1px solid #d5ddce;padding-bottom:10px}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -122,32 +151,38 @@ def checklist(a):
             '<form data-life-check><fieldset><legend>確認できた項目を選ぶ</legend>' + labels + '</fieldset>'
             '<button type="reset">チェックをクリア</button></form><p>チェックはこの画面だけで利用します。回答を保存・送信する機能はありません。健康の診断や安全性の保証ではありません。</p></section>')
 
-def cards(exclude=None):
+def cards(exclude=None, species=None, limit=None):
+    selected = [a for a in ARTICLES if a["slug"] != exclude and (species is None or a["species"] == species)]
+    if limit is not None:
+        selected = selected[-limit:][::-1]
     return '<div class="pet-life-cards">' + "".join(
         f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}">'
         + article_art(a) + f'<span class="pet-life-card-copy"><small>{e(a["species"])}との暮らし / {e(a["theme"])}</small>'
-        f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in ARTICLES if a['slug'] != exclude
+        f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in selected
     ) + '</div>'
 
 def homepage_section():
     return ('<section class="pet-life-section" id="pet-life" aria-labelledby="pet-life-heading">'
             '<p class="pet-life-kicker">うちの子との毎日</p><h2 id="pet-life-heading">読む、知る、一緒に楽しむ。</h2>'
             '<p>買い物がない日にも。犬と猫の小さな発見を集めました。</p>'
-            + cards() + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
+            + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
 
 def index_body():
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            + cards() + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>')
+            + '<nav class="pet-life-species" aria-label="読み物を動物から探す"><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
+            + '<section id="life-cat" class="pet-life-shelf"><h2>猫との暮らし</h2>' + cards(species="猫") + '</section>'
+            + '<section id="life-dog" class="pet-life-shelf"><h2>犬との暮らし</h2>' + cards(species="犬") + '</section>'
+            + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>')
 
 def article_body(a):
     sources = "".join(f'<li><a href="{e(url)}" rel="noopener" target="_blank">{e(label)}</a></li>' for label,url in a["sources"])
     sections = "".join(f'<section><h2>{e(title)}</h2><p>{e(body)}</p></section>' for title,body in a["sections"])
+    related = (f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="pet-life-link" href="{BASE}categories/{e(a["related"])}/">{e(a["related_label"])} →</a></section>' if a.get("related") else "")
     return (f'<main id="main" class="main wrap"><article class="pet-life-article">'
             f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物一覧へ</a>'
             f'<p class="pet-life-kicker">{e(a["species"])}との暮らし / {e(a["theme"])}</p><h1>{e(a["title"])}</h1>'
             f'<p>{e(a["lead"])}</p>' + article_art(a,"pet-life-hero") + sections + checklist(a)
-            + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{REVIEWED}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
-            f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="pet-life-link" href="{BASE}categories/{e(a["related"])}/">{e(a["related_label"])} →</a></section>'
-            '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug']) + '</section></article></main>')
+            + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{e(a.get("reviewed", REVIEWED))}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
+            + related + '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug']) + '</section></article></main>')
