@@ -116,6 +116,30 @@ ARTICLES = (
         ],
         "sources": [("Blue Cross – How to groom a dog", "https://www.bluecross.org.uk/advice/dog/how-to-groom-a-dog"), ("Blue Cross – Skin and ear care for dogs", "https://www.bluecross.org.uk/advice/dog/health-and-injuries/skin-and-ear-care-for-dogs")],
     },
+    {
+        "slug": "dog-head-tilt", "species": "犬", "theme": "行動の豆知識", "art": "dog-head-tilt", "reviewed": "2026-12-03",
+        "title": "犬はなぜ首をかしげるの？ 名前を聞いたときの不思議な仕草",
+        "lead": "話しかけると、きょとんと首を傾ける愛犬。何を考えているのでしょうか。おもちゃの名前を使った研究から、その理由を探ってみます。",
+        "sections": [
+            ("おもちゃの名前を聞いた犬たち", "2021年にオンライン公開された研究では、家庭犬40頭がおもちゃの名前を聞いて取りに行く課題に参加しました。名前をよく覚えられる7頭のグループでは、首をかしげる行動が試行の43％、ほかの33頭では2％に見られました。"),
+            ("聞き取った情報に注意を向けている？", "研究者は、意味のある音声への注意や情報処理と関係する可能性を考えています。ただし、この結果は特定の課題におけるもので、首をかしげる理由がすべて解明されたわけではありません。知能を判定する方法でもありません。"),
+            ("いつもの会話を楽しむ", "おもちゃを出すときや名前を呼ぶとき、自然にどんな反応が見られるか観察しましょう。大きな音や苦手な音で反応を引き出す必要はありません。反応しなくても心配する必要はありません。"),
+            ("いつもと違う傾きには注意", "会話などと関係なく頭が傾いたままになる、急にふらつくといった変化があれば、かわいい仕草と決めつけず、速やかに獣医師に相談してください。"),
+        ],
+        "sources": [("Sommese et al. – An exploratory analysis of head-tilting in dogs (Animal Cognition)", "https://link.springer.com/article/10.1007/s10071-021-01571-8"), ("VCA Animal Hospitals – Vestibular Disease in Dogs", "https://vcahospitals.com/know-your-pet/vestibular-disease-in-dogs")],
+    },
+    {
+        "slug": "cat-high-places", "species": "猫", "theme": "行動の豆知識", "art": "cat-high-places", "reviewed": "2026-12-03",
+        "title": "猫はなぜ高い場所が好きなの？ うちの子の小さな展望台",
+        "lead": "気がつくと棚の上からこちらを見ている猫。高い居場所は、周りを見渡したり、落ち着いて休んだりするための選択肢になります。",
+        "sections": [
+            ("上から眺める楽しみ", "猫は登る、探索する、周囲を観察するなどの行動を自然に行います。床とは違う視点から家の中を眺められる場所があると、過ごし方の幅が広がります。"),
+            ("ひとりになれる場所", "人やほかの動物と距離をとれる場所を選ぶ猫もいます。高い場所を好むかどうかには個体差があるため、低い寝床や隠れ場所も用意し、自分で選べるようにしましょう。"),
+            ("安全に上り下りできるか", "安定していて滑りにくく、体を休められる広さのある場所を確認します。家具の転倒対策、開いた窓、落下しそうな物にも注意し、無理なジャンプをさせないようにしましょう。"),
+            ("うちの子の変化を見守る", "年齢や体調に合わせ、低い場所も選べるようにします。以前は登っていた場所を急に避ける、動くと痛そうにするなどの変化があれば、獣医師に相談してください。"),
+        ],
+        "sources": [("RSPCA – Cat care advice: health, behaviour and more", "https://www.rspca.org.uk/en/adviceandwelfare/pets/cats"), ("Zoetis Petcare – Why Do Cats Like High Places?", "https://www.zoetispetcare.com/blog/article/why-cats-like-high-places")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -191,6 +215,7 @@ STYLE = """
 .pet-life-filters label{display:grid;gap:6px;font-weight:650;color:#334c40;min-width:0}
 .pet-life-filters select,.pet-life-filter-button{min-height:44px;max-width:100%;border:1px solid #879b82;border-radius:10px;background:#fff;color:#334c40;font:inherit;padding:8px;cursor:pointer}
 .pet-life-filter-button{padding:8px 18px}
+.pet-life-filters #life-reset{grid-column:1/-1;justify-self:start}
 .pet-life-filters :focus-visible,.pet-life-filter-button:focus-visible{outline:3px solid #406a50;outline-offset:3px}
 .pet-life-results{margin:16px 0;color:#50634e;font-size:14px}
 .pet-life-magazine .pet-life-card[data-life-theme="季節の暮らし"]{border-color:#a2b49a}
@@ -229,6 +254,7 @@ def cards(exclude=None, species=None, limit=None, theme=None, magazine=False):
     if limit is not None:
         selected = selected[-limit:][::-1]
     if magazine:
+        selected.reverse()
         selected.sort(key=lambda a: a["theme"] != "季節の暮らし")
     return '<div class="pet-life-cards">' + "".join(
         f'<a class="pet-life-card" href="{BASE}{article_path(a)}" data-life-article="{e(a["slug"])}" data-life-species="{e(a["species"])}" data-life-theme="{e(a["theme"])}">'
@@ -284,7 +310,7 @@ def index_body():
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を一覧の先頭に集めました。</p></section>'
+            '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を先頭に、そのあと新着順で紹介します。</p></section>'
             '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
             '<div class="pet-life-filters" hidden><label for="life-filter-species">動物<select id="life-filter-species"><option value="">すべて</option><option value="猫">猫</option><option value="犬">犬</option></select></label>'
             '<label for="life-filter-theme">テーマ<select id="life-filter-theme"><option value="">すべて</option>' + options + '</select></label>'
