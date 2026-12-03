@@ -70,9 +70,16 @@ class PetLifeTests(unittest.TestCase):
 
     def test_seasonal_feature_and_bounded_related_links(self):
         self.assertEqual(pet_life.cards(theme="季節の暮らし").count('data-life-article='),2)
-        self.assertIn('id="life-season"',pet_life.index_body())
+        self.assertIn('季節のおすすめ',pet_life.index_body())
         self.assertEqual(pet_life.cards(theme="お手入れ").count('data-life-article='),2)
-        self.assertIn('id="life-care"',pet_life.index_body())
+        body = pet_life.index_body()
+        self.assertIn('id="life-filter-species"',body)
+        self.assertIn('id="life-filter-theme"',body)
+        self.assertIn('id="life-more"',body)
+        self.assertEqual(body.count('data-life-article='),len(pet_life.ARTICLES))
+        for a in pet_life.ARTICLES:
+            self.assertEqual(body.count('data-life-article="'+a["slug"]+'"'),1)
+        self.assertLess(body.index('data-life-article="cat-winter-rest"'),body.index('data-life-article="cat-cardboard-box"'))
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count('data-life-article='),3)
