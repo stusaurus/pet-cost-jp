@@ -6,8 +6,8 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),7)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),7)
+        self.assertEqual(len(pet_life.ARTICLES),9)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),9)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
@@ -61,9 +61,9 @@ class PetLifeTests(unittest.TestCase):
         home=pet_life.homepage_section()
         self.assertEqual(home.count('data-life-article='),3)
         self.assertIn('href="'+pet_life.BASE+'life/"',home)
-        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),4)
-        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),3)
-        for a in pet_life.ARTICLES[-2:]:
+        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),5)
+        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),4)
+        for a in pet_life.ARTICLES[-4:]:
             body=pet_life.article_body(a)
             self.assertIn("2026-12-03",body)
             self.assertNotIn('class="pet-life-related"',body)
@@ -71,6 +71,8 @@ class PetLifeTests(unittest.TestCase):
     def test_seasonal_feature_and_bounded_related_links(self):
         self.assertEqual(pet_life.cards(theme="季節の暮らし").count('data-life-article='),2)
         self.assertIn('id="life-season"',pet_life.index_body())
+        self.assertEqual(pet_life.cards(theme="お手入れ").count('data-life-article='),2)
+        self.assertIn('id="life-care"',pet_life.index_body())
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count('data-life-article='),3)
