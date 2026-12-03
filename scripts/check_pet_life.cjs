@@ -19,8 +19,45 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      });
      const page=await context.newPage(),errors=[];
      page.on('pageerror',e=>errors.push(e.message));
+     const verifyScene=async(img,name)=>{
+      await img.scrollIntoViewIfNeeded();
+      const handle=await img.elementHandle();
+      assert(handle,'Missing scene '+name);
+      try{
+       // Lazy SVGs may still be loading when scrolling completes in WebKit.
+       await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,handle,{timeout:10000});
+       const info=await img.evaluate(async el=>{
+        let decodeError=null;
+        try{await el.decode()}catch(e){decodeError=String(e)}
+        return {src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,decodeError};
+       });
+       console.log('PET_LIFE_SCENE '+JSON.stringify({browserName,width,name,...info}));
+       assert.equal(info.decodeError,null,'SVG decode failed: '+JSON.stringify(info));
+       assert(info.complete&&info.naturalWidth>0&&info.naturalHeight>0,'SVG not loaded: '+JSON.stringify(info));
+       assert(Math.abs(info.naturalWidth/info.naturalHeight-4/3)<0.01,'Incorrect SVG aspect ratio: '+JSON.stringify(info));
+       assert(info.width>0&&info.height>0,'SVG has no visible bounds: '+JSON.stringify(info));
+      }catch(e){
+       console.error('PET_LIFE_SCENE_ERROR '+JSON.stringify({browserName,width,name,...await img.evaluate(el=>({src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,loading:el.loading}))}));
+       throw e;
+      }finally{await handle.dispose()}
+     };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
+      if(['cat','dog','litter'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room'}[name];
+       const img=page.locator('.pet-life-hero.scene-art');
+       assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
+       await verifyScene(img,name);
+      }
+      if(name==='index'){
+       const cards=page.locator('.pet-life-index .pet-life-card');
+       assert.equal(await cards.count(),3);
+       for(const card of await cards.all()){
+        const img=card.locator('img.scene-art');
+        await verifyScene(img,name);
+        if(width<561){const b=await card.boundingBox(),a=await img.boundingBox();assert(a.width>=b.width-4,'Mobile magazine art is not full width')}
+       }
+      }
       const inLife=name!=='home'&&name!=='comparison';
       const nav=page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]');
       assert.equal(await nav.count(),1);
@@ -107,4 +144,4 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
   }finally{await browser.close();}
  }
  console.log('PET_LIFE_AUDIT '+JSON.stringify(results));
-})().catch(e=>{console.error(e.message);process.exitCode=1});
+})().catch(e=>{console.error(e.stack||e.message);process.exitCode=1});
