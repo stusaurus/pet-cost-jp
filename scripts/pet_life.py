@@ -140,6 +140,30 @@ ARTICLES = (
         ],
         "sources": [("RSPCA – Cat care advice: health, behaviour and more", "https://www.rspca.org.uk/en/adviceandwelfare/pets/cats"), ("Zoetis Petcare – Why Do Cats Like High Places?", "https://www.zoetispetcare.com/blog/article/why-cats-like-high-places")],
     },
+    {
+        "slug": "dog-bedtime-circles", "species": "犬", "theme": "犬猫あるある", "art": "dog-bedtime-circles", "reviewed": "2026-12-03",
+        "title": "犬はなぜ寝る前にくるくる回るの？",
+        "lead": "寝床に着いたと思ったら、くるり、もう一周。愛犬の小さな就寝前の儀式には、どんな理由が考えられるのでしょうか。",
+        "sections": [
+            ("寝る前のひと仕事", "横になる前にその場で回る犬がいます。毛布の上でも見られるこの動きは、寝る位置や体の向きを整える行動と考えられています。"),
+            ("昔の暮らしの名残かも", "野外で草などを踏みならし、休む場所を整えていた行動が残っているという説もあります。ただし、家庭犬が回る理由を一つに決めることはできません。"),
+            ("うちの子の寝る準備を観察", "回ったあとにどんな姿勢で落ち着くか、寝床によって違いがあるかをそっと見てみましょう。滑りにくく、自由に出入りできる静かな休息場所があると安心です。"),
+            ("なかなか落ち着けないとき", "急に回る行動が増えたり、何度も立ち上がって横になれなかったりする場合には、痛みなどの可能性もあります。いつもと違う様子が続く場合は獣医師に相談しましょう。"),
+        ],
+        "sources": [("Vetstreet – Why Does My Dog Walk in a Circle Before Lying Down?", "https://www.vetstreet.com/our-pet-experts/why-does-my-dog-walk-in-a-circle-before-lying-down"), ("Indiana Public Media – Why Dogs Turn In Circles Before Lying Down", "https://www.ipm.org/show/amomentofscience/2019-09-13/turning-circles-lying")],
+    },
+    {
+        "slug": "cat-keyboard-moments", "species": "猫", "theme": "犬猫あるある", "art": "cat-keyboard-moments", "reviewed": "2026-12-03",
+        "title": "猫がパソコンの上に乗ってくるのはなぜ？",
+        "lead": "さあ仕事を始めよう、と思ったらキーボードに猫がどっしり。困ってしまうけれど、思わず笑ってしまう日常の一場面です。",
+        "sections": [
+            ("そこが気になる理由", "パソコンの温かさや、飼い主の近くで過ごせることが魅力になっている可能性があります。いつも同じ理由で乗ってくるとは限りません。"),
+            ("邪魔をするつもりとは限らない", "人の注意を引く行動や、なじみのあるにおいのする物を選ぶ行動も考えられます。人間と同じような意図があると決めつけず、猫の様子を見てみましょう。"),
+            ("隣に小さな指定席を", "机の近くに安定した寝床を用意し、作業前に短い遊び時間をつくってみましょう。熱くなる機器やコードには注意し、猫が自分から安全な場所へ移れるようにします。"),
+            ("いつもと違うときは", "急に鳴き続けたり、食欲や活動量にも変化が出たりした場合は、甘えだけと考えず獣医師に相談してください。叱るのではなく、普段の様子との違いを見守りましょう。"),
+        ],
+        "sources": [("UC Davis – 6 Common Cat Behaviors Explained", "https://www.ucdavis.edu/magazine/6-common-cat-behaviors-explained"), ("VCA – Working from home? Why your cat loves your keyboard", "https://vcahospitals.com/resources/behavior-cat/working-from-home-why-your-cat-loves-your-keyboard")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}

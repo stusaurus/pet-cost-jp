@@ -6,8 +6,8 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),11)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),11)
+        self.assertEqual(len(pet_life.ARTICLES),13)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),13)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
@@ -61,8 +61,8 @@ class PetLifeTests(unittest.TestCase):
         home=pet_life.homepage_section()
         self.assertEqual(home.count('data-life-article='),3)
         self.assertIn('href="'+pet_life.BASE+'life/"',home)
-        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),6)
-        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),5)
+        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),7)
+        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),6)
         for a in pet_life.ARTICLES[-4:]:
             body=pet_life.article_body(a)
             self.assertIn("2026-12-03",body)
@@ -72,7 +72,11 @@ class PetLifeTests(unittest.TestCase):
         self.assertEqual(pet_life.cards(theme="季節の暮らし").count('data-life-article='),2)
         self.assertIn('季節のおすすめ',pet_life.index_body())
         self.assertEqual(pet_life.cards(theme="お手入れ").count('data-life-article='),2)
+        self.assertEqual(pet_life.cards(theme="犬猫あるある").count('data-life-article='),2)
         body = pet_life.index_body()
+        self.assertIn('<option value="犬猫あるある">',body)
+        self.assertLess(body.index('data-life-article="cat-winter-rest"'),body.index('data-life-article="cat-keyboard-moments"'))
+        self.assertLess(body.index('data-life-article="cat-keyboard-moments"'),body.index('data-life-article="dog-bedtime-circles"'))
         self.assertIn('id="life-filter-species"',body)
         self.assertIn('id="life-filter-theme"',body)
         self.assertIn('id="life-more"',body)
