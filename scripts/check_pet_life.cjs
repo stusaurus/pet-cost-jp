@@ -43,18 +43,19 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk'}[name];
+      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),9);
+       assert.equal(await cards.count(),13);
+       assert.equal(await page.locator('#life-care .pet-life-card').count(),2);
        assert.equal(await page.locator('#life-season .pet-life-card').count(),2);
-       assert.equal(await page.locator('#life-cat .pet-life-card').count(),4);
-       assert.equal(await page.locator('#life-dog .pet-life-card').count(),3);
+       assert.equal(await page.locator('#life-cat .pet-life-card').count(),5);
+       assert.equal(await page.locator('#life-dog .pet-life-card').count(),4);
        for(const card of await cards.all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
@@ -112,6 +113,8 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await shot('index');
      await page.locator('.pet-life-species a[href="#life-season"]').click();
      assert.equal(new URL(page.url()).hash,'#life-season');
+     await page.locator('.pet-life-species a[href="#life-care"]').click();
+     assert.equal(new URL(page.url()).hash,'#life-care');
      await page.locator('.pet-life-species a[href="#life-dog"]').click();
      assert.equal(new URL(page.url()).hash,'#life-dog');
      await page.locator('.pet-life-species a[href="#life-cat"]').click();
@@ -153,7 +156,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('litter');
-     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog']]){
+     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog']]){
       await page.locator('.pet-life-article > a').first().click();
       await page.waitForURL(base+'life/');
       await page.locator('.pet-life-shelf [data-life-article="'+slug+'"]').first().click();

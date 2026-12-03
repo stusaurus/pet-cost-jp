@@ -92,6 +92,30 @@ ARTICLES = (
         ],
         "sources": [("Blue Cross – Dogs in winter", "https://www.bluecross.org.uk/advice/dog/dogs-in-winter"), ("Blue Cross – Do dogs get the winter blues?", "https://www.bluecross.org.uk/advice/dog/wellbeing-and-care/do-dogs-get-the-winter-blues")],
     },
+    {
+        "slug": "cat-self-grooming", "species": "猫", "theme": "お手入れ", "art": "cat-self-grooming", "reviewed": "2026-12-03",
+        "title": "猫はなぜ毛づくろいをするの？ いつもの仕草を観察しよう",
+        "lead": "窓辺で前足をなめている猫。何気ない日課には、被毛や皮膚を清潔に保つ役割があります。",
+        "sections": [
+            ("自分で身だしなみを整える", "猫は舌で被毛の汚れや抜けた毛を取り除きます。普段どんな場所で、どんなタイミングに毛づくろいをするか、そっと観察してみましょう。"),
+            ("必要なときだけ手助けを", "長毛の猫や自分で体を整えにくくなった猫は、人によるブラッシングが必要な場合があります。毛の長さや好みに合わせ、嫌がるときは無理に続けないようにします。"),
+            ("いつもの様子を知っておく", "急に毛づくろいの回数が増減したり、同じ場所ばかりなめたりする場合は、時間や場所、ほかの変化を記録しておくと相談の役に立ちます。"),
+            ("気になる変化は相談を", "脱毛、赤み、傷があるときや、普段と異なる毛づくろいが見られるときは獣医師に相談してください。原因をストレスだけと決めつけず、自己判断で人用の薬を使わないようにしましょう。"),
+        ],
+        "sources": [("Cats Protection – Grooming your cat", "https://www.cats.org.uk/help-and-advice/caring-for-your-cat/grooming"), ("Cats Protection – Skin problems in cats", "https://www.cats.org.uk/help-and-advice/health/skin-problems-in-cats")],
+    },
+    {
+        "slug": "dog-gentle-brushing", "species": "犬", "theme": "お手入れ", "art": "dog-gentle-brushing", "reviewed": "2026-12-03",
+        "title": "犬と楽しむブラッシング。少しずつ慣れるお手入れ時間",
+        "lead": "ブラシを見せるだけの日があっても大丈夫。愛犬のペースを尊重して、心地よい時間をつくりましょう。",
+        "sections": [
+            ("まずはブラシに慣れる", "落ち着ける場所でブラシを見せ、犬が自分から近づけるようにします。好きなごほうびと組み合わせ、無理に体に当てないところから始めましょう。"),
+            ("短い時間から始める", "犬が落ち着いているときに、柔らかなブラシでやさしく触れることから始めます。嫌がったり離れようとしたりしたら中止し、次の機会に無理のない範囲で試しましょう。"),
+            ("毛並みと皮膚を見守る", "ブラシの種類や頻度は被毛に合わせます。毛のもつれを強く引っ張らず、お手入れのついでに皮膚の赤みやしこりなど、普段との違いを確認しましょう。"),
+            ("困ったら専門家へ", "痛みがありそうなとき、皮膚に異常があるとき、強い恐怖が続くときは獣医師に相談してください。難しい毛玉の処理は無理に家庭で行わず、専門家に任せましょう。"),
+        ],
+        "sources": [("Blue Cross – How to groom a dog", "https://www.bluecross.org.uk/advice/dog/how-to-groom-a-dog"), ("Blue Cross – Skin and ear care for dogs", "https://www.bluecross.org.uk/advice/dog/health-and-injuries/skin-and-ear-care-for-dogs")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -198,8 +222,9 @@ def index_body():
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            + '<nav class="pet-life-species" aria-label="読み物を動物から探す"><a href="#life-season">季節の暮らし</a><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
+            + '<nav class="pet-life-species" aria-label="読み物をテーマや動物から探す"><a href="#life-season">季節の暮らし</a><a href="#life-care">お手入れ</a><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
             + '<section id="life-season" class="pet-life-shelf pet-life-season"><p class="pet-life-kicker">季節の特集</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。</p>' + cards(theme="季節の暮らし") + '</section>'
+            + '<section id="life-care" class="pet-life-shelf pet-life-season"><p class="pet-life-kicker">日常のお手入れ</p><h2>うちの子のペースで</h2><p>毎日の仕草を知り、無理なく触れ合う時間を。</p>' + cards(theme="お手入れ") + '</section>'
             + '<section id="life-cat" class="pet-life-shelf"><h2>猫との暮らし</h2>' + cards(species="猫") + '</section>'
             + '<section id="life-dog" class="pet-life-shelf"><h2>犬との暮らし</h2>' + cards(species="犬") + '</section>'
             + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>')
