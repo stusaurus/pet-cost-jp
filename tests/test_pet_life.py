@@ -6,8 +6,8 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),9)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),9)
+        self.assertEqual(len(pet_life.ARTICLES),11)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),11)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
@@ -61,8 +61,8 @@ class PetLifeTests(unittest.TestCase):
         home=pet_life.homepage_section()
         self.assertEqual(home.count('data-life-article='),3)
         self.assertIn('href="'+pet_life.BASE+'life/"',home)
-        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),5)
-        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),4)
+        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),6)
+        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),5)
         for a in pet_life.ARTICLES[-4:]:
             body=pet_life.article_body(a)
             self.assertIn("2026-12-03",body)
@@ -79,7 +79,9 @@ class PetLifeTests(unittest.TestCase):
         self.assertEqual(body.count('data-life-article='),len(pet_life.ARTICLES))
         for a in pet_life.ARTICLES:
             self.assertEqual(body.count('data-life-article="'+a["slug"]+'"'),1)
-        self.assertLess(body.index('data-life-article="cat-winter-rest"'),body.index('data-life-article="cat-cardboard-box"'))
+        self.assertLess(body.index('data-life-article="cat-winter-rest"'),body.index('data-life-article="cat-high-places"'))
+        self.assertLess(body.index('data-life-article="cat-high-places"'),body.index('data-life-article="dog-head-tilt"'))
+        self.assertLess(body.index('data-life-article="dog-head-tilt"'),body.index('data-life-article="cat-cardboard-box"'))
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count('data-life-article='),3)
