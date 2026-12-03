@@ -29,13 +29,13 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
        const info=await img.evaluate(async el=>{
         let decodeError=null;
         try{await el.decode()}catch(e){decodeError=String(e)}
-        return {src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,decodeError};
+        return {src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,renderWidth:el.getBoundingClientRect().width,renderHeight:el.getBoundingClientRect().height,decodeError};
        });
        console.log('PET_LIFE_SCENE '+JSON.stringify({browserName,width,name,...info}));
        assert.equal(info.decodeError,null,'SVG decode failed: '+JSON.stringify(info));
        assert(info.complete&&info.naturalWidth>0&&info.naturalHeight>0,'SVG not loaded: '+JSON.stringify(info));
        assert(Math.abs(info.naturalWidth/info.naturalHeight-4/3)<0.01,'Incorrect SVG aspect ratio: '+JSON.stringify(info));
-       assert(info.width>0&&info.height>0,'SVG has no visible bounds: '+JSON.stringify(info));
+       assert(info.renderWidth>0&&info.renderHeight>0,'SVG has no visible bounds: '+JSON.stringify(info));
       }catch(e){
        console.error('PET_LIFE_SCENE_ERROR '+JSON.stringify({browserName,width,name,...await img.evaluate(el=>({src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,loading:el.loading}))}));
        throw e;
@@ -43,15 +43,17 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      if(['cat','dog','litter'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room'}[name];
+      if(['cat','dog','litter','blink','sniff'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),3);
+       assert.equal(await cards.count(),5);
+       assert.equal(await page.locator('#life-cat .pet-life-card').count(),3);
+       assert.equal(await page.locator('#life-dog .pet-life-card').count(),2);
        for(const card of await cards.all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
@@ -82,6 +84,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       if(overflow.document>overflow.viewport+2)console.error('PET_LIFE_OVERFLOW '+JSON.stringify({name,browserName,width,...overflow}));
       assert(overflow.document<=overflow.viewport+2,'Horizontal overflow: '+name);
       const dir=path.join(output,browserName);fs.mkdirSync(dir,{recursive:true});
+      await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:path.join(dir,name+'-'+width+'.png'),fullPage:true});
       results.push({browser:browserName,width,page:name});
      };
@@ -100,6 +103,10 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'life/"]').click();
      await page.waitForURL(base+'life/');
      await shot('index');
+     await page.locator('.pet-life-species a[href="#life-dog"]').click();
+     assert.equal(new URL(page.url()).hash,'#life-dog');
+     await page.locator('.pet-life-species a[href="#life-cat"]').click();
+     assert.equal(new URL(page.url()).hash,'#life-cat');
      await page.locator('[data-life-article="cat-cardboard-box"]').click();
      await page.waitForURL(base+'life/cat-cardboard-box/');
      assert(await page.locator('.pet-life-sources').isVisible());
@@ -133,6 +140,14 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('litter');
+     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff']]){
+      await page.locator('[data-life-article="'+slug+'"]').click();
+      await page.waitForURL(base+'life/'+slug+'/');
+      assert.equal(await page.locator('.pet-life-sources a').count(),2);
+      assert.equal(await page.locator('.pet-life-related').count(),0);
+      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
+      await shot(shotName);
+     }
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'categories/pet-sheets/"]').click();
      await page.waitForURL(base+'categories/pet-sheets/');
      await shot('comparison');
