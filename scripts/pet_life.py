@@ -68,6 +68,30 @@ ARTICLES = (
         ],
         "sources": [("Blue Cross – Enrichment for dogs", "https://www.bluecross.org.uk/advice/dog/enrichment-for-dogs"), ("Blue Cross – Keeping walks on a lead fun", "https://www.bluecross.org.uk/advice/dog/behaviour-and-training/life-on-a-lead")],
     },
+    {
+        "slug": "cat-winter-rest", "species": "猫", "theme": "季節の暮らし", "art": "cat-winter-rest", "reviewed": "2026-12-03",
+        "title": "冬の猫が丸くなる理由と、暖かい居場所づくり",
+        "lead": "冷え込む朝、毛布の上で小さく丸くなる猫。冬の過ごし方を観察しながら、今ある寝床を見直してみませんか。",
+        "sections": [
+            ("丸くなって、ひと休み", "猫が寒いときに体を丸めるのは、体温を保つための行動の一つです。普段どおり元気に過ごしているか、ほかの様子も見守りましょう。"),
+            ("風が通り抜けない寝床を", "乾いた毛布を敷いた寝床を、すきま風が当たりにくい場所に置きます。猫がいつでも出入りできるようにして、好みの場所を選べるようにしましょう。"),
+            ("暖房との距離も大切", "熱い暖房器具に直接触れないようにし、暖かい場所から離れる自由を残します。子猫や高齢の猫、病気のある猫は寒さへの配慮が特に必要な場合があります。"),
+            ("いつもと違う様子があれば", "震えやぐったりした様子などがあれば、寒さだけが原因と決めつけず、速やかに獣医師へ連絡してください。低体温が疑われる場合は緊急の受診が必要です。"),
+        ],
+        "sources": [("Cats Protection – Do cats feel cold?", "https://www.cats.org.uk/cats-blog/do-cats-feel-cold"), ("Cats Protection – How to keep cats safe in cold weather", "https://www.cats.org.uk/mediacentre/pressreleases/how-to-keep-cats-safe-in-cold-weather")],
+    },
+    {
+        "slug": "dog-winter-walk", "species": "犬", "theme": "季節の暮らし", "art": "dog-winter-walk", "reviewed": "2026-12-03",
+        "title": "寒い日の犬の散歩。出かける前と帰宅後の小さな工夫",
+        "lead": "冬の散歩には、澄んだ空気やいつもと違う景色があります。寒さや路面の状況に合わせ、愛犬と無理なく楽しみましょう。",
+        "sections": [
+            ("その日の天気と愛犬の様子を見る", "寒さの感じ方には個体差があります。路面の凍結や強風などの危険を確認し、無理のない時間と道を選びましょう。短い毛の犬や高齢の犬などは寒さに弱い場合があります。"),
+            ("明るく安全な道を選ぶ", "日が短い季節には、明るい時間帯や照明のある道を選び、リードを使用します。雪や氷で滑りやすい場所、凍った池には近づかないようにしましょう。"),
+            ("帰ったら足元を確認", "雪や融雪剤が足に付着したときは、舐める前にやさしく拭き取ります。濡れた体はタオルで乾かし、落ち着いて休める場所へ。痛みがありそうなら無理に触らないでください。"),
+            ("散歩を休む日も楽しむ", "危険な天候の日は安全を優先し、室内での遊びも選択肢にします。普段と違う歩き方や強い震え、体調の変化があれば散歩を中止し、獣医師に相談してください。"),
+        ],
+        "sources": [("Blue Cross – Dogs in winter", "https://www.bluecross.org.uk/advice/dog/dogs-in-winter"), ("Blue Cross – Do dogs get the winter blues?", "https://www.bluecross.org.uk/advice/dog/wellbeing-and-care/do-dogs-get-the-winter-blues")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -132,6 +156,9 @@ STYLE = """
 .pet-life-species a:focus-visible{outline:3px solid #406a50;outline-offset:3px}
 .pet-life-shelf{scroll-margin-top:100px;margin:26px 0 36px}
 .pet-life-shelf h2{font-size:23px;color:#334c40;border-bottom:1px solid #d5ddce;padding-bottom:10px}
+.pet-life-season{background:#f3f2e8;border:1px solid #d8dfd1;border-radius:18px;padding:clamp(14px,3vw,26px)}
+.pet-life-season .pet-life-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.pet-life-season .pet-life-cards{grid-template-columns:1fr}}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -151,8 +178,8 @@ def checklist(a):
             '<form data-life-check><fieldset><legend>確認できた項目を選ぶ</legend>' + labels + '</fieldset>'
             '<button type="reset">チェックをクリア</button></form><p>チェックはこの画面だけで利用します。回答を保存・送信する機能はありません。健康の診断や安全性の保証ではありません。</p></section>')
 
-def cards(exclude=None, species=None, limit=None):
-    selected = [a for a in ARTICLES if a["slug"] != exclude and (species is None or a["species"] == species)]
+def cards(exclude=None, species=None, limit=None, theme=None):
+    selected = [a for a in ARTICLES if a["slug"] != exclude and (species is None or a["species"] == species) and (theme is None or a["theme"] == theme)]
     if limit is not None:
         selected = selected[-limit:][::-1]
     return '<div class="pet-life-cards">' + "".join(
@@ -171,7 +198,8 @@ def index_body():
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            + '<nav class="pet-life-species" aria-label="読み物を動物から探す"><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
+            + '<nav class="pet-life-species" aria-label="読み物を動物から探す"><a href="#life-season">季節の暮らし</a><a href="#life-cat">猫との暮らし</a><a href="#life-dog">犬との暮らし</a></nav>'
+            + '<section id="life-season" class="pet-life-shelf pet-life-season"><p class="pet-life-kicker">季節の特集</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。</p>' + cards(theme="季節の暮らし") + '</section>'
             + '<section id="life-cat" class="pet-life-shelf"><h2>猫との暮らし</h2>' + cards(species="猫") + '</section>'
             + '<section id="life-dog" class="pet-life-shelf"><h2>犬との暮らし</h2>' + cards(species="犬") + '</section>'
             + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>')
@@ -185,4 +213,4 @@ def article_body(a):
             f'<p class="pet-life-kicker">{e(a["species"])}との暮らし / {e(a["theme"])}</p><h1>{e(a["title"])}</h1>'
             f'<p>{e(a["lead"])}</p>' + article_art(a,"pet-life-hero") + sections + checklist(a)
             + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{e(a.get("reviewed", REVIEWED))}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
-            + related + '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug']) + '</section></article></main>')
+            + related + '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug'],limit=3) + f'<a class="pet-life-link" href="{BASE}life/">すべての読み物へ →</a></section></article></main>')
