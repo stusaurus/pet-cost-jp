@@ -315,12 +315,10 @@ STYLE = """
 }
 @media(prefers-reduced-motion:reduce){.quiz-studio *{animation:none!important;scroll-behavior:auto!important}}
 
-.pet-quiz #quiz-course-panel{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
-.pet-quiz #quiz-course{font:inherit;color:#334c40;background:white;border:1px solid #839b80;border-radius:10px;padding:8px;min-height:44px;max-width:100%}
+.pet-quiz #quiz-course-panel{display:block;margin:12px 0}
 .pet-quiz progress{display:block;width:100%;height:10px;margin:16px 0;accent-color:#52775b}
 .pet-quiz-question{background:#fff;border-radius:16px;padding:clamp(12px,3vw,24px);margin:10px 0}
 .pet-quiz #quiz-start,.pet-quiz #quiz-next{background:#426553;color:#fff;text-align:center;font-weight:700}
-.pet-quiz #quiz-course:focus-visible{outline:3px solid #406a50;outline-offset:3px}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -459,7 +457,7 @@ def quiz_section():
             + "".join(course_cards) + '</div></fieldset><p>全30問から毎回6問。時間制限はありません。</p></div>'
             '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
-            '<noscript><p>クイズにはJavaScriptが必要です。下の読み物はそのまま読めます。</p></noscript>'
+            '<noscript><p>クイズにはJavaScriptが必要です。上のリンクから読み物を楽しめます。</p></noscript>'
             '<button type="button" id="quiz-start" hidden>クイズを始める</button>'
             + "".join(questions)
             + '<button type="button" id="quiz-next" hidden>次の問題</button>'
