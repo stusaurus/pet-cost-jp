@@ -279,6 +279,15 @@ STYLE = """
 .quiz-eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#54705d}
 .quiz-studio{scroll-margin-top:100px;padding:clamp(12px,3vw,28px);background:linear-gradient(155deg,#edf3e7,#f7f0e3);border-color:#d0d8c7;box-shadow:0 12px 30px #4c655b12}
 .quiz-studio #quiz-course-panel{display:block}
+.quiz-daily{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:center;background:linear-gradient(120deg,#fff8e7,#f2e8c8);border:1px solid #d7c494;border-radius:16px;padding:16px;margin:0 0 20px}
+.quiz-daily h2{font-size:23px;line-height:1.35;margin:4px 0;color:#425c48}
+.quiz-daily p{margin:5px 0}
+.quiz-daily #quiz-daily-date{font-size:13px;font-weight:700}
+.quiz-daily #quiz-daily-start{background:#426553;color:white;min-height:48px;text-align:center;font-weight:700;width:100%;margin-top:8px}
+.quiz-daily-mascot{width:100%;height:auto}
+.quiz-studio .pet-quiz-feedback #quiz-next{margin:10px 0;min-height:48px}
+.quiz-studio .pet-quiz-feedback{scroll-margin-top:90px;scroll-margin-bottom:100px}
+@media(max-width:560px){.quiz-daily{grid-template-columns:minmax(0,1fr) 80px;padding:12px;gap:8px}.quiz-daily h2{font-size:19px}.quiz-daily #quiz-daily-start{font-size:14px}.quiz-daily p{font-size:13px}}
 .quiz-studio fieldset{border:0;padding:0;min-width:0;margin:0}
 .quiz-studio legend{font-weight:700;font-size:22px;margin:0 0 12px}
 .quiz-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -453,7 +462,7 @@ def quiz_section():
             art += article_art(by_slug["cat-slow-blink"], "quiz-course-art")
         course_cards.append(f'<label class="quiz-course-card"><input type="radio" name="quiz-course" value="{e(value)}"{checked}><span class="quiz-course-scenes">{art}</span><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>')
     return ('<section id="life-quiz" class="pet-quiz quiz-studio" aria-label="クイズ">'
-            '<div id="quiz-course-panel" hidden><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
+            '<div id="quiz-course-panel" hidden><section class="quiz-daily"><div class="quiz-daily-copy"><p class="quiz-eyebrow">DAILY DISCOVERY</p><h2>今日の犬猫クイズ</h2><p id="quiz-daily-date"></p><p>犬3問・猫3問。毎日、新しい発見。</p><button type="button" id="quiz-daily-start">今日の6問に挑戦 →</button></div><svg class="quiz-daily-mascot" viewBox="0 0 160 120" aria-hidden="true" focusable="false"><circle cx="80" cy="58" r="54" fill="#f3e6b6"/><g stroke="#725b48" stroke-width="2.5" stroke-linejoin="round"><path d="M10 51q-8-32 18-27l13 13m26 0 12-13q24-4 16 26l-15 17" fill="#c28a61"/><path d="M24 41q28-20 53 0 17 16 5 38-10 18-31 16T20 78q-10-22 4-37" fill="#e6ba89"/><path d="M29 68q24-14 44 0 4 21-23 21T29 68" fill="#f7e5ce" stroke="none"/><path d="M91 45l-1-25 20 15q12-4 23 0l18-15-1 31q13 28-8 41-19 11-38 0-21-13-13-47" fill="#d8c2a1"/><path d="M94 30l10 9-9 4m51-13-9 10 9 3" fill="#d9a491" stroke="none"/><path d="M105 65q6 5 11 0m13 0q6 5 11 0M36 58q4-4 8 0m17 0q4-4 8 0" fill="none" stroke-linecap="round"/><path d="m46 69 11 0-5 6z m72 2 9 0-4 5z" fill="#725b48"/><path d="M52 76q-5 7-11 2m11-2q5 7 11 2m60-1q-5 7-10 3m10-3q5 7 10 3" fill="none" stroke-linecap="round"/></g><path d="M80 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#c68d38"/></svg></section><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
             + "".join(course_cards) + '</div></fieldset><p>全30問から毎回6問。時間制限はありません。</p></div>'
             '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
@@ -479,7 +488,25 @@ QUIZ_SCRIPT = """
  const course=()=>root.querySelector('input[name="quiz-course"]:checked').value;
  const titles={'mixed':'犬猫ミックス','犬':'犬コース','猫':'猫コース'};
  const size=6;
- let round=[],previous=[],previousCourse='',index=0,score=0,answered=false;
+ const dailyStart=root.querySelector('#quiz-daily-start'),dateLabel=root.querySelector('#quiz-daily-date');
+ let round=[],previous=[],previousCourse='',index=0,score=0,answered=false,dailyMode=false,dailyKey=0;
+ function japanDay(){
+   const parts=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+   const part=kind=>Number(parts.find(p=>p.type===kind).value);
+   const y=part('year'),m=part('month'),d=part('day');
+   dateLabel.textContent=y+'年'+m+'月'+d+'日（日本時間）';
+   return Math.floor(Date.UTC(y,m-1,d)/86400000);
+ }
+ function dailyRound(key){
+   const pick=(kind,offset)=>{
+     const pool=qs.filter(q=>q.dataset.quizSpecies===kind);
+     const start=((offset%pool.length)+pool.length)%pool.length;
+     return [0,1,2].map(i=>pool[(start+i)%pool.length]);
+   };
+   const dogs=pick('犬',key*4),cats=pick('猫',key*7+Math.floor(key/15));
+   return dogs.flatMap((q,i)=>[q,cats[i]]);
+ }
+ japanDay();
  function shuffle(items){
    const a=items.slice();
    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -500,17 +527,30 @@ QUIZ_SCRIPT = """
    const q=round[index];
    q.querySelector('.pet-quiz-progress').textContent='第'+(index+1)+'問 / '+round.length+'問';
    const options=q.querySelector('.pet-quiz-options');
-   shuffle([...options.querySelectorAll('button')]).forEach(b=>options.appendChild(b));
+   const buttons=[...options.querySelectorAll('button')];
+   if(dailyMode){
+     buttons.sort((a,b)=>Number(a.dataset.answer)-Number(b.dataset.answer));
+     const shift=((dailyKey+Number(q.dataset.question))%3+3)%3;
+     buttons.push(...buttons.splice(0,shift));
+     buttons.forEach(b=>options.appendChild(b));
+   }else shuffle(buttons).forEach(b=>options.appendChild(b));
    progress.value=index;progress.hidden=false;
    answered=false;next.hidden=true;finish.hidden=true;reset.hidden=true;start.hidden=true;
-   panel.hidden=true;playTop.hidden=false;courseName.textContent=titles[course()];
+   panel.hidden=true;playTop.hidden=false;courseName.textContent=dailyMode?'今日の犬猫クイズ':titles[course()];
    q.querySelector('h3').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  }
- function begin(){round=selectRound();index=0;score=0;show()}
- panel.hidden=false;start.hidden=false;start.addEventListener('click',begin);reset.addEventListener('click',begin);
+ function begin(isDaily=false){
+   dailyMode=isDaily;
+   if(dailyMode)dailyKey=japanDay();
+   round=dailyMode?dailyRound(dailyKey):selectRound();index=0;score=0;show();
+ }
+ panel.hidden=false;start.hidden=false;
+ start.addEventListener('click',()=>begin(false));
+ dailyStart.addEventListener('click',()=>begin(true));
+ reset.addEventListener('click',()=>begin(dailyMode));
  back.addEventListener('click',()=>{
    qs.forEach(q=>q.hidden=true);next.hidden=true;finish.hidden=true;reset.hidden=true;progress.hidden=true;
-   round=[];answered=false;start.hidden=false;panel.hidden=false;playTop.hidden=true;
+   round=[];answered=false;dailyMode=false;start.hidden=false;panel.hidden=false;playTop.hidden=true;japanDay();
    root.querySelector('input[name="quiz-course"]:checked').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  });
  qs.forEach(q=>q.querySelectorAll('button[data-answer]').forEach(b=>b.addEventListener('click',()=>{
@@ -528,7 +568,9 @@ QUIZ_SCRIPT = """
    feedback.hidden=false;progress.value=index+1;
    feedback.dataset.outcome=correct?'correct':'incorrect';
    feedback.tabIndex=-1;
-   next.textContent=index===round.length-1?'結果を見る':'次の問題';next.hidden=false;feedback.focus();
+   next.textContent=index===round.length-1?'結果を見る':'次の問題';next.hidden=false;
+   feedback.insertBefore(next,feedback.querySelector('a'));
+   feedback.focus({preventScroll:true});feedback.scrollIntoView({block:'center'});
  })));
  next.addEventListener('click',()=>{
    if(!answered)return;
@@ -536,6 +578,7 @@ QUIZ_SCRIPT = """
    round[index].hidden=true;next.hidden=true;finish.hidden=false;answered=false;
    scoreText.textContent=round.length+'問中 '+score+'問正解。';
    root.querySelector('#quiz-stars').textContent='★'.repeat(score)+'☆'.repeat(round.length-score);
+   reset.textContent=dailyMode?'今日の6問をもう一度':'新しい問題で遊ぶ';
    reset.hidden=false;finish.querySelector('h3').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  });
 })();
@@ -544,7 +587,7 @@ QUIZ_SCRIPT = """
 
 
 def quiz_entry():
-    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。30問から毎回6問に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
+    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、30問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
 
 def quiz_body():
     return (f'<main id="main" class="main wrap quiz-page"><a class="pet-life-link" href="{BASE}life/">← 暮らしの読み物</a>'
