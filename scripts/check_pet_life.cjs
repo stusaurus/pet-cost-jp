@@ -93,6 +93,10 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       const dir=path.join(output,browserName);fs.mkdirSync(dir,{recursive:true});
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.waitForFunction(()=>window.scrollY===0);
+      if(name.startsWith('quiz-')){
+       const active=page.locator(name==='quiz-course'?'#quiz-start':name==='quiz-question'?'[data-question]:visible button[data-answer]':name==='quiz-feedback'?'#quiz-next':'#quiz-reset').first();
+       const box=await active.boundingBox();assert(box&&box.height>=44,'Quiz action too small');
+      }
       if(inLife){
        const headline=await page.locator('h1').boundingBox(),header=await page.locator('.topnav').boundingBox();
        assert(headline&&header&&headline.y>=header.y+header.height-1,'Headline obscured by top navigation '+name+' '+width);
@@ -118,8 +122,12 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await shot('index');
      const quiz=page.locator('#life-quiz');
      const quizStored=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)}));
-     await quiz.locator('summary').click();
-     const course=quiz.locator('#quiz-course'),q=quiz.locator('[data-question]:visible');
+     await quiz.locator('a[href="'+base+'life/quiz/"]').click();
+     await page.waitForURL(base+'life/quiz/');
+     const course=quiz.locator('input[name="quiz-course"]'),q=quiz.locator('[data-question]:visible');
+     assert.equal(await course.count(),3);
+     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),base+'life/quiz/');
+     for(const art of await quiz.locator('.quiz-course-scenes img').all())await verifyScene(art,'quiz-course-art');
      assert.equal(await quiz.locator('[data-question]').count(),30);
      await shot('quiz-course');
      const playRound=async(kind,takeShots=false)=>{
@@ -158,13 +166,15 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      const replay=await playRound('mixed');
      assert.notDeepEqual(first,replay,'Replay repeated identical set');
      for(const kind of ['犬','猫']){
-      await course.selectOption(kind);
+      await quiz.locator('#quiz-back').click();
+      await course.filter({}).evaluateAll((els,kind)=>{els.find(el=>el.value===kind).click()},kind);
       assert(await quiz.locator('#quiz-start').isVisible());
       await quiz.locator('#quiz-start').click();
       await playRound(kind);
      }
      assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
-     await quiz.locator('summary').click();
+     await page.locator('.quiz-page > a').first().click();
+     await page.waitForURL(base+'life/');
      const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');
      const visibleCards=page.locator('.pet-life-magazine .pet-life-card:visible');
      const count=page.locator('#life-result-count'),more=page.locator('#life-more');
