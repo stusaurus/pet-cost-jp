@@ -269,12 +269,56 @@ STYLE = """
 .pet-quiz-verdict{font-weight:700}
 .pet-quiz #quiz-next,.pet-quiz #quiz-reset{margin:8px 8px 0 0}
 .pet-quiz [hidden]{display:none!important}
-.pet-quiz #quiz-course-panel{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
-.pet-quiz #quiz-course{font:inherit;color:#334c40;background:white;border:1px solid #839b80;border-radius:10px;padding:8px;min-height:44px;max-width:100%}
+.quiz-entry{margin:18px 0;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 20px;background:#e9f0e3;border:1px solid #bdcdb5;border-radius:18px}
+.quiz-entry h2{margin:4px 0;font-size:20px}.quiz-entry p{margin:4px 0}
+.quiz-entry-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:30px;background:#426553;color:#fff!important;text-decoration:none;font-weight:700}
+.quiz-page{max-width:820px!important;padding-bottom:100px}
+.quiz-heading{text-align:center;padding:20px 0 10px}
+.quiz-heading h1{font-size:clamp(25px,5vw,38px);line-height:1.3;letter-spacing:.02em;margin:8px 0}
+.quiz-heading p{margin:8px 0}
+.quiz-eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#54705d}
+.quiz-studio{scroll-margin-top:100px;padding:clamp(12px,3vw,28px);background:linear-gradient(155deg,#edf3e7,#f7f0e3);border-color:#d0d8c7;box-shadow:0 12px 30px #4c655b12}
+.quiz-studio #quiz-course-panel{display:block}
+.quiz-studio fieldset{border:0;padding:0;min-width:0;margin:0}
+.quiz-studio legend{font-weight:700;font-size:22px;margin:0 0 12px}
+.quiz-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quiz-course-card{cursor:pointer;position:relative;display:grid;gap:9px;padding:10px;border-radius:15px;background:#fff;border:2px solid #d2dccb;min-width:0}
+.quiz-course-card:has(input:checked){border-color:#426553;background:#eef5e9;box-shadow:0 3px 12px #42655322}
+.quiz-course-card:has(input:focus-visible){outline:3px solid #426553;outline-offset:3px}
+.quiz-course-card input{position:absolute;top:14px;left:14px;width:20px;height:20px;accent-color:#426553;z-index:1}
+.quiz-course-scenes{display:flex;gap:4px;align-items:center;min-width:0}
+.quiz-course-scenes img{width:100%;min-width:0;height:auto;border-radius:9px;aspect-ratio:4/3;object-fit:cover}
+.quiz-course-scenes img:first-child:nth-last-child(2),.quiz-course-scenes img:nth-child(2){width:calc(50% - 2px)}
+.quiz-course-card strong,.quiz-course-card small{display:block;overflow-wrap:anywhere}
+.quiz-course-card small{color:#52675a;font-size:12px;margin-top:4px}
+.quiz-studio #quiz-start,.quiz-studio #quiz-next,.quiz-studio #quiz-reset{display:block;width:100%;min-height:50px;margin:12px 0 0;text-align:center;font-weight:700}
+.quiz-studio #quiz-play-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.quiz-studio #quiz-back{font-size:12px;padding:8px}
+.quiz-studio .pet-quiz-question{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;padding:16px}
+.quiz-studio .pet-quiz-progress,.quiz-studio h3,.quiz-studio .pet-quiz-feedback{grid-column:1/-1;margin:0}
+.quiz-studio .pet-quiz-art{width:100%;max-width:280px;margin:0 auto}
+.quiz-studio .pet-quiz-question h3{grid-column:2;grid-row:2;font-size:20px;align-self:center}
+.quiz-studio .pet-quiz-options{grid-column:1/-1}
+.quiz-studio .pet-quiz-option{min-height:48px;width:100%;text-align:left}
+.quiz-studio .pet-quiz-feedback{background:#f4f4e9;padding:12px}
+.quiz-studio .pet-quiz-feedback[data-outcome="correct"]{background:#e7f2df;animation:quiz-reveal .22s ease-out}
+.quiz-studio #quiz-finish{text-align:center;padding:30px 8px;background:#fff;border-radius:16px}
+.quiz-studio #quiz-stars{font-size:clamp(23px,6vw,42px);letter-spacing:.09em;color:#996d27}
+.quiz-studio #quiz-score{font-size:24px;font-weight:700}
+@keyframes quiz-reveal{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){
+ .quiz-heading{padding:10px 0 6px}.quiz-course-grid{grid-template-columns:1fr;gap:8px}
+ .quiz-course-card{grid-template-columns:100px minmax(0,1fr);align-items:center}
+ .quiz-course-card input{top:12px;left:12px}.quiz-studio .pet-quiz-question{gap:9px;padding:12px;grid-template-columns:90px minmax(0,1fr)}
+ .quiz-studio .pet-quiz-question h3{font-size:17px}.quiz-studio .pet-quiz-art{align-self:center}
+ .quiz-studio .pet-quiz-option{padding:10px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.quiz-studio *{animation:none!important;scroll-behavior:auto!important}}
+
+.pet-quiz #quiz-course-panel{display:block;margin:12px 0}
 .pet-quiz progress{display:block;width:100%;height:10px;margin:16px 0;accent-color:#52775b}
 .pet-quiz-question{background:#fff;border-radius:16px;padding:clamp(12px,3vw,24px);margin:10px 0}
 .pet-quiz #quiz-start,.pet-quiz #quiz-next{background:#426553;color:#fff;text-align:center;font-weight:700}
-.pet-quiz #quiz-course:focus-visible{outline:3px solid #406a50;outline-offset:3px}
 """
 def e(value):
     return escape(str(value), quote=True)
@@ -311,7 +355,7 @@ def homepage_section():
     return ('<section class="pet-life-section" id="pet-life" aria-labelledby="pet-life-heading">'
             '<p class="pet-life-kicker">うちの子との毎日</p><h2 id="pet-life-heading">読む、知る、一緒に楽しむ。</h2>'
             '<p>買い物がない日にも。犬と猫の小さな発見を集めました。</p>'
-            + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
+            + quiz_entry() + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
 
 MAGAZINE_SCRIPT = """
 <script>
@@ -397,18 +441,30 @@ def quiz_section():
             + f'<div class="pet-quiz-feedback" hidden><p role="status" class="pet-quiz-verdict"></p><p>{e(explanation)}</p>'
             + f'<a class="pet-life-link" href="{BASE}{article_path(a)}">関連する読み物へ →</a></div></section>'
         )
-    return ('<details id="life-quiz" class="pet-quiz"><summary>遊びながら知る｜犬猫ものしりクイズ</summary>'
-            '<p>30問から毎回6問。好きなコースで新しい発見を楽しみましょう。</p>'
-            '<div id="quiz-course-panel" hidden><label for="quiz-course">コースを選ぶ</label>'
-            '<select id="quiz-course"><option value="mixed">犬と猫（混合）</option><option value="犬">犬の問題</option><option value="猫">猫の問題</option></select></div>'
+    course_cards = []
+    for value, title, detail, slug in [
+        ("mixed", "犬猫ミックス", "犬3問・猫3問", "dog-head-tilt"),
+        ("犬", "犬コース", "犬の問題から6問", "dog-find-toy"),
+        ("猫", "猫コース", "猫の問題から6問", "cat-cardboard-box"),
+    ]:
+        checked = " checked" if value == "mixed" else ""
+        art = article_art(by_slug[slug], "quiz-course-art")
+        if value == "mixed":
+            art += article_art(by_slug["cat-slow-blink"], "quiz-course-art")
+        course_cards.append(f'<label class="quiz-course-card"><input type="radio" name="quiz-course" value="{e(value)}"{checked}><span class="quiz-course-scenes">{art}</span><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>')
+    return ('<section id="life-quiz" class="pet-quiz quiz-studio" aria-label="クイズ">'
+            '<div id="quiz-course-panel" hidden><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
+            + "".join(course_cards) + '</div></fieldset><p>全30問から毎回6問。時間制限はありません。</p></div>'
+            '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
-            '<noscript><p>クイズにはJavaScriptが必要です。下の読み物はそのまま読めます。</p></noscript>'
+            '<noscript><p>クイズにはJavaScriptが必要です。上のリンクから読み物を楽しめます。</p></noscript>'
             '<button type="button" id="quiz-start" hidden>クイズを始める</button>'
             + "".join(questions)
             + '<button type="button" id="quiz-next" hidden>次の問題</button>'
-            '<div id="quiz-finish" hidden><h3 tabindex="-1">6問おつかれさまでした！</h3><p id="quiz-score" role="status"></p>'
-            '<p>気になった仕草は、読み物で詳しく調べてみましょう。</p></div>'
-            '<button type="button" id="quiz-reset" hidden>新しい問題で遊ぶ</button></details>')
+            '<div id="quiz-finish" hidden><p class="quiz-eyebrow">ROUND COMPLETE</p><h3 tabindex="-1">6問おつかれさまでした！</h3><div id="quiz-stars" aria-hidden="true"></div><p id="quiz-score" role="status"></p>'
+            '<p>新しく知ったことを、いつもの暮らしで見つけてみましょう。</p>'
+            f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物へ →</a></div>'
+            '<button type="button" id="quiz-reset" hidden>新しい問題で遊ぶ</button></section>')
 
 QUIZ_SCRIPT = """
 <script>
@@ -418,7 +474,10 @@ QUIZ_SCRIPT = """
  const qs=[...root.querySelectorAll('[data-question]')];
  const start=root.querySelector('#quiz-start'),next=root.querySelector('#quiz-next'),reset=root.querySelector('#quiz-reset');
  const finish=root.querySelector('#quiz-finish'),scoreText=root.querySelector('#quiz-score');
- const course=root.querySelector('#quiz-course'),panel=root.querySelector('#quiz-course-panel'),progress=root.querySelector('#quiz-progress');
+ const panel=root.querySelector('#quiz-course-panel'),progress=root.querySelector('#quiz-progress');
+ const playTop=root.querySelector('#quiz-play-top'),back=root.querySelector('#quiz-back'),courseName=root.querySelector('#quiz-course-name');
+ const course=()=>root.querySelector('input[name="quiz-course"]:checked').value;
+ const titles={'mixed':'犬猫ミックス','犬':'犬コース','猫':'猫コース'};
  const size=6;
  let round=[],previous=[],previousCourse='',index=0,score=0,answered=false;
  function shuffle(items){
@@ -428,12 +487,12 @@ QUIZ_SCRIPT = """
  }
  function selectRound(){
    const pool=kind=>qs.filter(q=>q.dataset.quizSpecies===kind);
-   const chosen=course.value==='mixed'?shuffle([...shuffle(pool('犬')).slice(0,3),...shuffle(pool('猫')).slice(0,3)]):shuffle(pool(course.value)).slice(0,size);
-   if(course.value===previousCourse&&chosen.length===previous.length&&chosen.every(q=>previous.includes(q))){
+   const chosen=course()==='mixed'?shuffle([...shuffle(pool('犬')).slice(0,3),...shuffle(pool('猫')).slice(0,3)]):shuffle(pool(course())).slice(0,size);
+   if(course()===previousCourse&&chosen.length===previous.length&&chosen.every(q=>previous.includes(q))){
      const alternative=pool(chosen[0].dataset.quizSpecies).find(q=>!chosen.includes(q));
      if(alternative)chosen[0]=alternative;
    }
-   previous=chosen.slice();previousCourse=course.value;return chosen;
+   previous=chosen.slice();previousCourse=course();return chosen;
  }
  function show(){
    qs.forEach(q=>{q.hidden=q!==round[index];q.querySelector('.pet-quiz-feedback').hidden=true;
@@ -443,14 +502,16 @@ QUIZ_SCRIPT = """
    const options=q.querySelector('.pet-quiz-options');
    shuffle([...options.querySelectorAll('button')]).forEach(b=>options.appendChild(b));
    progress.value=index;progress.hidden=false;
-   answered=false;next.hidden=true;finish.hidden=true;reset.hidden=false;start.hidden=true;
-   q.querySelector('h3').focus();
+   answered=false;next.hidden=true;finish.hidden=true;reset.hidden=true;start.hidden=true;
+   panel.hidden=true;playTop.hidden=false;courseName.textContent=titles[course()];
+   q.querySelector('h3').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  }
  function begin(){round=selectRound();index=0;score=0;show()}
  panel.hidden=false;start.hidden=false;start.addEventListener('click',begin);reset.addEventListener('click',begin);
- course.addEventListener('change',()=>{
+ back.addEventListener('click',()=>{
    qs.forEach(q=>q.hidden=true);next.hidden=true;finish.hidden=true;reset.hidden=true;progress.hidden=true;
-   round=[];answered=false;start.hidden=false;
+   round=[];answered=false;start.hidden=false;panel.hidden=false;playTop.hidden=true;
+   root.querySelector('input[name="quiz-course"]:checked').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  });
  qs.forEach(q=>q.querySelectorAll('button[data-answer]').forEach(b=>b.addEventListener('click',()=>{
    if(q!==round[index]||answered)return;
@@ -465,18 +526,30 @@ QUIZ_SCRIPT = """
    const feedback=q.querySelector('.pet-quiz-feedback');
    feedback.querySelector('.pet-quiz-verdict').textContent=correct?'正解！':'正解は「'+q.querySelector('[data-answer="'+q.dataset.correct+'"]').textContent+'」です。';
    feedback.hidden=false;progress.value=index+1;
-   next.textContent=index===round.length-1?'結果を見る':'次の問題';next.hidden=false;next.focus();
+   feedback.dataset.outcome=correct?'correct':'incorrect';
+   feedback.tabIndex=-1;
+   next.textContent=index===round.length-1?'結果を見る':'次の問題';next.hidden=false;feedback.focus();
  })));
  next.addEventListener('click',()=>{
    if(!answered)return;
    if(index<round.length-1){index++;show();return}
    round[index].hidden=true;next.hidden=true;finish.hidden=false;answered=false;
-   scoreText.textContent=round.length+'問中 '+score+'問正解。';finish.querySelector('h3').focus();
+   scoreText.textContent=round.length+'問中 '+score+'問正解。';
+   root.querySelector('#quiz-stars').textContent='★'.repeat(score)+'☆'.repeat(round.length-score);
+   reset.hidden=false;finish.querySelector('h3').focus({preventScroll:true});root.scrollIntoView({block:'start'});
  });
 })();
 </script>
 """
 
+
+def quiz_entry():
+    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。30問から毎回6問に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
+
+def quiz_body():
+    return (f'<main id="main" class="main wrap quiz-page"><a class="pet-life-link" href="{BASE}life/">← 暮らしの読み物</a>'
+            '<header class="quiz-heading"><p class="quiz-eyebrow">PET DISCOVERY STUDIO</p><h1>犬猫ものしりクイズ</h1><p>いつもの仕草に、新しい発見。</p></header>'
+            + quiz_section() + '</main>' + QUIZ_SCRIPT)
 
 def index_body():
     themes = list(dict.fromkeys(a["theme"] for a in ARTICLES))
@@ -485,7 +558,7 @@ def index_body():
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
             '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を先頭に、そのあと新着順で紹介します。</p></section>'
-            + quiz_section()
+            + quiz_entry()
             + '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
             '<div class="pet-life-filters" hidden><label for="life-filter-species">動物<select id="life-filter-species"><option value="">すべて</option><option value="猫">猫</option><option value="犬">犬</option></select></label>'
             '<label for="life-filter-theme">テーマ<select id="life-filter-theme"><option value="">すべて</option>' + options + '</select></label>'
@@ -495,7 +568,7 @@ def index_body():
             + cards(magazine=True)
             + '<button id="life-more" class="pet-life-filter-button pet-life-more" type="button" hidden>もっと読む</button></section>'
             + f'<a class="pet-life-link" href="{BASE}#categories">いつもの用品の価格比較へ →</a></div></main>'
-            + MAGAZINE_SCRIPT + QUIZ_SCRIPT)
+            + MAGAZINE_SCRIPT)
 
 def article_body(a):
     sources = "".join(f'<li><a href="{e(url)}" rel="noopener" target="_blank">{e(label)}</a></li>' for label,url in a["sources"])

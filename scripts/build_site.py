@@ -848,6 +848,11 @@ def main():
     life_desc = '犬と猫の行動の豆知識や室内遊びを紹介。買い物がない日にも楽しめる暮らしの読み物。'
     life_schema = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': life_title, 'url': BASE_URL + 'life/', 'description': life_desc}
     write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories, life=True) + pet_life.index_body() + footer() + mobile_dock(categories, life=True), schema=life_schema, page_path='life/', page_class='life'))
+    quiz_title = '犬猫ものしりクイズ'
+    quiz_desc = '犬・猫・混合の3コース。30問から毎回6問を出題し、解説と読み物で犬猫の行動を楽しく学べます。'
+    quiz_path = 'life/quiz/'
+    quiz_schema = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': quiz_title, 'description': quiz_desc, 'url': BASE_URL + quiz_path, 'inLanguage': 'ja'}
+    write_text(SITE / quiz_path / 'index.html', shell(quiz_title + ' | ' + SITE_NAME, quiz_desc, nav(categories, life=True) + pet_life.quiz_body() + footer() + mobile_dock(categories, life=True), schema=quiz_schema, page_path=quiz_path, page_class='life-quiz'))
     for article in pet_life.ARTICLES:
         page_path = pet_life.article_path(article)
         schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja'}
@@ -856,7 +861,7 @@ def main():
     write_text(SITE / 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = [BASE_URL, BASE_URL + 'privacy/'] + [f"{BASE_URL}categories/{c['id']}/" for c in categories] + [f'{BASE_URL}categories/{key}/' for key in discovery_data]
     urls.extend(BASE_URL + 'categories/' + category_id + '/' + slug + '/' for category_id, paths in DEDICATED_PATHS.items() for slug in paths.values())
-    urls += [BASE_URL + 'life/'] + [BASE_URL + pet_life.article_path(a) for a in pet_life.ARTICLES]
+    urls += [BASE_URL + 'life/', BASE_URL + 'life/quiz/'] + [BASE_URL + pet_life.article_path(a) for a in pet_life.ARTICLES]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{u}</loc></url>' for u in urls) + '</urlset>'
     write_text(SITE / 'sitemap.xml', sitemap)
     enrich(SITE, ROOT / 'data', display_name)
