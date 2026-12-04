@@ -434,6 +434,26 @@ QUIZ_QUESTIONS = (
     ("dog-head-tilt", "犬の首かしげを観察したいときは？", ("普段の会話や遊びで自然な反応を見る", "苦手な大きな音を鳴らす", "首をかしげるまで繰り返す"), 0, "反応を無理に引き出す必要はなく、首をかしげない犬もいます。"),
     ("dog-bedtime-circles", "犬の寝床づくりで大切なのは？", ("毎回同じ回数だけ回らせる", "静かで自由に出入りできる場所にする", "寝床から離れられないようにする"), 1, "滑りにくく静かな休息場所を用意し、自分で選べるようにしましょう。"),
     ("dog-winter-walk", "寒さの感じ方について適切なのは？", ("すべての犬で同じ", "毛の色だけで決まる", "年齢や被毛、体調などによって違う"), 2, "個体差を考慮し、危険な天候では無理をしないことが大切です。"),
+    ("cat-cardboard-box", "段ボール箱が猫の遊び場にもなるのは、どんな行動につながるから？", ("隠れた場所からおもちゃを狙う", "箱の上でのみ食事をする", "箱の中で毛の色を変える"), 0, "箱は休息場所だけでなく、探索や隠れて獲物を狙うような遊びにも使われます。"),
+    ("cat-cardboard-box", "猫がよく使う空箱を片づける直前に、何を確かめる？", ("箱が届いた曜日", "中に猫が入っていないこと", "箱の印刷の色"), 1, "見えないところで休んでいる場合があるため、中を確認してから片づけましょう。"),
+    ("cat-litter-room", "猫用トイレを複数設置するとき、横に並べる以外の工夫は？", ("食器の周りに集める", "すべて洗濯機の横に置く", "別々の落ち着いた場所にも置く"), 2, "離れた場所にも用意すると、猫が状況に応じて使う場所を選べます。"),
+    ("cat-litter-room", "猫のトイレを清潔に保つための日常の工夫は？", ("排泄物をこまめに取り除く", "砂がいっぱいになるまで放置する", "排泄物を取り除かず砂だけを足す"), 0, "排泄物をこまめに取り除き、用品の説明に沿って清潔に保ちます。"),
+    ("cat-slow-blink", "2020年の猫のまばたき研究では、人がゆっくりまばたきすると何が観察された？", ("猫が必ず鳴き始めた", "猫が目を細める動きが増えた", "猫が必ず眠りについた"), 1, "人のゆっくりしたまばたきに対し、猫の目を細める動きが増えたと報告されています。"),
+    ("cat-slow-blink", "猫のゆっくりしたまばたきは、リラックスしているときにしか見られない？", ("眠っているときだけ見られる", "人の前でしか見られない", "緊張した場面でも見られることがある"), 2, "目の動きは周囲の状況や全身の姿勢と合わせて考える必要があります。"),
+    ("cat-self-grooming", "自分で毛づくろいをする猫でも、人のブラッシングが役立つ場合は？", ("長毛などで自分だけでは被毛を整えにくいとき", "毛の色が白いときに限る", "人が近づくたびに必ず必要"), 0, "長毛の猫や体を整えにくい猫では、人によるお手入れが必要な場合があります。"),
+    ("cat-self-grooming", "毛づくろいの様子が以前と変わったとき、獣医師に伝えるため役立つ記録は？", ("毛の色の好み", "いつ・どこをなめるか、ほかの変化", "猫の名前の文字数"), 1, "いつもと違う行動の時間や場所、ほかの変化を記録すると相談に役立ちます。"),
+    ("cat-high-places", "猫用の高い居場所をつくる際、棚の周辺で確認したいことは？", ("棚の色が揃っているか", "棚の高さが天井まであるか", "家具の転倒・窓・落ちそうな物の安全性"), 2, "高い場所では足場だけでなく、家具の安定性や窓、落下物にも注意します。"),
+    ("cat-keyboard-moments", "猫がパソコンに乗る理由について、考えられていることは？", ("機器の温かさや人の近くで過ごせること", "人の仕事の内容を理解していること", "すべての猫が画面の光を好むこと"), 0, "温かさや飼い主の近くにいたいこと、注意を引く行動などが考えられ、理由は一つではありません。"),
+    ("dog-find-toy", "おもちゃ探しで犬がなかなか見つけられないときの工夫は？", ("何も変えずに待ち続ける", "ヒントを出して簡単な場所に戻す", "見つからないたびに難しくする"), 1, "犬が成功しやすいように難易度を調節すると、無理なく遊びを続けられます。"),
+    ("dog-find-toy", "犬がおもちゃに自分から近づいたとき、最初の遊びで適切なのは？", ("すぐに別のおもちゃへ交換する", "必ず口から取り上げる", "穏やかに褒める"), 2, "無理に取らせたり取り上げたりせず、自然な探索を穏やかに見守ります。"),
+    ("dog-find-toy", "おもちゃの隠し場所を少し難しくするとき、どこが適している？", ("手が届く家具の手前", "家具の奥の狭い隙間", "犬が跳ばなければ届かない高所"), 0, "安全に近づけて、少し探せば見つけられる場所を選びます。"),
+    ("dog-sniff-walk", "人には見慣れた散歩道でも、犬が立ち止まって嗅ぐことがある理由は？", ("道順を必ず忘れているから", "見た目だけでは分からない情報を嗅いで確かめるため", "同じ道では歩くことができないから"), 1, "人が視覚で見慣れた風景でも、犬にはにおいから得られる情報があります。"),
+    ("dog-winter-walk", "冬の散歩で体が濡れた犬が帰宅したら？", ("暖房器具に直接押しつける", "濡れたまま外で待たせる", "タオルで乾かして落ち着ける場所へ"), 2, "濡れた体をやさしく乾かし、休める環境を整えましょう。"),
+    ("dog-winter-walk", "強風や凍結で散歩が危険な日は、どう過ごす？", ("安全を優先し、室内遊びも考える", "普段と同じ道を必ず歩く", "運動のために凍った池を渡る"), 0, "危険な天候の日は無理に外へ出ず、その子に合った室内での過ごし方も選べます。"),
+    ("dog-gentle-brushing", "ブラッシングのついでに観察しておきたいのは？", ("毛の色が好みかどうか", "皮膚の赤みやしこりなど普段との違い", "毎回同じ本数だけ毛が抜けるか"), 1, "お手入れの時間は被毛や皮膚の変化に気づく機会にもなります。"),
+    ("dog-gentle-brushing", "家庭で処理しにくい毛玉ができた場合は？", ("毛玉を力いっぱい引く", "無理に一度で解く", "専門家に相談して処理を任せる"), 2, "難しい毛玉は無理に家庭で処理せず、専門家に任せましょう。"),
+    ("dog-head-tilt", "犬の首かしげを調べた2021年公開の研究では、犬はどんな課題に取り組んだ？", ("名前を聞いておもちゃを取りに行く", "鏡に映った自分を探す", "人と同じ速度で走る"), 0, "おもちゃの名前を聞く課題での首かしげを観察した研究で、日常のすべての首かしげを調べたものではありません。"),
+    ("dog-bedtime-circles", "寝る前に回る行動は、昔のどんな暮らしと関係するという説がある？", ("水を飲む場所を探す行動", "草を踏みならして休む場所を整える行動", "仲間に遠くから吠える行動"), 1, "野外で休息場所を整える行動の名残という説がありますが、すべての犬の理由が確定したわけではありません。"),
 )
 
 def quiz_section():
@@ -463,7 +483,7 @@ def quiz_section():
         course_cards.append(f'<label class="quiz-course-card"><input type="radio" name="quiz-course" value="{e(value)}"{checked}><span class="quiz-course-scenes">{art}</span><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>')
     return ('<section id="life-quiz" class="pet-quiz quiz-studio" aria-label="クイズ">'
             '<div id="quiz-course-panel" hidden><section class="quiz-daily"><div class="quiz-daily-copy"><p class="quiz-eyebrow">DAILY DISCOVERY</p><h2>今日の犬猫クイズ</h2><p id="quiz-daily-date"></p><p>犬3問・猫3問。毎日、新しい発見。</p><button type="button" id="quiz-daily-start">今日の6問に挑戦 →</button></div><svg class="quiz-daily-mascot" viewBox="0 0 160 120" aria-hidden="true" focusable="false"><circle cx="80" cy="58" r="54" fill="#f3e6b6"/><g stroke="#725b48" stroke-width="2.5" stroke-linejoin="round"><path d="M10 51q-8-32 18-27l13 13m26 0 12-13q24-4 16 26l-15 17" fill="#c28a61"/><path d="M24 41q28-20 53 0 17 16 5 38-10 18-31 16T20 78q-10-22 4-37" fill="#e6ba89"/><path d="M29 68q24-14 44 0 4 21-23 21T29 68" fill="#f7e5ce" stroke="none"/><path d="M91 45l-1-25 20 15q12-4 23 0l18-15-1 31q13 28-8 41-19 11-38 0-21-13-13-47" fill="#d8c2a1"/><path d="M94 30l10 9-9 4m51-13-9 10 9 3" fill="#d9a491" stroke="none"/><path d="M105 65q6 5 11 0m13 0q6 5 11 0M36 58q4-4 8 0m17 0q4-4 8 0" fill="none" stroke-linecap="round"/><path d="m46 69 11 0-5 6z m72 2 9 0-4 5z" fill="#725b48"/><path d="M52 76q-5 7-11 2m11-2q5 7 11 2m60-1q-5 7-10 3m10-3q5 7 10 3" fill="none" stroke-linecap="round"/></g><path d="M80 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#c68d38"/></svg></section><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
-            + "".join(course_cards) + '</div></fieldset><p>全30問から毎回6問。時間制限はありません。</p></div>'
+            + "".join(course_cards) + '</div></fieldset><p>全50問から毎回6問。時間制限はありません。</p></div>'
             '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
             '<noscript><p>クイズにはJavaScriptが必要です。上のリンクから読み物を楽しめます。</p></noscript>'
@@ -503,7 +523,8 @@ QUIZ_SCRIPT = """
      const start=((offset%pool.length)+pool.length)%pool.length;
      return [0,1,2].map(i=>pool[(start+i)%pool.length]);
    };
-   const dogs=pick('犬',key*4),cats=pick('猫',key*7+Math.floor(key/15));
+   // Move by a full three-question block per species: no consecutive-day overlap.
+   const dogs=pick('犬',key*3),cats=pick('猫',key*3+11);
    return dogs.flatMap((q,i)=>[q,cats[i]]);
  }
  japanDay();
@@ -590,7 +611,7 @@ QUIZ_SCRIPT = """
 
 
 def quiz_entry():
-    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、30問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
+    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、50問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
 
 def quiz_body():
     return (f'<main id="main" class="main wrap quiz-page"><a class="pet-life-link" href="{BASE}life/">← 暮らしの読み物</a>'
