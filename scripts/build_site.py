@@ -851,7 +851,8 @@ def main():
     quiz_title = '犬猫ものしりクイズ'
     quiz_desc = '犬・猫・混合の3コース。30問から毎回6問を出題し、解説と読み物で犬猫の行動を楽しく学べます。'
     quiz_path = 'life/quiz/'
-    write_text(SITE / quiz_path / 'index.html', shell(quiz_title + ' | ' + SITE_NAME, quiz_desc, nav(categories, life=True) + pet_life.quiz_body() + footer() + mobile_dock(categories, life=True), page_path=quiz_path, page_class='life-quiz'))
+    quiz_schema = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': quiz_title, 'description': quiz_desc, 'url': BASE_URL + quiz_path, 'inLanguage': 'ja'}
+    write_text(SITE / quiz_path / 'index.html', shell(quiz_title + ' | ' + SITE_NAME, quiz_desc, nav(categories, life=True) + pet_life.quiz_body() + footer() + mobile_dock(categories, life=True), schema=quiz_schema, page_path=quiz_path, page_class='life-quiz'))
     for article in pet_life.ARTICLES:
         page_path = pet_life.article_path(article)
         schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': article['title'], 'description': article['lead'], 'url': BASE_URL + page_path, 'inLanguage': 'ja'}
