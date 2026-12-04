@@ -34,7 +34,11 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
        console.log('PET_LIFE_SCENE '+JSON.stringify({browserName,width,name,...info}));
        assert.equal(info.decodeError,null,'SVG decode failed: '+JSON.stringify(info));
        assert(info.complete&&info.naturalWidth>0&&info.naturalHeight>0,'SVG not loaded: '+JSON.stringify(info));
-       assert(Math.abs(info.naturalWidth/info.naturalHeight-4/3)<0.01,'Incorrect SVG aspect ratio: '+JSON.stringify(info));
+       // WebKit can expose rounded SVG natural dimensions at the rendered size.
+       // Keep the ratio check, allowing at most one CSS pixel of rounding per axis.
+       const ratio=4/3;
+       assert(Math.abs(info.naturalWidth-info.naturalHeight*ratio)<=1+ratio,'Incorrect SVG natural aspect ratio: '+JSON.stringify(info));
+       assert(Math.abs(info.renderWidth-info.renderHeight*ratio)<=1,'Incorrect SVG rendered aspect ratio: '+JSON.stringify(info));
        assert(info.renderWidth>0&&info.renderHeight>0,'SVG has no visible bounds: '+JSON.stringify(info));
       }catch(e){
        console.error('PET_LIFE_SCENE_ERROR '+JSON.stringify({browserName,width,name,...await img.evaluate(el=>({src:el.getAttribute('src'),complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,loading:el.loading}))}));
