@@ -149,7 +149,8 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
        const wrong=takeShots&&i===0;
        await q.locator('button[data-answer="'+(wrong?(correct+1)%3:correct)+'"]').click();
        assert(await q.locator('.pet-quiz-feedback').isVisible());
-       assert.equal(await q.locator('button:disabled').count(),3);
+       assert(await q.locator('.pet-quiz-feedback #quiz-next').isVisible());
+       assert.equal(await q.locator('button[data-answer]:disabled').count(),3);
        assert.equal(await q.locator('button[data-result="correct"]').count(),1);
        assert((await q.locator('.pet-quiz-feedback a').getAttribute('href')).startsWith(base+'life/'));
        if(wrong){assert((await q.locator('.pet-quiz-verdict').textContent()).startsWith('正解は'));await shot('quiz-feedback')}
@@ -166,7 +167,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await quiz.locator('#quiz-start').click();
      const first=await playRound('mixed',true);
      await quiz.locator('#quiz-reset').click();
-     assert.equal(await q.locator('button:enabled').count(),3);
+     assert.equal(await q.locator('button[data-answer]:enabled').count(),3);
      const replay=await playRound('mixed');
      assert.notDeepEqual(first,replay,'Replay repeated identical set');
      for(const kind of ['犬','猫']){
@@ -176,6 +177,25 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       await quiz.locator('#quiz-start').click();
       await playRound(kind);
      }
+     await quiz.locator('#quiz-back').click();
+     // The boundary must be midnight in Tokyo, not the browser's local timezone.
+     await page.clock.setFixedTime(new Date('2026-12-04T14:59:00Z'));
+     await page.reload({waitUntil:'domcontentloaded'});
+     assert.equal(await quiz.locator('#quiz-daily-date').textContent(),'2026年12月4日（日本時間）');
+     await quiz.locator('#quiz-daily-start').click();
+     assert.equal(await quiz.locator('#quiz-course-name').textContent(),'今日の犬猫クイズ');
+     const today=await playRound('mixed');
+     assert.equal(await quiz.locator('#quiz-reset').textContent(),'今日の6問をもう一度');
+     await quiz.locator('#quiz-reset').click();
+     assert.deepEqual(await playRound('mixed'),today,'Daily retry changed question set');
+     await page.reload({waitUntil:'domcontentloaded'});
+     await quiz.locator('#quiz-daily-start').click();
+     assert.deepEqual(await playRound('mixed'),today,'Same-day reload changed question set');
+     await page.clock.setFixedTime(new Date('2026-12-04T15:01:00Z'));
+     await page.reload({waitUntil:'domcontentloaded'});
+     assert.equal(await quiz.locator('#quiz-daily-date').textContent(),'2026年12月5日（日本時間）');
+     await quiz.locator('#quiz-daily-start').click();
+     assert.notDeepEqual(await playRound('mixed'),today,'Tokyo midnight did not change daily set');
      assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
      await page.locator('.quiz-page > a').first().click();
      await page.waitForURL(base+'life/');
