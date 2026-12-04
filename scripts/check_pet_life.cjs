@@ -132,7 +132,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await course.count(),3);
      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),base+'life/quiz/');
      for(const art of await quiz.locator('.quiz-course-scenes img').all())await verifyScene(art,'quiz-course-art');
-     assert.equal(await quiz.locator('[data-question]').count(),30);
+     assert.equal(await quiz.locator('[data-question]').count(),50);
      await shot('quiz-course');
      const playRound=async(kind,takeShots=false)=>{
       const ids=new Set(),animals=[];
@@ -195,7 +195,22 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.reload({waitUntil:'domcontentloaded'});
      assert.equal(await quiz.locator('#quiz-daily-date').textContent(),'2026年12月5日（日本時間）');
      await quiz.locator('#quiz-daily-start').click();
-     assert.notDeepEqual(await playRound('mixed'),today,'Tokyo midnight did not change daily set');
+     let yesterday=await playRound('mixed');
+     assert(yesterday.every(id=>!today.includes(id)),'Consecutive daily rounds repeated questions');
+     if(browserName==='chromium'&&width===390){
+      const covered=new Set([...today,...yesterday]);
+      for(let day=6;day<=12;day++){
+       await page.clock.setFixedTime(new Date(Date.UTC(2026,11,day-1,15,1)));
+       await page.reload({waitUntil:'domcontentloaded'});
+       await quiz.locator('#quiz-daily-start').click();
+       const current=await playRound('mixed');
+       assert(current.every(id=>!yesterday.includes(id)),'Consecutive daily rounds repeated questions');
+       current.forEach(id=>covered.add(id));
+       yesterday=current;
+      }
+      assert.equal(covered.size,50,'Nine consecutive daily rounds did not cover bank');
+      console.log('PET_QUIZ_FULL_BANK '+JSON.stringify({questions:covered.size,days:9,browserName,width}));
+     }
      assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
      await page.locator('.quiz-page > a').first().click();
      await page.waitForURL(base+'life/');
