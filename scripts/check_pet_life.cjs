@@ -119,26 +119,50 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      const quiz=page.locator('#life-quiz');
      const quizStored=await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)}));
      await quiz.locator('summary').click();
+     const course=quiz.locator('#quiz-course'),q=quiz.locator('[data-question]:visible');
+     assert.equal(await quiz.locator('[data-question]').count(),30);
+     await shot('quiz-course');
+     const playRound=async(kind,takeShots=false)=>{
+      const ids=new Set(),animals=[];
+      for(let i=0;i<6;i++){
+       assert.equal(await q.count(),1);
+       const id=await q.getAttribute('data-question');
+       assert(!ids.has(id),'Duplicate question within round');ids.add(id);
+       animals.push(await q.getAttribute('data-quiz-species'));
+       assert.equal(await q.locator('.pet-quiz-progress').textContent(),'第'+(i+1)+'問 / 6問');
+       assert.equal(await quiz.locator('#quiz-progress').getAttribute('max'),'6');
+       assert.equal(await quiz.locator('#quiz-progress').evaluate(el=>el.value),i);
+       if(takeShots&&i===0){await verifyScene(q.locator('img'),'quiz-question');await shot('quiz-question')}
+       const correct=Number(await q.getAttribute('data-correct'));
+       const wrong=takeShots&&i===0;
+       await q.locator('button[data-answer="'+(wrong?(correct+1)%3:correct)+'"]').click();
+       assert(await q.locator('.pet-quiz-feedback').isVisible());
+       assert.equal(await q.locator('button:disabled').count(),3);
+       assert.equal(await q.locator('button[data-result="correct"]').count(),1);
+       assert((await q.locator('.pet-quiz-feedback a').getAttribute('href')).startsWith(base+'life/'));
+       if(wrong){assert((await q.locator('.pet-quiz-verdict').textContent()).startsWith('正解は'));await shot('quiz-feedback')}
+       else assert.equal(await q.locator('.pet-quiz-verdict').textContent(),'正解！');
+       assert.equal(await quiz.locator('#quiz-progress').evaluate(el=>el.value),i+1);
+       await quiz.locator('#quiz-next').click();
+      }
+      assert.equal(await quiz.locator('#quiz-score').textContent(),takeShots?'6問中 5問正解。':'6問中 6問正解。');
+      if(takeShots)await shot('quiz-finish');
+      assert.equal(animals.filter(x=>x==='猫').length,kind==='mixed'?3:kind==='猫'?6:0);
+      assert.equal(animals.filter(x=>x==='犬').length,kind==='mixed'?3:kind==='犬'?6:0);
+      return [...ids].sort();
+     };
      await quiz.locator('#quiz-start').click();
-     assert.equal(await quiz.locator('[data-question]:visible').count(),1);
-     await shot('quiz-question');
-     for(let i=0;i<6;i++){
-      const q=quiz.locator('[data-question]:visible');
-      const correct=Number(await q.getAttribute('data-correct'));
-      await q.locator('button[data-answer="'+(i===0?(correct+1)%3:correct)+'"]').click();
-      assert(await q.locator('.pet-quiz-feedback').isVisible());
-      assert.equal(await q.locator('button:disabled').count(),3);
-      assert.equal(await q.locator('button[data-result="correct"]').count(),1);
-      assert((await q.locator('.pet-quiz-feedback a').getAttribute('href')).startsWith(base+'life/'));
-      if(i===0){assert((await q.locator('.pet-quiz-verdict').textContent()).startsWith('正解は'));await shot('quiz-feedback')}
-      else assert.equal(await q.locator('.pet-quiz-verdict').textContent(),'正解！');
-      await quiz.locator('#quiz-next').click();
-     }
-     assert.equal(await quiz.locator('#quiz-score').textContent(),'6問中 5問正解。');
-     await shot('quiz-finish');
+     const first=await playRound('mixed',true);
      await quiz.locator('#quiz-reset').click();
-     assert.equal(await quiz.locator('[data-question]:visible').getAttribute('data-question'),'0');
-     assert.equal(await quiz.locator('[data-question]:visible button:enabled').count(),3);
+     assert.equal(await q.locator('button:enabled').count(),3);
+     const replay=await playRound('mixed');
+     assert.notDeepEqual(first,replay,'Replay repeated identical set');
+     for(const kind of ['犬','猫']){
+      await course.selectOption(kind);
+      assert(await quiz.locator('#quiz-start').isVisible());
+      await quiz.locator('#quiz-start').click();
+      await playRound(kind);
+     }
      assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
      await quiz.locator('summary').click();
      const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');

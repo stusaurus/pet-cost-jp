@@ -93,9 +93,11 @@ class PetLifeTests(unittest.TestCase):
 
     def test_knowledge_quiz(self):
         questions = pet_life.QUIZ_QUESTIONS
-        self.assertEqual(len(questions),6)
-        self.assertEqual(len({q[0] for q in questions}),6)
+        self.assertEqual(len(questions),30)
+        self.assertEqual(len({q[1] for q in questions}),30)
         by_slug = {a["slug"]:a for a in pet_life.ARTICLES}
+        self.assertEqual(sum(by_slug[q[0]]["species"] == "猫" for q in questions),15)
+        self.assertEqual(sum(by_slug[q[0]]["species"] == "犬" for q in questions),15)
         body = pet_life.quiz_section()
         for slug,prompt,options,correct,explanation in questions:
             self.assertIn(slug,by_slug)
@@ -104,8 +106,10 @@ class PetLifeTests(unittest.TestCase):
             self.assertIn(correct,range(3))
             self.assertIn(pet_life.article_path(by_slug[slug]),body)
             self.assertTrue(explanation)
-        self.assertEqual(body.count('data-question='),6)
-        self.assertEqual(body.count('data-answer='),18)
+        self.assertEqual(body.count('data-question='),30)
+        self.assertEqual(body.count('data-answer='),90)
+        self.assertIn('id="quiz-course"',body)
+        self.assertIn('id="quiz-progress"',body)
         self.assertNotIn('data-affiliate-link',body)
         self.assertIn('id="life-quiz"',pet_life.index_body())
         self.assertNotIn('localStorage',pet_life.QUIZ_SCRIPT)
