@@ -507,6 +507,7 @@ QUIZ_SCRIPT = """
    return dogs.flatMap((q,i)=>[q,cats[i]]);
  }
  japanDay();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!panel.hidden)japanDay()});
  function shuffle(items){
    const a=items.slice();
    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -522,6 +523,7 @@ QUIZ_SCRIPT = """
    previous=chosen.slice();previousCourse=course();return chosen;
  }
  function show(){
+   root.insertBefore(next,finish);
    qs.forEach(q=>{q.hidden=q!==round[index];q.querySelector('.pet-quiz-feedback').hidden=true;
      q.querySelectorAll('button').forEach(b=>{b.disabled=false;b.removeAttribute('data-result')})});
    const q=round[index];
@@ -549,6 +551,7 @@ QUIZ_SCRIPT = """
  dailyStart.addEventListener('click',()=>begin(true));
  reset.addEventListener('click',()=>begin(dailyMode));
  back.addEventListener('click',()=>{
+   root.insertBefore(next,finish);
    qs.forEach(q=>q.hidden=true);next.hidden=true;finish.hidden=true;reset.hidden=true;progress.hidden=true;
    round=[];answered=false;dailyMode=false;start.hidden=false;panel.hidden=false;playTop.hidden=true;japanDay();
    root.querySelector('input[name="quiz-course"]:checked').focus({preventScroll:true});root.scrollIntoView({block:'start'});
