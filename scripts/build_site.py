@@ -849,7 +849,7 @@ def main():
     life_schema = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': life_title, 'url': BASE_URL + 'life/', 'description': life_desc}
     write_text(SITE / 'life' / 'index.html', shell(life_title + ' | ' + SITE_NAME, life_desc, nav(categories, life=True) + pet_life.index_body() + footer() + mobile_dock(categories, life=True), schema=life_schema, page_path='life/', page_class='life'))
     quiz_title = '犬猫ものしりクイズ'
-    quiz_desc = '毎日変わる今日の6問と犬・猫・混合の3コース。全50問から、解説と読み物で犬猫の行動を楽しく学べます。'
+    quiz_desc = '毎日変わる今日の6問と犬・猫・混合の3コース。全58問から、解説と読み物で犬猫の行動を楽しく学べます。'
     quiz_path = 'life/quiz/'
     quiz_schema = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': quiz_title, 'description': quiz_desc, 'url': BASE_URL + quiz_path, 'inLanguage': 'ja'}
     write_text(SITE / quiz_path / 'index.html', shell(quiz_title + ' | ' + SITE_NAME, quiz_desc, nav(categories, life=True) + pet_life.quiz_body() + footer() + mobile_dock(categories, life=True), schema=quiz_schema, page_path=quiz_path, page_class='life-quiz'))
