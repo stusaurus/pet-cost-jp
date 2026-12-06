@@ -188,6 +188,30 @@ ARTICLES = (
         ],
         "sources": [("Cats Protection – Why do cats have whiskers?", "https://www.cats.org.uk/cats-blog/why-do-cats-have-whiskers"), ("VCA Animal Hospitals – Functions of Cat & Dog Whiskers", "https://vcahospitals.com/resources/lifestyle-cat/whiskers-radar-sensors-and-more")],
     },
+    {
+        "slug": "dog-nose-science", "species": "犬", "theme": "感覚の科学", "art": "dog-nose-science", "reviewed": "2026-12-06",
+        "title": "犬の鼻はなぜにおいに敏感？ 鼻の奥にある仕組み",
+        "lead": "散歩中、少し離れた場所からでも気になるにおいを見つける犬。鼻の奥では、空気の流れまで嗅覚を支えています。",
+        "sections": [
+            ("鼻の奥にあるにおいのセンサー", "犬の鼻の奥には、ひだ状に入り組んだ構造があり、その表面の嗅上皮（きゅうじょうひ）にはにおいを感じる神経細胞が多数あります。空気中のにおい分子がここに届くことが、嗅覚の第一歩です。"),
+            ("空気の流れにも工夫がある", "犬の鼻腔の形と嗅いでいるときの空気の流れを調べた研究では、鼻の奥の嗅覚領域へにおい分子を運びやすい流れが生じることが示されました。センサーの多さだけでなく、そこへ空気を届ける仕組みも大切なのです。"),
+            ("クンクンと嗅ぐ動きを見てみよう", "コヨーテの鼻腔を使ったシミュレーション研究でも、静かな呼吸と比べて、嗅ぐ動作で嗅覚領域へ空気が多く運ばれる結果が得られています。愛犬が自然に何かを嗅ぐ場面で、鼻や呼吸の動きをそっと観察してみましょう。"),
+            ("犬のペースを大切に", "強い香りを鼻に近づけたり、刺激物で試したりする必要はありません。においへの反応や呼吸の様子が急に変わった場合には、獣医師に相談してください。"),
+        ],
+        "sources": [("Craven et al. (2010) – The fluid dynamics of canine olfaction", "https://pubmed.ncbi.nlm.nih.gov/20007171/"), ("The Influence of Sniffing on Airflow and Odorant Deposition in the Canine Nasal Cavity", "https://pubmed.ncbi.nlm.nih.gov/28981825/")],
+    },
+    {
+        "slug": "cat-low-light-vision", "species": "猫", "theme": "感覚の科学", "art": "cat-low-light-vision", "reviewed": "2026-12-06",
+        "title": "猫は暗いところでなぜよく見える？ 光る目のひみつ",
+        "lead": "夕暮れの部屋で、猫がすっと歩いていく姿。少ない光を上手に利用する目の仕組みをのぞいてみましょう。",
+        "sections": [
+            ("少ない光を集める目", "猫の瞳孔は暗い場所で大きく開き、目に入る光が増えます。網膜には弱い光を感じ取る桿体（かんたい）という細胞が多く、薄暗い場所でも視覚を使いやすくなっています。"),
+            ("目が光って見える理由", "猫の網膜の奥にはタペタム（輝板）と呼ばれる光を反射する構造があります。網膜を通過した光を反射して再び光を感じる細胞に届かせ、少ない光を利用する助けになります。外から光が当たると目が光って見えるのもこの仕組みです。"),
+            ("真っ暗でも見えるわけではない", "猫の目にも光が必要です。光が全くない場所では視覚で周囲を確認できません。暗いときもひげや耳など別の感覚を使って周りの情報を得ています。"),
+            ("いつもの暮らしで観察しよう", "明るい部屋と夕暮れ時など、自然な光の変化で瞳孔の大きさをそっと見比べてみましょう。目に強い光を当てたり、真っ暗な場所へ入れたりしないでください。ものにぶつかるなど普段と異なる様子があれば獣医師に相談しましょう。"),
+        ],
+        "sources": [("Cats Protection – Can cats see in the dark?", "https://www.cats.org.uk/cats-blog/cat-eyesight-facts"), ("Merck Veterinary Manual – Eye Structure and Function in Cats", "https://www.merckvetmanual.com/cat-owners/eye-disorders-of-cats/eye-structure-and-function-in-cats")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -486,6 +510,14 @@ QUIZ_QUESTIONS = (
     ("cat-whiskers", "物体に直接触れる以外に、猫のひげが反応することがあるのは？", ("部屋の色", "食べ物の味", "空気の動き"), 2, "空気の動きによって生じる小さな振動も、周囲を探る手がかりになります。"),
     ("dog-color-vision", "犬の色覚の研究から、愛犬の好きな色まで断定できる？", ("できない", "青が必ず一番好きと分かる", "黄色だけを好むと分かる"), 0, "色の識別能力と好みは別です。遊びでは形や動き、明暗差などにも注目しましょう。"),
     ("cat-whiskers", "猫のひげの働きを知るために適した観察方法は？", ("ひげを引っ張って反応を見る", "自然な探索や休息時の動きをそっと見る", "ひげを切って変化を調べる"), 1, "大切な感覚を守るため、ひげを切ったり引っ張ったりせず、自然な動きを見守ります。"),
+    ("dog-nose-science", "犬の鼻の奥でにおいを感じる神経細胞が多くある場所は？", ("舌の表面", "嗅上皮", "耳の奥"), 1, "鼻の奥の入り組んだ構造を覆う嗅上皮には、においを感じ取る神経細胞が多くあります。"),
+    ("cat-low-light-vision", "猫の瞳孔は薄暗い場所で一般にどう変化する？", ("大きく開く", "小さくなる", "変化しない"), 0, "瞳孔が開くと目に入る光が増え、暗い場所で光を利用しやすくなります。"),
+    ("dog-nose-science", "犬の鼻の中の空気の流れは、嗅覚にどう関わる？", ("においの色を変える", "鼻の奥を完全に閉じる", "におい分子を感覚の領域に運ぶ"), 2, "犬の鼻腔には、嗅ぐときににおい分子を嗅覚領域へ運びやすい空気の流れが生じます。"),
+    ("cat-low-light-vision", "猫の目で弱い光を感じ取る細胞は？", ("赤血球", "桿体", "筋肉の細胞"), 1, "桿体は弱い光を感じるのに適した網膜の細胞です。"),
+    ("dog-nose-science", "コヨーテの鼻のシミュレーションで、静かな呼吸より嗅覚領域に空気が多く届いたのは？", ("クンクンと嗅ぐ動作", "息を止める動作", "あくびだけ"), 0, "コヨーテの鼻腔モデルでは、嗅ぐ動作が静かな呼吸より多くの空気を嗅覚領域に運ぶ結果が示されました。"),
+    ("cat-low-light-vision", "猫の目が暗がりで光って見える仕組みは？", ("目が自力で発光する", "耳から光が出る", "目の奥の組織が光を反射する"), 2, "タペタムと呼ばれる反射構造が光を返すため、外から光が当たったときに目が光って見えます。"),
+    ("dog-nose-science", "犬の嗅ぐ動きを観察するならどんな方法が適切？", ("刺激物を鼻へ近づける", "自然に嗅ぐ動きをそっと見守る", "鼻をふさいで反応を試す"), 1, "自然な行動を観察しましょう。強い香りや刺激物を使う必要はありません。"),
+    ("cat-low-light-vision", "猫は光が全くない場所でも目で物を見分けられる？", ("見分けられない", "昼間と同じように見える", "目が光を作り出して見える"), 0, "猫は薄暗い場所で光を利用するのが得意ですが、光が全くなければ視覚は使えません。"),
 )
 
 def quiz_section():
@@ -515,7 +547,7 @@ def quiz_section():
         course_cards.append(f'<label class="quiz-course-card"><input type="radio" name="quiz-course" value="{e(value)}"{checked}><span class="quiz-course-scenes">{art}</span><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>')
     return ('<section id="life-quiz" class="pet-quiz quiz-studio" aria-label="クイズ">'
             '<div id="quiz-course-panel" hidden><section class="quiz-daily"><div class="quiz-daily-copy"><p class="quiz-eyebrow">DAILY DISCOVERY</p><h2>今日の犬猫クイズ</h2><p id="quiz-daily-date"></p><p>犬3問・猫3問。毎日、新しい発見。</p><button type="button" id="quiz-daily-start">今日の6問に挑戦 →</button></div><svg class="quiz-daily-mascot" viewBox="0 0 160 120" aria-hidden="true" focusable="false"><circle cx="80" cy="58" r="54" fill="#f3e6b6"/><g stroke="#725b48" stroke-width="2.5" stroke-linejoin="round"><path d="M10 51q-8-32 18-27l13 13m26 0 12-13q24-4 16 26l-15 17" fill="#c28a61"/><path d="M24 41q28-20 53 0 17 16 5 38-10 18-31 16T20 78q-10-22 4-37" fill="#e6ba89"/><path d="M29 68q24-14 44 0 4 21-23 21T29 68" fill="#f7e5ce" stroke="none"/><path d="M91 45l-1-25 20 15q12-4 23 0l18-15-1 31q13 28-8 41-19 11-38 0-21-13-13-47" fill="#d8c2a1"/><path d="M94 30l10 9-9 4m51-13-9 10 9 3" fill="#d9a491" stroke="none"/><path d="M105 65q6 5 11 0m13 0q6 5 11 0M36 58q4-4 8 0m17 0q4-4 8 0" fill="none" stroke-linecap="round"/><path d="m46 69 11 0-5 6z m72 2 9 0-4 5z" fill="#725b48"/><path d="M52 76q-5 7-11 2m11-2q5 7 11 2m60-1q-5 7-10 3m10-3q5 7 10 3" fill="none" stroke-linecap="round"/></g><path d="M80 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#c68d38"/></svg></section><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
-            + "".join(course_cards) + '</div></fieldset><p>全58問から毎回6問。時間制限はありません。</p></div>'
+            + "".join(course_cards) + '</div></fieldset><p>全66問から毎回6問。時間制限はありません。</p></div>'
             '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
             '<noscript><p>クイズにはJavaScriptが必要です。上のリンクから読み物を楽しめます。</p></noscript>'
@@ -643,7 +675,7 @@ QUIZ_SCRIPT = """
 
 
 def quiz_entry():
-    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、58問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
+    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、66問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
 
 def quiz_body():
     return (f'<main id="main" class="main wrap quiz-page"><a class="pet-life-link" href="{BASE}life/">← 暮らしの読み物</a>'

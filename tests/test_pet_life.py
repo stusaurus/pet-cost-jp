@@ -6,8 +6,8 @@ import pet_life
 
 class PetLifeTests(unittest.TestCase):
     def test_article_metadata_and_sources(self):
-        self.assertEqual(len(pet_life.ARTICLES),15)
-        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),15)
+        self.assertEqual(len(pet_life.ARTICLES),17)
+        self.assertEqual(len({a["slug"] for a in pet_life.ARTICLES}),17)
         for a in pet_life.ARTICLES:
             body=pet_life.article_body(a)
             self.assertEqual(body.count("<h1>"),1)
@@ -61,8 +61,8 @@ class PetLifeTests(unittest.TestCase):
         home=pet_life.homepage_section()
         self.assertEqual(home.count('data-life-article='),3)
         self.assertIn('href="'+pet_life.BASE+'life/"',home)
-        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),8)
-        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),7)
+        self.assertEqual(pet_life.cards(species="猫").count('data-life-article='),9)
+        self.assertEqual(pet_life.cards(species="犬").count('data-life-article='),8)
         for a in pet_life.ARTICLES[-4:]:
             body=pet_life.article_body(a)
             self.assertIn(a["reviewed"],body)
@@ -93,7 +93,7 @@ class PetLifeTests(unittest.TestCase):
 
     def test_senses_articles_and_quiz_links(self):
         articles = [a for a in pet_life.ARTICLES if a["theme"] == "感覚の科学"]
-        self.assertEqual({a["slug"] for a in articles}, {"dog-color-vision", "cat-whiskers"})
+        self.assertEqual({a["slug"] for a in articles}, {"dog-color-vision", "cat-whiskers", "dog-nose-science", "cat-low-light-vision"})
         self.assertIn('<option value="感覚の科学">', pet_life.index_body())
         for a in articles:
             self.assertEqual(a["reviewed"], "2026-12-06")
@@ -104,11 +104,11 @@ class PetLifeTests(unittest.TestCase):
 
     def test_knowledge_quiz(self):
         questions = pet_life.QUIZ_QUESTIONS
-        self.assertEqual(len(questions),58)
-        self.assertEqual(len({q[1] for q in questions}),58)
+        self.assertEqual(len(questions),66)
+        self.assertEqual(len({q[1] for q in questions}),66)
         by_slug = {a["slug"]:a for a in pet_life.ARTICLES}
-        self.assertEqual(sum(by_slug[q[0]]["species"] == "猫" for q in questions),29)
-        self.assertEqual(sum(by_slug[q[0]]["species"] == "犬" for q in questions),29)
+        self.assertEqual(sum(by_slug[q[0]]["species"] == "猫" for q in questions),33)
+        self.assertEqual(sum(by_slug[q[0]]["species"] == "犬" for q in questions),33)
         body = pet_life.quiz_section()
         for slug,prompt,options,correct,explanation in questions:
             self.assertIn(slug,by_slug)
@@ -117,12 +117,12 @@ class PetLifeTests(unittest.TestCase):
             self.assertIn(correct,range(3))
             self.assertIn(pet_life.article_path(by_slug[slug]),body)
             self.assertTrue(explanation)
-        self.assertEqual(body.count('data-question='),58)
-        self.assertEqual(body.count('data-answer='),174)
+        self.assertEqual(body.count('data-question='),66)
+        self.assertEqual(body.count('data-answer='),198)
         self.assertEqual(body.count('name="quiz-course"'),3)
-        self.assertIn('全58問',body)
-        self.assertIn('58問',pet_life.homepage_section())
-        self.assertIn('58問',pet_life.index_body())
+        self.assertIn('全66問',body)
+        self.assertIn('66問',pet_life.homepage_section())
+        self.assertIn('66問',pet_life.index_body())
         self.assertIn('id="quiz-progress"',body)
         self.assertNotIn('data-affiliate-link',body)
         self.assertIn('id="life-quiz"',pet_life.index_body())
