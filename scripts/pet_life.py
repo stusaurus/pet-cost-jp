@@ -164,6 +164,30 @@ ARTICLES = (
         ],
         "sources": [("UC Davis – 6 Common Cat Behaviors Explained", "https://www.ucdavis.edu/magazine/6-common-cat-behaviors-explained"), ("VCA – Working from home? Why your cat loves your keyboard", "https://vcahospitals.com/resources/behavior-cat/working-from-home-why-your-cat-loves-your-keyboard")],
     },
+    {
+        "slug": "dog-color-vision", "species": "犬", "theme": "感覚の科学", "art": "dog-color-vision", "reviewed": "2026-12-06",
+        "title": "犬には何色が見える？ 愛犬の色覚のひみつ",
+        "lead": "赤いボールと青いボール。私たちには違う色に見えても、犬の目は色をどう区別しているのでしょうか。",
+        "sections": [
+            ("白黒だけの世界ではない", "1989年の家庭犬3頭を対象にした色の識別実験では、犬に色を見分ける能力があることが示されました。犬の網膜には、色覚に関わる錐体（すいたい）の視物質が2種類あり、一般的な人の3種類とは異なります。"),
+            ("赤と緑は区別しにくい", "2017年の行動研究でも、犬は人の赤緑色覚特性に似た反応を示しました。赤と緑の区別には制約がありますが、犬が体験する色そのものを人が直接確かめることはできません。色だけでなく明るさの違いも手がかりになります。"),
+            ("遊びの中でそっと観察", "今あるおもちゃで遊ぶとき、背景との明暗差や形、動きにも目を向けてみましょう。色覚の研究だけでその犬の好きな色は分かりません。おもちゃの選び方にはにおいや素材なども影響しうるため、無理に色当てをさせる必要はありません。"),
+            ("普段の見え方を大切に", "ものにぶつかるなど、日常の様子が急に変わったら色覚の違いと決めつけず、獣医師に相談してください。"),
+        ],
+        "sources": [("Neitz et al. (1989) – Color vision in the dog", "https://pubmed.ncbi.nlm.nih.gov/2487095/"), ("Siniscalchi et al. (2017) – Are dogs red-green colour blind?", "https://pubmed.ncbi.nlm.nih.gov/29291080/")],
+    },
+    {
+        "slug": "cat-whiskers", "species": "猫", "theme": "感覚の科学", "art": "cat-whiskers", "reviewed": "2026-12-06",
+        "title": "猫のひげは何のため？ 顔にある小さな感覚センサー",
+        "lead": "猫が顔を近づけると、長いひげがふわりと動きます。かわいらしいひげには、周りの世界を感じ取る働きがあります。",
+        "sections": [
+            ("ひげは特別な触覚毛", "猫のひげは普通の被毛より深く皮膚に根を張る特殊な毛です。ひげが何かに触れて曲がったり振動したりすると、毛根付近の感覚受容器が刺激を受け、周囲の情報を脳へ伝える助けになります。"),
+            ("触れる前にも手がかりがある", "ひげは物体との接触だけでなく、空気の動きによるわずかな振動にも反応します。顔の近くの物体や動きを知る手がかりとなり、薄暗い場所でも周囲を探るのに役立ちます。"),
+            ("自然な動きを観察しよう", "猫が自分から探索したり休んだりする場面で、ひげの向きや動きをそっと見てみましょう。耳や体の姿勢も合わせて観察すると、日常の様子を知るきっかけになります。無理にひげを触ったり、風を当てたりする必要はありません。"),
+            ("大切な感覚を守る", "ひげを切ったり引っ張ったりせず、自然な状態を保ちましょう。ひげの周りに傷や痛みがあるなど、普段と異なる様子が気になるときは獣医師へ相談してください。"),
+        ],
+        "sources": [("Cats Protection – Why do cats have whiskers?", "https://www.cats.org.uk/cats-blog/why-do-cats-have-whiskers"), ("VCA Animal Hospitals – Functions of Cat & Dog Whiskers", "https://vcahospitals.com/resources/lifestyle-cat/whiskers-radar-sensors-and-more")],
+    },
 )
 STYLE = """
 .pet-life-section{min-width:0;max-width:100%;margin:28px 0;padding:22px;border:1px solid #deddd0;border-radius:20px;background:#faf8f1}
@@ -454,6 +478,14 @@ QUIZ_QUESTIONS = (
     ("dog-gentle-brushing", "家庭で処理しにくい毛玉ができた場合は？", ("毛玉を力いっぱい引く", "無理に一度で解く", "専門家に相談して処理を任せる"), 2, "難しい毛玉は無理に家庭で処理せず、専門家に任せましょう。"),
     ("dog-head-tilt", "犬の首かしげを調べた2021年公開の研究では、犬はどんな課題に取り組んだ？", ("名前を聞いておもちゃを取りに行く", "鏡に映った自分を探す", "人と同じ速度で走る"), 0, "おもちゃの名前を聞く課題での首かしげを観察した研究で、日常のすべての首かしげを調べたものではありません。"),
     ("dog-bedtime-circles", "寝る前に回る行動は、昔のどんな暮らしと関係するという説がある？", ("水を飲む場所を探す行動", "草を踏みならして休む場所を整える行動", "仲間に遠くから吠える行動"), 1, "野外で休息場所を整える行動の名残という説がありますが、すべての犬の理由が確定したわけではありません。"),
+    ("dog-color-vision", "犬に色を見分ける能力はある？", ("ある", "白と黒しか見えない", "色はにおいだけで分かる"), 0, "犬にも色覚があります。ただし、一般的な人とは色の区別の仕方が異なります。"),
+    ("cat-whiskers", "猫のひげが周囲の情報を得るとき、主に関わる感覚は？", ("味覚", "触覚", "聴覚"), 1, "ひげは特殊な触覚毛で、物体との接触などを感じ取る助けになります。"),
+    ("dog-color-vision", "犬の網膜にある、色覚に関わる錐体の視物質は何種類？", ("1種類", "3種類", "2種類"), 2, "犬の錐体視物質は2種類です。一般的な人の3種類とは異なります。"),
+    ("cat-whiskers", "猫のひげが曲がったとき、刺激を受け取る感覚受容器があるのは？", ("毛根の周り", "ひげの先端だけ", "爪の内側"), 0, "ひげの曲がりや振動が毛根付近の感覚受容器を刺激します。"),
+    ("dog-color-vision", "一般的な人と比べ、犬が色だけで区別しにくい組み合わせは？", ("青と黄", "赤と緑", "白と黒"), 1, "犬の色覚には赤と緑の区別に制約があります。明るさなども識別の手がかりになります。"),
+    ("cat-whiskers", "物体に直接触れる以外に、猫のひげが反応することがあるのは？", ("部屋の色", "食べ物の味", "空気の動き"), 2, "空気の動きによって生じる小さな振動も、周囲を探る手がかりになります。"),
+    ("dog-color-vision", "犬の色覚の研究から、愛犬の好きな色まで断定できる？", ("できない", "青が必ず一番好きと分かる", "黄色だけを好むと分かる"), 0, "色の識別能力と好みは別です。遊びでは形や動き、明暗差などにも注目しましょう。"),
+    ("cat-whiskers", "猫のひげの働きを知るために適した観察方法は？", ("ひげを引っ張って反応を見る", "自然な探索や休息時の動きをそっと見る", "ひげを切って変化を調べる"), 1, "大切な感覚を守るため、ひげを切ったり引っ張ったりせず、自然な動きを見守ります。"),
 )
 
 def quiz_section():
@@ -483,7 +515,7 @@ def quiz_section():
         course_cards.append(f'<label class="quiz-course-card"><input type="radio" name="quiz-course" value="{e(value)}"{checked}><span class="quiz-course-scenes">{art}</span><span><strong>{e(title)}</strong><small>{e(detail)}</small></span></label>')
     return ('<section id="life-quiz" class="pet-quiz quiz-studio" aria-label="クイズ">'
             '<div id="quiz-course-panel" hidden><section class="quiz-daily"><div class="quiz-daily-copy"><p class="quiz-eyebrow">DAILY DISCOVERY</p><h2>今日の犬猫クイズ</h2><p id="quiz-daily-date"></p><p>犬3問・猫3問。毎日、新しい発見。</p><button type="button" id="quiz-daily-start">今日の6問に挑戦 →</button></div><svg class="quiz-daily-mascot" viewBox="0 0 160 120" aria-hidden="true" focusable="false"><circle cx="80" cy="58" r="54" fill="#f3e6b6"/><g stroke="#725b48" stroke-width="2.5" stroke-linejoin="round"><path d="M10 51q-8-32 18-27l13 13m26 0 12-13q24-4 16 26l-15 17" fill="#c28a61"/><path d="M24 41q28-20 53 0 17 16 5 38-10 18-31 16T20 78q-10-22 4-37" fill="#e6ba89"/><path d="M29 68q24-14 44 0 4 21-23 21T29 68" fill="#f7e5ce" stroke="none"/><path d="M91 45l-1-25 20 15q12-4 23 0l18-15-1 31q13 28-8 41-19 11-38 0-21-13-13-47" fill="#d8c2a1"/><path d="M94 30l10 9-9 4m51-13-9 10 9 3" fill="#d9a491" stroke="none"/><path d="M105 65q6 5 11 0m13 0q6 5 11 0M36 58q4-4 8 0m17 0q4-4 8 0" fill="none" stroke-linecap="round"/><path d="m46 69 11 0-5 6z m72 2 9 0-4 5z" fill="#725b48"/><path d="M52 76q-5 7-11 2m11-2q5 7 11 2m60-1q-5 7-10 3m10-3q5 7 10 3" fill="none" stroke-linecap="round"/></g><path d="M80 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#c68d38"/></svg></section><p class="quiz-eyebrow">SELECT YOUR COURSE</p><fieldset><legend>今日はどのコース？</legend><div class="quiz-course-grid">'
-            + "".join(course_cards) + '</div></fieldset><p>全50問から毎回6問。時間制限はありません。</p></div>'
+            + "".join(course_cards) + '</div></fieldset><p>全58問から毎回6問。時間制限はありません。</p></div>'
             '<div id="quiz-play-top" hidden><span id="quiz-course-name"></span><button id="quiz-back" type="button">コース選択に戻る</button></div>'
             '<progress id="quiz-progress" max="6" value="0" aria-label="クイズの進行状況" hidden></progress>'
             '<noscript><p>クイズにはJavaScriptが必要です。上のリンクから読み物を楽しめます。</p></noscript>'
@@ -611,7 +643,7 @@ QUIZ_SCRIPT = """
 
 
 def quiz_entry():
-    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、50問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
+    return (f'<section id="life-quiz" class="quiz-entry"><div><p class="pet-life-kicker">ちょっとひと休み</p><h2>犬猫ものしりクイズ</h2><p>犬・猫・混合の3コース。今日の6問や、58問からのランダム出題に挑戦。</p></div><a class="quiz-entry-link" href="{BASE}life/quiz/">クイズで遊ぶ →</a></section>')
 
 def quiz_body():
     return (f'<main id="main" class="main wrap quiz-page"><a class="pet-life-link" href="{BASE}life/">← 暮らしの読み物</a>'
@@ -646,4 +678,5 @@ def article_body(a):
             f'<p class="pet-life-kicker">{e(a["species"])}との暮らし / {e(a["theme"])}</p><h1>{e(a["title"])}</h1>'
             f'<p>{e(a["lead"])}</p>' + article_art(a,"pet-life-hero") + sections + checklist(a)
             + f'<section class="pet-life-sources"><h2>参考情報</h2><p>編集時の確認日：{e(a.get("reviewed", REVIEWED))}。一般的な情報であり、個別の診断や治療の助言ではありません。</p><ul>{sources}</ul></section>'
+            + (quiz_entry() if a["theme"] == "感覚の科学" else "")
             + related + '<section><h2>ほかの暮らしの読み物</h2>' + cards(a['slug'],limit=3) + f'<a class="pet-life-link" href="{BASE}life/">すべての読み物へ →</a></section></article></main>')

@@ -47,21 +47,21 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      };
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
-      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog','head-tilt','high-places','bedtime-circles','keyboard-moments'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing','head-tilt':'dog-head-tilt','high-places':'cat-high-places','bedtime-circles':'dog-bedtime-circles','keyboard-moments':'cat-keyboard-moments'}[name];
+      if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog','head-tilt','high-places','bedtime-circles','keyboard-moments','color-vision','whiskers'].includes(name)){
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing','head-tilt':'dog-head-tilt','high-places':'cat-high-places','bedtime-circles':'dog-bedtime-circles','keyboard-moments':'cat-keyboard-moments','color-vision':'dog-color-vision','whiskers':'cat-whiskers'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
       }
       if(name==='index'){
        const cards=page.locator('.pet-life-index .pet-life-card');
-       assert.equal(await cards.count(),13);
-       assert.equal(await cards.evaluateAll(els=>new Set(els.map(el=>el.dataset.lifeArticle)).size),13);
-       assert.equal(await cards.filter({has:page.locator('img.scene-art')}).count(),13);
+       assert.equal(await cards.count(),15);
+       assert.equal(await cards.evaluateAll(els=>new Set(els.map(el=>el.dataset.lifeArticle)).size),15);
+       assert.equal(await cards.filter({has:page.locator('img.scene-art')}).count(),15);
        assert.equal(await page.locator('.pet-life-magazine .pet-life-card:visible').count(),6);
        assert.equal(await cards.first().getAttribute('data-life-theme'),'季節の暮らし');
-       assert.equal(await cards.nth(2).getAttribute('data-life-article'),'cat-keyboard-moments');
-       assert.equal(await cards.nth(3).getAttribute('data-life-article'),'dog-bedtime-circles');
+       assert.equal(await cards.nth(2).getAttribute('data-life-article'),'cat-whiskers');
+       assert.equal(await cards.nth(3).getAttribute('data-life-article'),'dog-color-vision');
        for(const card of await page.locator('.pet-life-magazine .pet-life-card:visible').all()){
         const img=card.locator('img.scene-art');
         await verifyScene(img,name);
@@ -132,7 +132,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await course.count(),3);
      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),base+'life/quiz/');
      for(const art of await quiz.locator('.quiz-course-scenes img').all())await verifyScene(art,'quiz-course-art');
-     assert.equal(await quiz.locator('[data-question]').count(),50);
+     assert.equal(await quiz.locator('[data-question]').count(),58);
      await shot('quiz-course');
      const playRound=async(kind,takeShots=false)=>{
       const ids=new Set(),animals=[];
@@ -199,7 +199,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert(yesterday.every(id=>!today.includes(id)),'Consecutive daily rounds repeated questions');
      if(browserName==='chromium'&&width===390){
       const covered=new Set([...today,...yesterday]);
-      for(let day=6;day<=12;day++){
+      for(let day=6;day<=13;day++){
        await page.clock.setFixedTime(new Date(Date.UTC(2026,11,day-1,15,1)));
        await page.reload({waitUntil:'domcontentloaded'});
        await quiz.locator('#quiz-daily-start').click();
@@ -208,8 +208,8 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
        current.forEach(id=>covered.add(id));
        yesterday=current;
       }
-      assert.equal(covered.size,50,'Nine consecutive daily rounds did not cover bank');
-      console.log('PET_QUIZ_FULL_BANK '+JSON.stringify({questions:covered.size,days:9,browserName,width}));
+      assert.equal(covered.size,58,'Ten consecutive daily rounds did not cover bank');
+      console.log('PET_QUIZ_FULL_BANK '+JSON.stringify({questions:covered.size,days:10,browserName,width}));
      }
      assert.deepEqual(await page.evaluate(()=>({local:JSON.stringify(localStorage),session:JSON.stringify(sessionStorage)})),quizStored);
      await page.locator('.quiz-page > a').first().click();
@@ -217,26 +217,33 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      const species=page.locator('#life-filter-species'),theme=page.locator('#life-filter-theme');
      const visibleCards=page.locator('.pet-life-magazine .pet-life-card:visible');
      const count=page.locator('#life-result-count'),more=page.locator('#life-more');
-     assert.equal(await count.textContent(),'13件中 6件を表示');
+     assert.equal(await count.textContent(),'15件中 6件を表示');
      await more.click();
      assert.equal(await visibleCards.count(),12);
-     assert.equal(await count.textContent(),'13件中 12件を表示');
+     assert.equal(await count.textContent(),'15件中 12件を表示');
      await more.click();
-     assert.equal(await visibleCards.count(),13);
-     assert.equal(await count.textContent(),'13件中 13件を表示');
+     assert.equal(await visibleCards.count(),15);
+     assert.equal(await count.textContent(),'15件中 15件を表示');
      assert(!(await more.isVisible()));
      for(const card of await visibleCards.all())await verifyScene(card.locator('img.scene-art'),'index-expanded');
      await species.selectOption('猫');
      assert.equal(await visibleCards.count(),6);
-     assert.equal(await count.textContent(),'7件中 6件を表示');
+     assert.equal(await count.textContent(),'8件中 6件を表示');
      await more.click();
-     assert.equal(await visibleCards.count(),7);
+     assert.equal(await visibleCards.count(),8);
      await theme.selectOption('季節の暮らし');
      assert.equal(await visibleCards.count(),1);
      assert.equal(await visibleCards.first().getAttribute('data-life-article'),'cat-winter-rest');
      await theme.selectOption('犬猫あるある');
      assert.equal(await visibleCards.count(),1);
      assert.equal(await visibleCards.first().getAttribute('data-life-article'),'cat-keyboard-moments');
+     await theme.selectOption('感覚の科学');
+     assert.equal(await visibleCards.count(),1);
+     assert.equal(await visibleCards.first().getAttribute('data-life-article'),'cat-whiskers');
+     await species.selectOption('犬');
+     assert.equal(await visibleCards.count(),1);
+     assert.equal(await visibleCards.first().getAttribute('data-life-article'),'dog-color-vision');
+     await species.selectOption('猫');
      await theme.selectOption('一緒に遊ぶ');
      assert.equal(await visibleCards.count(),0);
      assert(await page.locator('#life-empty').isVisible());
@@ -255,6 +262,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      await page.locator('.pet-life-article > a').first().click();
      await page.waitForURL(base+'life/');
      await page.locator('#life-filter-species').selectOption('犬');
+     if(await more.isVisible())await more.click();
      await page.locator('[data-life-article="dog-find-toy"]').click();
      await page.waitForURL(base+'life/dog-find-toy/');
      assert.equal(await page.locator('.pet-life-related a').getAttribute('href'),base+'categories/dog-toys/');
@@ -285,7 +293,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      assert.equal(await page.locator('.pet-life-sources a').count(),2);
      assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
      await shot('litter');
-     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog'],['dog-head-tilt','head-tilt'],['cat-high-places','high-places'],['dog-bedtime-circles','bedtime-circles'],['cat-keyboard-moments','keyboard-moments']]){
+     for(const [slug,shotName] of [['cat-slow-blink','blink'],['dog-sniff-walk','sniff'],['cat-winter-rest','winter-cat'],['dog-winter-walk','winter-dog'],['cat-self-grooming','groom-cat'],['dog-gentle-brushing','groom-dog'],['dog-head-tilt','head-tilt'],['cat-high-places','high-places'],['dog-bedtime-circles','bedtime-circles'],['cat-keyboard-moments','keyboard-moments'],['dog-color-vision','color-vision'],['cat-whiskers','whiskers']]){
       await page.locator('.pet-life-article > a').first().click();
       await page.waitForURL(base+'life/');
       await page.locator('#life-filter-species').selectOption(slug.startsWith('cat-')?'猫':'犬');
@@ -295,6 +303,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
       assert.equal(await page.locator('.pet-life-sources a').count(),2);
       assert.equal(await page.locator('.pet-life-related').count(),0);
       assert.equal(await page.locator('a[data-affiliate-link]').count(),0);
+      if(['dog-color-vision','cat-whiskers'].includes(slug))assert.equal(await page.locator('.quiz-entry a').getAttribute('href'),base+'life/quiz/');
       await shot(shotName);
      }
      await page.locator((width<700?'.mobile-dock':'.topnav')+' a[href="'+base+'categories/pet-sheets/"]').click();
