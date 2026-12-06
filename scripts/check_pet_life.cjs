@@ -48,7 +48,7 @@ const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-lif
      const shot=async(name)=>{
       assert.equal(await page.locator('h1').count(),1);
       if(['cat','dog','litter','blink','sniff','winter-cat','winter-dog','groom-cat','groom-dog','head-tilt','high-places','bedtime-circles','keyboard-moments','color-vision','whiskers','nose-science','low-light-vision'].includes(name)){
-       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing','head-tilt':'dog-head-tilt','high-places':'cat-high-places','bedtime-circles':'dog-bedtime-circles','keyboard-moments':'cat-keyboard-moments','color-vision':'dog-color-vision','whiskers':'cat-whiskers'}[name];
+       const slug={cat:'cat-cardboard-box',dog:'dog-find-toy',litter:'cat-litter-room',blink:'cat-slow-blink',sniff:'dog-sniff-walk','winter-cat':'cat-winter-rest','winter-dog':'dog-winter-walk','groom-cat':'cat-self-grooming','groom-dog':'dog-gentle-brushing','head-tilt':'dog-head-tilt','high-places':'cat-high-places','bedtime-circles':'dog-bedtime-circles','keyboard-moments':'cat-keyboard-moments','color-vision':'dog-color-vision','whiskers':'cat-whiskers','nose-science':'dog-nose-science','low-light-vision':'cat-low-light-vision'}[name];
        const img=page.locator('.pet-life-hero.scene-art');
        assert.equal(await img.getAttribute('src'),base+'assets/living/'+slug+'.svg');
        await verifyScene(img,name);
