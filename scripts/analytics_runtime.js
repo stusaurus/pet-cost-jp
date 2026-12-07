@@ -76,6 +76,18 @@
     $$(imageSelector).forEach(img => {
       if (img.complete && img.naturalWidth === 0) showImageUnavailable(img);
     });
+    const featuredImage = $('[data-featured-image]');
+    const missingImage = $('.listing-missing');
+    function showFeaturedImage(available) {
+      if (!featuredImage || !missingImage) return;
+      featuredImage.hidden = !available;
+      missingImage.hidden = available;
+    }
+    if (featuredImage) {
+      featuredImage.addEventListener('error', () => showFeaturedImage(false));
+      featuredImage.addEventListener('load', () => showFeaturedImage(true));
+      if (featuredImage.complete) showFeaturedImage(featuredImage.naturalWidth > 0);
+    }
     const HOME_KEY = 'pet_cost_household_v1';
     let household = {};
     try { const stored = JSON.parse(localStorage.getItem(HOME_KEY) || '{}'); if (stored && typeof stored === 'object' && !Array.isArray(stored)) household = stored; } catch (_) {}
@@ -622,10 +634,11 @@
       text('[data-featured-total]', '商品総額 ' + formatYen(total(row)));
       text('[data-featured-quantity]', quantityLabel(row) + ' · ' + row.dataset.quantityEvidence);
       text('[data-featured-shipping]', row.dataset.shipping || '送料は楽天で確認');
-      const img = $('[data-featured-image]');
-      if (img) {
-        img.hidden = !row.dataset.image;
-        if (row.dataset.image) { img.src = row.dataset.image; img.alt = name(row); } else img.removeAttribute('src');
+      if (featuredImage) {
+        const src = row.dataset.image;
+        if (!src) featuredImage.removeAttribute('src');
+        else if (src !== featuredImage.getAttribute('src')) featuredImage.src = src;
+        showFeaturedImage(Boolean(src) && (!featuredImage.complete || featuredImage.naturalWidth > 0));
       }
       const mount = $('[data-featured-reasons]');
       if (mount) {

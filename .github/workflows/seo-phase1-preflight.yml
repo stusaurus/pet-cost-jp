@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/setup-node@v4
@@ -39,6 +40,15 @@ jobs:
           node -e "const {chromium,webkit}=require('/tmp/sheet-qa/node_modules/playwright'); const fs=require('fs'); for(const b of [chromium,webkit]) { if (!fs.existsSync(b.executablePath())) throw Error('Missing browser: '+b.executablePath()); }"
           NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_sheet_presentation.cjs
           SHEET_QA_BROWSER=webkit NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_sheet_presentation.cjs
+      - name: Compare journal and purchase layouts against the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          NODE_PATH: /tmp/sheet-qa/node_modules
+        run: |
+          git worktree add --detach /tmp/pet-journal-base "$BASE_SHA"
+          python /tmp/pet-journal-base/scripts/build_site.py --reuse-data
+          node scripts/check_journal_design.cjs /tmp/pet-journal-base/site
       - name: Verify lifestyle editorial pages across Chromium and WebKit
         run: NODE_PATH=/tmp/sheet-qa/node_modules node scripts/check_pet_life.cjs
       - name: Save unpublished sheet comparison evidence
