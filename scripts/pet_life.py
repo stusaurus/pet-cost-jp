@@ -408,11 +408,26 @@ def cards(exclude=None, species=None, limit=None, theme=None, magazine=False):
         f'<strong>{e(a["title"])}</strong><small>読み物を読む →</small></span></a>' for a in selected
     ) + '</div>'
 
+def living_routes():
+    routes = (
+        ("cat-winter-rest", "cat-adult", "季節の暮らし", "冬の猫の居場所づくり"),
+        ("dog-find-toy", "play-hide", "室内の遊び", "雨の日のおもちゃ探し"),
+        ("cat-litter-room", "litter", "トイレの悩み", "猫のトイレ、どこに置く？"),
+    )
+    links = "".join(
+        f'<a href="{BASE}life/{slug}/"><img src="{BASE}assets/living/{art}.webp" '
+        f'width="160" height="120" alt="" loading="lazy"><span><small>{topic}</small>'
+        f'<strong>{title}</strong></span><b aria-hidden="true">↗</b></a>'
+        for slug, art, topic, title in routes
+    )
+    return f'<nav class="living-routes" aria-label="暮らしの場面から探す">{links}</nav>'
+
+
 def homepage_section():
     return ('<section class="pet-life-section" id="pet-life" aria-labelledby="pet-life-heading">'
             '<p class="pet-life-kicker">うちの子との毎日</p><h2 id="pet-life-heading">読む、知る、一緒に楽しむ。</h2>'
             '<p>買い物がない日にも。犬と猫の小さな発見を集めました。</p>'
-            + quiz_entry() + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a></section>')
+            + cards(limit=3) + f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物をすべて見る →</a>' + quiz_entry() + '</section>')
 
 MAGAZINE_SCRIPT = """
 <script>
@@ -688,7 +703,9 @@ def index_body():
     return ('<main id="main" class="main wrap"><div class="pet-life-index">'
             f'<a class="pet-life-link" href="{BASE}">ホームへ</a><p class="pet-life-kicker">犬と猫との暮らし</p>'
             '<h1>うちの子との毎日</h1><p>身近な行動の理由や、今日できる遊びを紹介します。</p>'
-            '<section class="pet-life-feature"><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、室内の居場所づくり。季節の読み物を先頭に、そのあと新着順で紹介します。</p></section>'
+            '<section class="pet-life-feature"><div><p class="pet-life-kicker">季節のおすすめ</p><h2>冬を心地よく過ごす</h2><p>寒い日の散歩と、猫がくつろげる部屋づくり。</p></div>'
+            f'<a href="{BASE}life/dog-winter-walk/"><img src="{BASE}assets/living/dog-winter-walk.svg" width="128" height="96" alt="">冬の犬の散歩 →</a>'
+            f'<a href="{BASE}life/cat-winter-rest/"><img src="{BASE}assets/living/cat-winter-rest.svg" width="128" height="96" alt="">猫の居場所づくり →</a></section>'
             + quiz_entry()
             + '<section class="pet-life-magazine" aria-labelledby="life-magazine-heading"><h2 id="life-magazine-heading">読み物を探す</h2>'
             '<div class="pet-life-filters" hidden><label for="life-filter-species">動物<select id="life-filter-species"><option value="">すべて</option><option value="猫">猫</option><option value="犬">犬</option></select></label>'
@@ -704,7 +721,7 @@ def index_body():
 def article_body(a):
     sources = "".join(f'<li><a href="{e(url)}" rel="noopener" target="_blank">{e(label)}</a></li>' for label,url in a["sources"])
     sections = "".join(f'<section><h2>{e(title)}</h2><p>{e(body)}</p></section>' for title,body in a["sections"])
-    related = (f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="pet-life-link" href="{BASE}categories/{e(a["related"])}/">{e(a["related_label"])} →</a></section>' if a.get("related") else "")
+    related = (f'<section class="pet-life-related"><h2>必要なときだけ、用品選びも</h2><p>新しく買う必要はありません。買い替えを検討する場合は、商品の安全条件・仕様を確認してください。</p><a class="related-supply" href="{BASE}categories/{e(a["related"])}/"><img src="{BASE}assets/living/{e("litter" if a["related"] == "cat-litter" else a["related"])}.webp" width="120" height="90" alt="" loading="lazy"><strong>{e(a["related_label"])} →</strong></a></section>' if a.get("related") else "")
     return (f'<main id="main" class="main wrap"><article class="pet-life-article">'
             f'<a class="pet-life-link" href="{BASE}life/">暮らしの読み物一覧へ</a>'
             f'<p class="pet-life-kicker">{e(a["species"])}との暮らし / {e(a["theme"])}</p><h1>{e(a["title"])}</h1>'

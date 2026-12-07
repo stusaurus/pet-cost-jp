@@ -28,6 +28,7 @@ SITE_NAME = 'ペット用品コスパ比較'
 CSS = (ROOT / 'assets' / 'comparison.css').read_text(encoding='utf-8')
 CSS += '\n' + (ROOT / 'assets' / 'living.css').read_text(encoding='utf-8')
 CSS += '\n' + pet_life.STYLE
+CSS += '\n' + (ROOT / 'assets' / 'journal.css').read_text(encoding='utf-8')
 
 
 def yen(value):
@@ -381,7 +382,7 @@ def featured_box(category, item, items=None):
     middle = comparison_stats(items)['median']
     label = group_label(category, category.get('default_group', 'all'))
     attrs = affiliate_attrs(category, item, 1, 'featured_product') if item else 'data-affiliate-link'
-    image = f'<img class="featured-img" data-featured-image src="{esc(item.get("image", ""))}" alt="{esc(display_name(item["name"]))}" width="64" height="64">' if item and item.get('image') else '<img class="featured-img" data-featured-image alt="" width="64" height="64" hidden>'
+    image = f'<img class="featured-img" data-featured-image src="{esc(item.get("image", ""))}" alt="" width="128" height="128">' if item and item.get('image') else '<img class="featured-img" data-featured-image alt="" width="64" height="64" hidden>'
     reason_html = ''.join(f'<span class="cover-reason{" is-primary" if i == 0 else ""}" data-reason-role="{role}">{esc(text)}</span>' for i, (role, text) in enumerate(reason_badges(item, items, middle) if item else []) if role != 'median')
     shipping_scope = '送料込み' if item and str(item.get('postage_flag')) == '0' else '送料未加算'
     return f'''<div class="answer-surface featured" data-featured-box {'hidden' if not item else ''}>
@@ -389,13 +390,15 @@ def featured_box(category, item, items=None):
       <div class="answer-layout"><div class="answer-data">
         <h2 class="answer-heading" data-featured-badge>掲載単価最小（{shipping_scope}）</h2>
         <div class="answer-price-line"><strong class="featured-unit" data-featured-unit>{yen(item['unit_price']) if item else '-'}</strong><span class="metric">/ {esc(category['metric_label'])}</span></div>
+      </div><div class="answer-product"><div class="listing-visual">{image}<span class="listing-missing" {'hidden' if item and item.get("image") else ''}>商品画像なし</span></div><div><h3 class="featured-title" data-featured-title>{esc(display_name(item['name'])) if item else ''}</h3><p class="featured-shop" data-featured-shop>{esc(item.get('shop')) if item else ''}</p></div>
+        <div class="answer-checkout"><p class="featured-total" data-featured-total>商品総額 {yen(item['price']) if item else '-'}</p><p class="featured-quantity" data-featured-quantity>{quantity_text(category, item) + ' · ' + esc(item['quantity_evidence']) if item else ''}</p><p class="shipping" data-featured-shipping>{shipping_label(item.get('postage_flag')) if item else ''}</p><div class="featured-action"><a class="btn" {attrs}>楽天で確認</a></div></div>
+      </div><div class="usage-outcome" data-featured-usage hidden></div></div>
+      <details class="answer-evidence"><summary>中央値との差・単価の計算根拠</summary>
         <div class="answer-diff"><strong class="featured-diff" data-featured-diff>{esc(relative_price_label(item['unit_price'], middle)) if item else ''}</strong><span class="diff-amount" data-featured-gap-amount>{yen(middle-item['unit_price']) if item else '-'} / {esc(category['metric_label'])}の差</span></div>
         {price_chart(item['unit_price'] if item else 0, middle, category['metric_label'], 'answer')}
         <p class="chart-note">同条件の掲載商品との比較。過去価格ではありません。</p>
         <div class="answer-reasons"><p class="reason-title">なぜ、この単価になる？</p><p class="reason-formula" data-featured-formula>{yen(item['price']) + ' ÷ ' + quantity_text(category, item) if item else '-'} = {yen(item['unit_price']) if item else '-'}</p><div class="cover-reasons" data-featured-reasons aria-label="安さの理由">{reason_html}</div><details class="answer-proof"><summary>数量・比較の根拠を見る</summary><p class="reason-copy">商品名で確認できた総数量を使って計算しています。サイズ・素材・対応シリーズが曖昧な候補は掲載せず、更新ごとに分類・数量・単価・重複を監査しています。品質やペットとの相性を保証するものではありません。</p></details></div>
-      <div class="usage-outcome" data-featured-usage hidden></div></div><div class="answer-product">{image}<div><h3 class="featured-title" data-featured-title>{esc(display_name(item['name'])) if item else ''}</h3><p class="featured-shop" data-featured-shop>{esc(item.get('shop')) if item else ''}</p></div>
-        <div class="answer-checkout"><p class="featured-total" data-featured-total>商品総額 {yen(item['price']) if item else '-'}</p><p class="featured-quantity" data-featured-quantity>{quantity_text(category, item) + ' · ' + esc(item['quantity_evidence']) if item else ''}</p><p class="shipping" data-featured-shipping>{shipping_label(item.get('postage_flag')) if item else ''}</p><div class="featured-action"><a class="btn" {attrs}>楽天で確認</a></div></div>
-      </div></div><p class="answer-caveat">掲載商品価格を数量で割った単価の比較です。送料別商品の送料は未加算のため、支払総額の最安順位ではありません。品質・吸収力・相性の順位でもありません。</p></div>'''
+      </details><p class="answer-caveat">掲載商品価格を数量で割った単価の比較です。送料別商品の送料は未加算のため、支払総額の最安順位ではありません。品質・吸収力・相性の順位でもありません。</p></div>'''
 
 
 def snapshot_cards(category, items):
@@ -538,8 +541,8 @@ def category_page(category, items, categories, updated, fixed_group=None):
     fit_note = {'pet-sheets': 'いつものサイズだけで比較します。厚さ・吸収力は商品ごとに確かめてください。', 'cat-litter': 'いつもの素材・用途だけで比較します。kgからLへの推測換算はしません。', 'system-toilet-sheets': '本体に合うシリーズだけで比較します。寸法・対応機種は購入前に商品ページで確認してください。'}[category['id']]
     suffix = 'L' if category['metric'] == 'per_liter' else '枚'
     search_heading = {
-        'pet-sheets': 'ペットシーツのサイズ別価格比較と30日分の購入枚数計算',
-        'cat-litter': '猫砂の素材別1L単価比較と1か月の購入量計算',
+        'pet-sheets': 'ペットシーツの価格比較と30日分の買い足し計算',
+        'cat-litter': '猫砂の素材別価格比較と1か月の購入量計算',
         'system-toilet-sheets': 'システムトイレ用シートの対応商品と1枚単価比較',
     }[category['id']]
     search_intro = {
@@ -556,12 +559,16 @@ def category_page(category, items, categories, updated, fixed_group=None):
         material_note = {'paper': '紙製でも固まり方や処理方法は商品により異なります。', 'okara': 'おから製でも原材料・処理方法は商品により異なります。', 'wood': '木製でも固まる砂とシステムトイレ用チップは用途が異なります。', 'mineral': '鉱物系でも粒の大きさ・粉立ち・処理方法は商品により異なります。'}[fixed_group]
         search_heading = f'{material_name}の猫砂の価格比較・30日分の購入量計算'
         search_intro = f'{material_name}の猫砂を1L単価・商品価格・送料条件で比較し、月間使用量から購入セット数と余る量を計算できます。{material_note}使用中のトイレへの適合を購入前に確認してください。kgのみの商品は推測換算しません。'
+    # Keep the price and quantity phrases together when the heading wraps.
+    split_at = '・' if fixed_group else 'と'
+    heading_parts = search_heading.split(split_at, 1)
+    heading_html = esc(heading_parts[0] + split_at) + '<wbr><span>' + esc(heading_parts[1]) + '</span>'
     entry_links = {
-        'pet-sheets': [('#monthly-sheet-guide-heading', '30日分の必要枚数を知る'),
-                       ('#comparison-conditions', 'サイズ別に価格を比べる'),
+        'pet-sheets': [('#comparison-conditions', 'サイズを選んで比べる'),
+                       ('#monthly-sheet-guide-heading', '30日分の必要枚数'),
                        ('#comparison-method', '比較方法を確認する')],
-        'cat-litter': [('#monthly-litter-heading', '1か月の必要量を知る'),
-                       ('#comparison-conditions', '素材別に価格を比べる'),
+        'cat-litter': [('#comparison-conditions', '素材を選んで比べる'),
+                       ('#monthly-litter-heading', '1か月の必要量'),
                        ('#comparison-method', '比較方法を確認する')],
         'system-toilet-sheets': [('#comparison-conditions', '対応シリーズを選ぶ'),
                                 ('#comparison-method', '比較方法を確認する')],
@@ -589,14 +596,9 @@ def category_page(category, items, categories, updated, fixed_group=None):
             links.insert(0, f'<a class="text-link" href="{BASE_URL}categories/cat-litter/">全素材の比較へ →</a>')
         size_navigation = '<nav class="results-bridge" aria-label="猫砂の素材別比較">' + ''.join(links) + '</nav>'
     body = f'''{nav(categories, category['id'])}
-    <header class="page-intro wrap"><div class="category-intro-copy"><p class="home-kicker">うちの子の、いつもの用品</p><h1>{esc(search_heading)}</h1><p class="intro-copy">{esc(search_intro)}</p><span class="updated">最終更新 {esc(updated)}</span></div><div class="category-art">{care_art(category['id'], role='category')}</div></header>
+    <header class="page-intro wrap"><div class="category-intro-copy"><p class="home-kicker">うちの子の、いつもの用品</p><h1>{heading_html}</h1><p class="intro-copy">{esc(search_intro)}</p><span class="updated">最終更新 {esc(updated)}</span></div><div class="category-art">{care_art(category['id'], role='category')}</div></header>
     <main id="main" class="main wrap" data-metric="{category['metric']}" data-metric-label="{category['metric_label']}">
       {entry_navigation}
-      <a class="text-link" href="{BASE_URL}#pet-journey">うちの子と用品を選び直す →</a>
-      {size_navigation}
-      {sheet_size_overview(category, items) if not fixed_group else ''}
-      {monthly_pet_sheet_guide() if category['id'] == 'pet-sheets' else cat_litter_monthly_guide() if category['id'] == 'cat-litter' else ''}
-      {profile('dog' if category['id'] == 'pet-sheets' else 'cat')}
       <section class="condition-panel" id="comparison-conditions" aria-labelledby="condition-heading" data-condition-panel>
         <div class="condition-heading-row"><div><div class="step-label"><span class="step-number">01</span>まずは、いつも使うものから</div><h2 id="condition-heading">{prompt}</h2></div><span class="condition-progress" data-condition-progress>条件を選ぶ <span aria-hidden="true">→</span> 比較する</span></div>
         <p class="condition-note">{fit_note}</p>
@@ -643,11 +645,17 @@ def category_page(category, items, categories, updated, fixed_group=None):
         <div class="calc-output" aria-live="polite" aria-atomic="true"><p class="calc-placeholder" data-calc-placeholder><b>袋の値段を、同じ単位に。</b>値段 ÷ 総数量で{category['metric_label']}単価に換算し、現在掲載中の楽天商品と比べます。</p><div data-calc-result hidden></div></div></div>
         <p class="calc-disclaimer">店頭商品も選択中の条件と合うか確認してください。送料別の掲載商品は送料未加算です。吸収力・素材の質・ペットとの相性は価格比較に含みません。</p>
       </section>
+      </div>
+      <a class="text-link" href="{BASE_URL}#pet-journey">うちの子と用品を選び直す →</a>
+      {size_navigation}
+      {sheet_size_overview(category, items) if not fixed_group else ''}
+      {monthly_pet_sheet_guide() if category['id'] == 'pet-sheets' else cat_litter_monthly_guide() if category['id'] == 'cat-litter' else ''}
+      {profile('dog' if category['id'] == 'pet-sheets' else 'cat')}
       <section class="section method-section" id="comparison-method" aria-label="比較方法とよくある質問">
         <details class="method-details"><summary>比較するときのポイント</summary>{guide_html(category)}</details>
         <details class="method-details"><summary>このランキングの作り方</summary><p class="method">楽天市場の商品名に明記された枚数・容量だけを使い、「掲載商品価格 ÷ 総数量」で単価を計算します。</p><ul class="method method-list"><li>サイズ・容量が一意に確定できない選択式商品は除外</li><li>kgしかない猫砂はLへ推測換算しない</li><li>中古・訳あり・定期便・ふるさと納税などは除外</li><li>同じ商品ファミリーは最小単価と最小商品価格の最大2件まで</li><li>中央値は単価を安い順に並べた中央の値。偶数件では中央2件の平均</li><li>表示単価は小数点以下を丸めています。順位と価格差は丸める前の値で計算</li></ul><p class="method">これは送料別商品の送料を加算しない商品価格の単価順位です。支払総額の順位ではなく、吸収力・消臭力・原材料・ペットとの相性の評価でもありません。</p></details>
         <h2>よくある質問</h2>{faq_html(category)}
-      </section></div>
+      </section>
       {category_choice_guide(category)}
     </main>{footer()}{mobile_dock(categories, category['id'])}'''
     if category['id'] == 'pet-sheets':
@@ -689,7 +697,8 @@ def homepage(categories, summaries, updated):
         starts.append(f'''<a class="care-entry {category_theme(c['id'])}" data-pet-category="{c['id']}" href="{BASE_URL}categories/{c['id']}/"><span class="care-art">{care_art(c['id'])}</span><div class="care-copy"><span class="care-for">{pet}</span><h3>{esc(short_name(c))}</h3><p class="care-question">{question}</p><p class="care-choices" data-saved-condition>{choices}</p></div><span class="care-arrow" aria-hidden="true">→</span></a>''')
     schema = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': SITE_NAME, 'url': BASE_URL, 'description': 'うちで使えるペット用品を、うちの条件・使用量で比較するサイト'}
     body = f'''{nav(categories)}<main id="main" class="main wrap">
-      <header class="home-intro"><div class="home-intro-copy"><p class="home-kicker">ごはんも、遊びも、いつもの用品も。</p><h1>いつもの用品を、<br><em>うちの条件で比べよう。</em></h1><p class="home-note">いつもの用品を、使える条件から比較。<br>使用量を入れれば、何日もつか・30日分の費用も分かります。</p><nav class="hero-quick-actions" aria-label="商品選びの近道"><a class="hero-start" href="#categories">商品をすぐ比べる <span aria-hidden="true">↓</span></a><a class="hero-secondary" href="#pet-journey">犬・猫から選ぶ →</a><a class="hero-secondary" href="#pet-life">暮らしの読み物 →</a></nav></div><figure class="home-scene"><img class="home-photo" src="{BASE_URL}assets/living/home.webp" alt="朝の光の中、犬と猫がラグでくつろぐ。ごはんと遊びの道具が自然にある暮らし" width="1200" height="800" fetchpriority="high"><figcaption>その子に使えるものを、その家の暮らしで。</figcaption></figure></header>
+      <header class="home-intro"><div class="home-intro-copy"><p class="home-kicker">犬と猫の暮らし手帖</p><h1>うちの子と、<br><em>今日を楽しむ。</em></h1><p class="home-note">しぐさの理由を読んだり、雨の日の遊びを探したり。<br>いつもの用品は、使う量と買い足す金額で比べられます。</p><nav class="hero-quick-actions" aria-label="商品選びの近道"><a class="hero-start" href="#categories">商品をすぐ比べる <span aria-hidden="true">↓</span></a><a class="hero-secondary" href="#pet-journey">犬・猫から選ぶ →</a><a class="hero-secondary" href="#pet-life">暮らしの読み物 →</a></nav></div><figure class="home-scene"><img class="home-photo" src="{BASE_URL}assets/living/home.webp" alt="朝の光の中、犬と猫がラグでくつろぐ。ごはんと遊びの道具が自然にある暮らし" width="1200" height="800" fetchpriority="high"></figure></header>
+      {pet_life.living_routes()}
       {pet_life.homepage_section()}
       {journey()}
       <section class="home-comparison" id="categories" aria-labelledby="categories-heading"><div class="section-head"><div><p class="section-eyebrow">条件が決まっている方へ</p><h2 id="categories-heading">いつもの用品をすぐ比べる</h2></div><span class="section-count">サイズ・素材・本体から</span></div><div class="care-entry-grid">{''.join(starts)}</div></section>
