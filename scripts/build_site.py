@@ -390,9 +390,10 @@ def featured_box(category, item, items=None):
       <div class="answer-layout"><div class="answer-data">
         <h2 class="answer-heading" data-featured-badge>掲載単価最小（{shipping_scope}）</h2>
         <div class="answer-price-line"><strong class="featured-unit" data-featured-unit>{yen(item['unit_price']) if item else '-'}</strong><span class="metric">/ {esc(category['metric_label'])}</span></div>
-      <div class="usage-outcome" data-featured-usage hidden></div></div><div class="answer-product"><div class="listing-visual">{image}<span class="listing-missing" {'hidden' if item and item.get("image") else ''}>商品画像なし</span></div><div><h3 class="featured-title" data-featured-title>{esc(display_name(item['name'])) if item else ''}</h3><p class="featured-shop" data-featured-shop>{esc(item.get('shop')) if item else ''}</p></div>
+      </div><div class="answer-product"><div class="listing-visual">{image}<span class="listing-missing" {'hidden' if item and item.get("image") else ''}>商品画像なし</span></div><div><h3 class="featured-title" data-featured-title>{esc(display_name(item['name'])) if item else ''}</h3><p class="featured-shop" data-featured-shop>{esc(item.get('shop')) if item else ''}</p></div>
         <div class="answer-checkout"><p class="featured-total" data-featured-total>商品総額 {yen(item['price']) if item else '-'}</p><p class="featured-quantity" data-featured-quantity>{quantity_text(category, item) + ' · ' + esc(item['quantity_evidence']) if item else ''}</p><p class="shipping" data-featured-shipping>{shipping_label(item.get('postage_flag')) if item else ''}</p><div class="featured-action"><a class="btn" {attrs}>楽天で確認</a></div></div>
-      </div></div><details class="answer-evidence"><summary>中央値との差・単価の計算根拠</summary>
+      </div><div class="usage-outcome" data-featured-usage hidden></div></div>
+      <details class="answer-evidence"><summary>中央値との差・単価の計算根拠</summary>
         <div class="answer-diff"><strong class="featured-diff" data-featured-diff>{esc(relative_price_label(item['unit_price'], middle)) if item else ''}</strong><span class="diff-amount" data-featured-gap-amount>{yen(middle-item['unit_price']) if item else '-'} / {esc(category['metric_label'])}の差</span></div>
         {price_chart(item['unit_price'] if item else 0, middle, category['metric_label'], 'answer')}
         <p class="chart-note">同条件の掲載商品との比較。過去価格ではありません。</p>
@@ -563,16 +564,16 @@ def category_page(category, items, categories, updated, fixed_group=None):
     heading_parts = search_heading.split(split_at, 1)
     heading_html = esc(heading_parts[0] + split_at) + '<wbr><span>' + esc(heading_parts[1]) + '</span>'
     entry_links = {
-        'pet-sheets': [('#monthly-sheet-guide-heading', '30日分の必要枚数を知る'),
-                       ('#comparison-conditions', 'サイズ別に価格を比べる'),
+        'pet-sheets': [('#comparison-conditions', 'サイズを選んで比べる'),
+                       ('#monthly-sheet-guide-heading', '30日分の必要枚数'),
                        ('#comparison-method', '比較方法を確認する')],
-        'cat-litter': [('#monthly-litter-heading', '1か月の必要量を知る'),
-                       ('#comparison-conditions', '素材別に価格を比べる'),
+        'cat-litter': [('#comparison-conditions', '素材を選んで比べる'),
+                       ('#monthly-litter-heading', '1か月の必要量'),
                        ('#comparison-method', '比較方法を確認する')],
         'system-toilet-sheets': [('#comparison-conditions', '対応シリーズを選ぶ'),
                                 ('#comparison-method', '比較方法を確認する')],
     }[category['id']]
-    entry_navigation = ('<nav aria-label="このページでできること" class="results-bridge">'
+    entry_navigation = ('<nav aria-label="このページでできること" class="results-bridge comparison-contents">'
                         + ''.join(f'<a class="text-link" href="{href}">{esc(label)} →</a>'
                                   for href, label in entry_links) + '</nav>')
     schema = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
