@@ -46,7 +46,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           NODE_PATH: /tmp/sheet-qa/node_modules
         run: |
-          git worktree add --detach /tmp/pet-journal-base "$BASE_SHA"
+          git -c safe.directory="$GITHUB_WORKSPACE" worktree add --detach /tmp/pet-journal-base "$BASE_SHA"
           python /tmp/pet-journal-base/scripts/build_site.py --reuse-data
           node scripts/check_journal_design.cjs /tmp/pet-journal-base/site
       - name: Save before and after journal screens
