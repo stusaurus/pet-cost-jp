@@ -573,7 +573,7 @@ def category_page(category, items, categories, updated, fixed_group=None):
         'system-toilet-sheets': [('#comparison-conditions', '対応シリーズを選ぶ'),
                                 ('#comparison-method', '比較方法を確認する')],
     }[category['id']]
-    entry_navigation = ('<nav aria-label="このページでできること" class="results-bridge comparison-contents">'
+    entry_navigation = ('<nav aria-label="このページでできること" class="results-bridge">'
                         + ''.join(f'<a class="text-link" href="{href}">{esc(label)} →</a>'
                                   for href, label in entry_links) + '</nav>')
     schema = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
