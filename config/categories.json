@@ -85,6 +85,8 @@
     "group_by": "litter_material",
     "default_group": "all",
     "rank_all": true,
+    "backfill_groups": ["paper", "okara", "wood", "mineral"],
+    "backfill_per_group": 3,
     "groups": {
       "all": "すべて",
       "paper": "紙",
