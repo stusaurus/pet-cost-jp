@@ -4,7 +4,7 @@ import json
 from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 
-BASE = 'https://stusaurus.github.io/pet-cost-jp/'
+BASE = 'https://choice-kurashi.com/pet-cost-jp/'
 
 def catalog(site, format_name=lambda value: value):
     products = []

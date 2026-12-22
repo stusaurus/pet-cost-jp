@@ -3,7 +3,7 @@
 const {chromium,webkit,request}=require('playwright');
 const fs=require('node:fs'),path=require('node:path');
 const {performance}=require('node:perf_hooks');
-const base='https://stusaurus.github.io/pet-cost-jp/categories/';
+const base='https://choice-kurashi.com/pet-cost-jp/categories/';
 const configs=[
  ['pet-sheets','#sheet-marketplace','[data-sheet-mall-key]','data-sheet-mall-key','[data-sheet-product-image]'],
  ['cat-litter','#litter-marketplace','[data-litter-mall-key]','data-litter-mall-key','[data-litter-product-image]'],

@@ -4,9 +4,9 @@
 
 ## 公開サイトを使う
 
-- [ペット用品コスパ比較（公開サイト）](https://stusaurus.github.io/pet-cost-jp/)
-- [ペットシーツ｜30日の必要枚数・在庫を差し引いた買い足し計算](https://stusaurus.github.io/pet-cost-jp/categories/pet-sheets/#comparison-conditions)
-- [ペットシーツ｜使う枚数と手持ち在庫の計算例](https://stusaurus.github.io/pet-cost-jp/categories/pet-sheets/#sheet-stock-example)
+- [ペット用品コスパ比較（公開サイト）](https://choice-kurashi.com/pet-cost-jp/)
+- [ペットシーツ｜30日の必要枚数・在庫を差し引いた買い足し計算](https://choice-kurashi.com/pet-cost-jp/categories/pet-sheets/#comparison-conditions)
+- [ペットシーツ｜使う枚数と手持ち在庫の計算例](https://choice-kurashi.com/pet-cost-jp/categories/pet-sheets/#sheet-stock-example)
 
 普段使うサイズ（レギュラー・ワイド・スーパーワイド）を選び、1日に使う枚数と現在の同サイズの手持ち在庫から、30日分の不足枚数・商品ごとの必要セット数・購入額・余剰枚数を確認できます。送料別・送料不明の商品は最終送料を含めていません。吸収力・厚さ・トレー適合・購入時の価格と在庫は販売元で確認してください。
 

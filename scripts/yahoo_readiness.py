@@ -47,7 +47,7 @@ def main():
     print(json.dumps(report, ensure_ascii=False, sort_keys=True))
     print("Counts are candidate listings, not exact cross-mall matches or confirmed checkout totals.")
     try:
-        with urlopen("https://stusaurus.github.io/pet-cost-jp/data/pet-sheets.json", timeout=20) as response:
+        with urlopen("https://choice-kurashi.com/pet-cost-jp/data/pet-sheets.json", timeout=20) as response:
             catalog = json.loads(response.read(2_000_000))
         if not isinstance(catalog, dict) or not isinstance(catalog.get("items"), list) or not all(isinstance(row, dict) for row in catalog["items"]):
             raise ValueError("catalog schema")

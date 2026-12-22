@@ -55,10 +55,34 @@ jobs:
       - name: Add IndexNow verification key
         run: printf '%s' '7d4f93c2a6814eb5b0d87f216ca9e403' > site/7d4f93c2a6814eb5b0d87f216ca9e403.txt
 
+      - name: Build the moved-page copy for the former address
+        run: >-
+          python scripts/build_moved_stubs.py --site site --out moved
+          --old https://stusaurus.github.io/pet-cost-jp/
+          --new https://choice-kurashi.com/pet-cost-jp/
+          --name "ペット用品コスパ比較"
+
+      # The real site lives at https://choice-kurashi.com/pet-cost-jp/.
+      # Deploy it first; the former address gets moved pages only after this
+      # succeeds, so it never points at a missing new page.
+      - name: Deploy verified site to the new address (Cloudflare)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set; refusing to publish."
+            exit 1
+          fi
+          rm -rf cf-dist && mkdir -p cf-dist
+          cp -R site cf-dist/pet-cost-jp
+          npx --yes wrangler@4 deploy --config cloudflare/wrangler.jsonc
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: moved
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -76,18 +100,18 @@ jobs:
     steps:
       - name: Submit sitemap URLs to IndexNow
         env:
-          SITE_URL: https://stusaurus.github.io/pet-cost-jp/
+          SITE_URL: https://choice-kurashi.com/pet-cost-jp/
           INDEXNOW_KEY: 7d4f93c2a6814eb5b0d87f216ca9e403
         run: |
           python - <<'PY'
           import json, os, urllib.request, xml.etree.ElementTree as ET
           base=os.environ["SITE_URL"]; key=os.environ["INDEXNOW_KEY"]
-          # GitHub Pages project sites share stusaurus.github.io as the host.
-          # Keep the verification file at the project URL and tell IndexNow its exact location.
+          # The verification file sits inside the project path; tell IndexNow its exact location.
           key_url=base+key+".txt"
-          xml=urllib.request.urlopen(base+"sitemap.xml", timeout=20).read()
+          ua={"User-Agent":"pet-cost-jp-indexnow/1.0 (+https://choice-kurashi.com/pet-cost-jp/)"}
+          xml=urllib.request.urlopen(urllib.request.Request(base+"sitemap.xml", headers=ua), timeout=20).read()
           root=ET.fromstring(xml); urls=[e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
-          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"stusaurus.github.io","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
+          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"choice-kurashi.com","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8", **ua}, method="POST")
           try:
               with urllib.request.urlopen(req, timeout=30) as r:
                   print("IndexNow", r.status, "URLs", len(urls))

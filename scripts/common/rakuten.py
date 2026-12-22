@@ -78,6 +78,8 @@ def fetch_items(keyword: str, pages: int = 2, hits: int = 30, shop_code: str = '
             url,
             headers={
                 "accessKey": access_key,
+                # The Rakuten app is registered with the former address; keep sending it
+                # until the app registration itself is updated.
                 "Origin": "https://stusaurus.github.io",
                 "Referer": "https://stusaurus.github.io/pet-cost-jp/",
                 "User-Agent": "pet-cost-jp/0.2",

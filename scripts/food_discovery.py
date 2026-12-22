@@ -1,6 +1,6 @@
 """Reviewed food families: confirm fit before comparing purchase sizes."""
 import html
-BASE='https://stusaurus.github.io/pet-cost-jp/'
+BASE='https://choice-kurashi.com/pet-cost-jp/'
 def esc(x): return html.escape(str(x or ''),quote=True)
 def image(name):
     return f'<img class="living-art" src="{BASE}assets/living/{name}.webp" width="320" height="240" alt="" loading="lazy">'

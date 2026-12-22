@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright');
 const browserName=process.env.SHEET_QA_BROWSER||'chromium';
 if(!['chromium','webkit'].includes(browserName))throw new Error('Unsupported sheet QA browser');
 const publicSite=process.env.SHEET_QA_PUBLIC==='1';
-const qaUrl=(publicSite?'https://stusaurus.github.io/pet-cost-jp/':'http://127.0.0.1:8776/pet-cost-jp/')+'categories/pet-sheets/?test=1';
+const qaUrl=(publicSite?'https://choice-kurashi.com/pet-cost-jp/':'http://127.0.0.1:8776/pet-cost-jp/')+'categories/pet-sheets/?test=1';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'audit-results/sheet-presentation',browserName);
 fs.mkdirSync(out,{recursive:true});
@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    assert(await page.locator('[data-size-summary]').first().isVisible());
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    const canonical=await page.locator('link[rel=canonical]').getAttribute('href');
-   assert.equal(canonical,'https://stusaurus.github.io/pet-cost-jp/categories/pet-sheets/');
+   assert.equal(canonical,'https://choice-kurashi.com/pet-cost-jp/categories/pet-sheets/');
    for(const link of await page.locator('[data-size-overview]').all()){
     const group=await link.getAttribute('data-size-overview');await link.click();
     assert.equal(await page.locator('[data-group-button][aria-pressed=true]').getAttribute('data-group'),group);
