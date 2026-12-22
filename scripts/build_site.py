@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 CONFIG = ROOT / 'config' / 'categories.json'
 FIXTURE = ROOT / 'fixtures' / 'demo_products.json'
-BASE_URL = 'https://stusaurus.github.io/pet-cost-jp/'
+BASE_URL = 'https://choice-kurashi.com/pet-cost-jp/'
 SITE_NAME = 'ペット用品コスパ比較'
 CSS = (ROOT / 'assets' / 'comparison.css').read_text(encoding='utf-8')
 CSS += '\n' + (ROOT / 'assets' / 'living.css').read_text(encoding='utf-8')

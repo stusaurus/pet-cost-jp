@@ -31,7 +31,7 @@ jobs:
           node -e "const {chromium,webkit}=require('/tmp/seo-audit/node_modules/playwright'); const fs=require('fs'); for(const b of [chromium,webkit]) { if (!fs.existsSync(b.executablePath())) throw Error('Missing browser: '+b.executablePath()); }"
       - name: Audit public desktop and mobile pages
         env:
-          SEO_BASE: https://stusaurus.github.io/pet-cost-jp/
+          SEO_BASE: https://choice-kurashi.com/pet-cost-jp/
           SEO_PATHS: "categories/pet-sheets/,categories/cat-litter/,categories/system-toilet-sheets/"
         run: |
           node <<'AUDIT_NODE'

@@ -11,7 +11,7 @@ const payloads = categories.map(c => JSON.parse(fs.readFileSync(path.join(root, 
 async function open(html, id = '', options = {}) {
   const events = [], errors = [], console = new VirtualConsole();
   console.on('jsdomError', e => errors.push(e.message));
-  const dom = new JSDOM(html, { url: `https://stusaurus.github.io/pet-cost-jp/${id ? `categories/${id}/` : ''}?test=1`, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: console,
+  const dom = new JSDOM(html, { url: `https://choice-kurashi.com/pet-cost-jp/${id ? `categories/${id}/` : ''}?test=1`, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: console,
     beforeParse(window) {
       window.gtag = (...args) => events.push(args);
       window.dataLayer = [];
@@ -892,7 +892,7 @@ test('dedicated size landings open their own products despite a different saved 
     for(const household of [undefined, {'pet-sheets':{group:other,usage:5}}]){
       const p=await open(html,'pet-sheets/'+slug,{household});
       try {
-        assert.equal(get(p,'link[rel="canonical"]').href,'https://stusaurus.github.io/pet-cost-jp/categories/pet-sheets/'+slug+'/');
+        assert.equal(get(p,'link[rel="canonical"]').href,'https://choice-kurashi.com/pet-cost-jp/categories/pet-sheets/'+slug+'/');
         assert.equal(all(p,'[data-group-button]').length,1);
         assert.equal(get(p,'[data-group-button][aria-pressed="true"]').dataset.group,group);
         assert.equal(get(p,'[data-comparison-results]').hidden,false);
@@ -917,7 +917,7 @@ test('dedicated litter pages keep the selected material and exclude a different 
     for(const household of [undefined, {'cat-litter':{group:group==='paper'?'wood':'paper',usage:10}}]){
       const p=await open(html,'cat-litter/'+group,{household});
       try {
-        assert.equal(get(p,'link[rel="canonical"]').href,'https://stusaurus.github.io/pet-cost-jp/categories/cat-litter/'+group+'/');
+        assert.equal(get(p,'link[rel="canonical"]').href,'https://choice-kurashi.com/pet-cost-jp/categories/cat-litter/'+group+'/');
         assert.equal(all(p,'[data-group-button]').length,1);
         assert.equal(get(p,'[data-group-button][aria-pressed="true"]').dataset.group,group);
         assert.equal(get(p,'[data-comparison-results]').hidden,false);
@@ -944,7 +944,7 @@ test('homepage exposes all seven dedicated search entries as direct HTML links',
   const links=[...doc.querySelectorAll('a[data-home-dedicated-entry]')];
   const paths=['pet-sheets/regular','pet-sheets/wide','pet-sheets/super-wide','cat-litter/paper','cat-litter/okara','cat-litter/wood','cat-litter/mineral'];
   assert.equal(links.length,paths.length);
-  assert.deepEqual(links.map(a=>a.getAttribute('href')).sort(),paths.map(p=>'https://stusaurus.github.io/pet-cost-jp/categories/'+p+'/').sort());
+  assert.deepEqual(links.map(a=>a.getAttribute('href')).sort(),paths.map(p=>'https://choice-kurashi.com/pet-cost-jp/categories/'+p+'/').sort());
   for(const a of links){
     assert.ok(a.textContent.trim());
     assert.equal(a.closest('[hidden],details'),null);

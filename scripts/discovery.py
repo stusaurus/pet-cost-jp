@@ -1,7 +1,7 @@
 """The household exploration layer; independent of consumable comparisons."""
 import html
 from food_discovery import food_choices
-BASE='https://stusaurus.github.io/pet-cost-jp/'
+BASE='https://choice-kurashi.com/pet-cost-jp/'
 def esc(x): return html.escape(str(x or ''),quote=True)
 def art(name,cls=''):
     return f'<img class="living-art {cls}" src="{BASE}assets/living/{esc(name)}.webp" width="320" height="240" alt="" aria-hidden="true" decoding="async" loading="lazy">'

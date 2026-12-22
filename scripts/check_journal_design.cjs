@@ -4,7 +4,7 @@ const { chromium, webkit } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const base = 'https://stusaurus.github.io/pet-cost-jp/';
+const base = 'https://choice-kurashi.com/pet-cost-jp/';
 const out = path.resolve('audit-results/journal');
 const images = new Map();
 

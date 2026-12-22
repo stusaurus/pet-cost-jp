@@ -17,7 +17,7 @@ class Page(HTMLParser):
         if self.schema: self.schemas.append(json.loads(data))
 
 SITE = Path("site")
-BASE_URL = "https://stusaurus.github.io/pet-cost-jp/"
+BASE_URL = "https://choice-kurashi.com/pet-cost-jp/"
 
 html_files = sorted(p for p in SITE.rglob("*.html") if p.name != "404.html" and not (p.parent == SITE and p.name.startswith("google")))
 expected = []

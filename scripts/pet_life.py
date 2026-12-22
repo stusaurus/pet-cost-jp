@@ -1,7 +1,7 @@
 """Small, source-checked editorial collection; no medical advice or product ranking."""
 from html import escape
 
-BASE = "https://stusaurus.github.io/pet-cost-jp/"
+BASE = "https://choice-kurashi.com/pet-cost-jp/"
 REVIEWED = "2026-12-02"
 ARTICLES = (
     {

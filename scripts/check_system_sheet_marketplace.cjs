@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const base='https://stusaurus.github.io/pet-cost-jp/';
+const base='https://choice-kurashi.com/pet-cost-jp/';
 const fixture=process.env.SYSTEM_SHEET_FIXTURE==='1';
 const groups={deotoilet:'デオトイレ',nyantomo:'ニャンとも清潔トイレ'};
 const specs={'4520699613443':['deotoilet',10,'standard'],'4520699677919':['deotoilet',20,'standard'],
@@ -44,7 +44,7 @@ function verifyLink(link,jan){
     });});
     await context.route('**/*',route=>{
       const u=new URL(route.request().url());
-      if(fixture&&u.origin==='https://stusaurus.github.io'&&u.pathname.startsWith('/pet-cost-jp/')){
+      if(fixture&&u.origin==='https://choice-kurashi.com'&&u.pathname.startsWith('/pet-cost-jp/')){
         const rel=u.pathname.slice('/pet-cost-jp/'.length);
         const f=path.resolve(root,'site',rel.endsWith('/')?rel+'index.html':rel);
         if(f.startsWith(path.join(root,'site')+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({path:f});
@@ -53,7 +53,7 @@ function verifyLink(link,jan){
       if(fixture&&u.hostname==='thumbnail.image.rakuten.co.jp'&&decodeURIComponent(u.pathname).startsWith('/@0_mall/fixture/')){
         return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAKklEQVR42mN88vopAymAiYFEwAJnxVXl4Ve6qG0SOTaMahjVgAMwkpq8AasTCIljIzEdAAAAAElFTkSuQmCC','base64')});
       }
-      if(!fixture&&u.origin==='https://stusaurus.github.io')return route.continue();
+      if(!fixture&&u.origin==='https://choice-kurashi.com')return route.continue();
       return route.abort();
     });
     const expected=new Map();

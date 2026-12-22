@@ -1,6 +1,6 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'../site'),base='https://stusaurus.github.io/pet-cost-jp/';
+const root=path.resolve(__dirname,'../site'),base='https://choice-kurashi.com/pet-cost-jp/';
 const output=path.resolve(__dirname,'../audit-results/sheet-presentation/pet-life');
 (async()=>{
  const results=[];
