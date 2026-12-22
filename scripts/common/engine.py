@@ -195,21 +195,35 @@ def choose_ranked(raw_items, category, limit=30):
     per_group = category.get('limit_per_group', False)
     if limit <= 0:
         return []
-    for item in normalized:
-        if per_group and group_counts[item['group']] >= limit:
-            continue
+    def accept(item):
         family = _family_key(item, category)
         if family and item["product_id"] not in family_keep:
-            continue
-
+            return False
         name_key = normalize_text(item["name"])
         direct = urllib.parse.parse_qs(urllib.parse.urlparse(item['url']).query).get('pc', [''])[0]
         if name_key in seen_names or (direct and direct in seen_targets):
-            continue
+            return False
         seen_names.add(name_key)
         if direct: seen_targets.add(direct)
         ranked.append(item)
         group_counts[item['group']] += 1
+        return True
+
+    for item in normalized:
+        if per_group and group_counts[item['group']] >= limit:
+            continue
+        accept(item)
         if not per_group and len(ranked) >= limit:
             break
+    # A condition with its own page (e.g. okara litter) must not vanish only
+    # because cheaper conditions fill the overall ranking: add the cheapest
+    # few of any listed group that got no row at all.
+    backfill = category.get('backfill_groups', [])
+    count = int(category.get('backfill_per_group', 3))
+    missing = [g for g in backfill if group_counts[g] == 0]
+    if missing and not per_group:
+        for item in normalized:
+            if item['group'] in missing and group_counts[item['group']] < count:
+                accept(item)
+        ranked.sort(key=lambda x: (x["unit_price"], -x.get("review_count", 0), -x.get("review_average", 0)))
     return ranked
