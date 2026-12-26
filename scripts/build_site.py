@@ -258,6 +258,42 @@ def sheet_size_overview(category, items):
             '<div class="size-overview-grid">' + ''.join(cards) + '</div></section>')
 
 
+def pet_sheet_answer(category, items):
+    """Answer first: the lowest postage-included unit price of each size."""
+    if category['id'] != 'pet-sheets':
+        return ''
+    cards, prices = [], []
+    for position, group in enumerate(('regular', 'wide', 'super_wide'), 1):
+        label = group_label(category, group)
+        included = [item for item in items if item.get('group') == group and str(item.get('postage_flag')) == '0']
+        if not included:
+            cards.append(f'<li class="sheet-answer-card" data-sheet-answer="{group}"><h3>{esc(label)}</h3>'
+                         '<p>いま、送料込みと確認できた候補がありません。</p>'
+                         f'<a class="text-link" href="{BASE_URL}categories/pet-sheets/{SHEET_SIZE_PATHS[group]}/">送料別も含めて見る →</a></li>')
+            continue
+        best = min(included, key=lambda item: (item['unit_price'], item['price']))
+        prices.append((best['unit_price'], label))
+        cards.append(
+            f'<li class="sheet-answer-card" data-sheet-answer="{group}"><h3>{esc(label)}</h3>'
+            f'<p class="sheet-answer-price"><strong>{yen(best["unit_price"])}</strong> / 1枚</p>'
+            f'<p class="sheet-answer-total">{quantity_text(category, best)}で{yen(best["price"])}（送料込み）'
+            f'<br>1日5枚なら約{int(best["quantity"] // 5)}日分</p>'
+            f'<p class="sheet-answer-name">{esc(display_name(best["name"]))}</p>'
+            f'<a class="btn" {affiliate_attrs(category, best, position, "sheet_answer")}>楽天で確認</a></li>')
+    if not prices:
+        return ''
+    low, label = min(prices)
+    heading = f'送料込みで安いのは、{esc(label)}で1枚{yen(low)}から'
+    return ('<section class="section sheet-answer" aria-labelledby="sheet-answer-heading">'
+            '<p class="step-label">PR・先に答え</p>'
+            f'<h2 id="sheet-answer-heading">{heading}</h2>'
+            '<p>1日5枚使うなら、30日で150枚です。1枚の値段はサイズで変わるので、同じサイズ同士で比べてください。</p>'
+            f'<ul class="sheet-answer-grid">{"".join(cards)}</ul>'
+            '<p class="condition-note">送料込みと表示された掲載商品だけの、1枚あたりの安い順です。'
+            '厚さや吸収力の順位ではありません。薄型は交換が増えることがあるため、いつもの厚さで選んでください。'
+            '価格・在庫・地域別の送料は楽天で確認してください。楽天アフィリエイト広告を利用しています。</p></section>')
+
+
 def monthly_pet_sheet_guide():
     """Show a crawlable use-case answer before requiring a size selection."""
     examples = [(1, 30), (3, 90), (5, 150), (10, 300)]
@@ -599,6 +635,7 @@ def category_page(category, items, categories, updated, fixed_group=None):
     <header class="page-intro wrap"><div class="category-intro-copy"><p class="home-kicker">うちの子の、いつもの用品</p><h1>{heading_html}</h1><p class="intro-copy">{esc(search_intro)}</p><span class="updated">最終更新 {esc(updated)}</span></div><div class="category-art">{care_art(category['id'], role='category')}</div></header>
     <main id="main" class="main wrap" data-metric="{category['metric']}" data-metric-label="{category['metric_label']}">
       {entry_navigation}
+      {pet_sheet_answer(category, items) if not fixed_group else ''}
       <section class="condition-panel" id="comparison-conditions" aria-labelledby="condition-heading" data-condition-panel>
         <div class="condition-heading-row"><div><div class="step-label"><span class="step-number">01</span>まずは、いつも使うものから</div><h2 id="condition-heading">{prompt}</h2></div><span class="condition-progress" data-condition-progress>条件を選ぶ <span aria-hidden="true">→</span> 比較する</span></div>
         <p class="condition-note">{fit_note}</p>
