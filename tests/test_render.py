@@ -195,7 +195,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("ペットシーツを選ぶときの確認ポイント", text)
         self.assertIn("実際に使うサイズを選んでから1枚単価を比較", text)
         self.assertIn(build_site.BASE_URL + "categories/cat-litter/", text)
-        self.assertEqual(len(Page(text).with_attr('data-affiliate-link')), 4)
+        self.assertEqual(len(Page(text).with_attr('data-affiliate-link')), 5)
 
     def test_even_median_and_reasons_use_current_condition(self):
         rows = [dict(self.item, product_id=str(i), unit_price=u, price=u * 200) for i, u in enumerate([4, 6, 10, 20])]
@@ -232,8 +232,8 @@ class RenderTests(unittest.TestCase):
         source = self.render([self.item])
         page = Page(source)
         links = [attrs for tag, attrs in page.tags if tag == 'a' and attrs.get('href', '').startswith('https://hb.afl.')]
-        self.assertEqual(len(links), 4)  # Answer, TOP3, selected angle, list
-        self.assertEqual({x['data-conversion-source'] for x in links}, {'featured_product', 'top3_snapshot', 'comparison_angle_unit', 'comparison_card'})
+        self.assertEqual(len(links), 5)  # First answer, selected-size answer, TOP3, selected angle, list
+        self.assertEqual({x['data-conversion-source'] for x in links}, {'sheet_answer', 'featured_product', 'top3_snapshot', 'comparison_angle_unit', 'comparison_card'})
         for link in links:
             self.assertEqual(link['data-item-name'], self.item['name'])
             self.assertEqual(link['target'], '_blank')
