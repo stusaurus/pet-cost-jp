@@ -233,7 +233,7 @@ class RenderTests(unittest.TestCase):
         page = Page(source)
         links = [attrs for tag, attrs in page.tags if tag == 'a' and attrs.get('href', '').startswith('https://hb.afl.')]
         self.assertEqual(len(links), 5)  # First answer, selected-size answer, TOP3, selected angle, list
-        self.assertEqual({x['data-conversion-source'] for x in links}, {'featured_product', 'top3_snapshot', 'comparison_angle_unit', 'comparison_card'})
+        self.assertEqual({x['data-conversion-source'] for x in links}, {'sheet_answer', 'featured_product', 'top3_snapshot', 'comparison_angle_unit', 'comparison_card'})
         for link in links:
             self.assertEqual(link['data-item-name'], self.item['name'])
             self.assertEqual(link['target'], '_blank')
