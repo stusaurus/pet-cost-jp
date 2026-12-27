@@ -330,6 +330,43 @@ def cat_litter_answer(category, items):
             '価格・在庫・地域別の送料は楽天で確認してください。楽天アフィリエイト広告を利用しています。</p></section>')
 
 
+def system_sheet_answer(category, items):
+    """Answer first, by toilet series: a cheaper sheet for another toilet is no answer."""
+    if category['id'] != 'system-toilet-sheets':
+        return ''
+    cards, prices = [], []
+    for group in category['groups']:
+        label = group_label(category, group)
+        offers = [item for item in items if item.get('group') == group]
+        if not offers:
+            continue
+        included = [item for item in offers if str(item.get('postage_flag')) == '0']
+        if not included:
+            cards.append(f'<li class="sheet-answer-card" data-system-answer="{group}"><h3>{esc(label)}</h3>'
+                         '<p>いま、送料込みと確認できた候補がありません。</p>'
+                         '<a class="text-link" href="#comparison-conditions">送料別も含めて見る →</a></li>')
+            continue
+        best = min(included, key=lambda item: (item['unit_price'], item['price']))
+        prices.append(f'{esc(label)}は1枚{yen(best["unit_price"])}')
+        cards.append(
+            f'<li class="sheet-answer-card" data-system-answer="{group}"><h3>{esc(label)}</h3>'
+            f'<p class="sheet-answer-price"><strong>{yen(best["unit_price"])}</strong> / 1枚</p>'
+            f'<p class="sheet-answer-total">{quantity_text(category, best)}で{yen(best["price"])}（送料込み）'
+            f'<br>週1枚の交換なら約{int(best["quantity"])}週間分</p>'
+            f'<p class="sheet-answer-name">{esc(display_name(best["name"]))}</p>'
+            f'<a class="btn" {affiliate_attrs(category, best, len(prices), "system_sheet_answer")}>楽天で確認</a></li>')
+    if not prices:
+        return ''
+    return ('<section class="section sheet-answer" aria-labelledby="system-answer-heading">'
+            '<p class="step-label">PR・先に答え</p>'
+            f'<h2 id="system-answer-heading">送料込みの最安は、{"、".join(prices)}から</h2>'
+            '<p>先に、使っているトイレ本体を確かめてください。シリーズが違うと、安くても合わないことがあります。</p>'
+            f'<ul class="sheet-answer-grid">{"".join(cards)}</ul>'
+            '<p class="condition-note">送料込みと表示された掲載商品だけの、シリーズ別の1枚あたりの安い順です。'
+            '週1枚は計算例で、交換の目安は商品の表示と猫の数で変わります。「各社共通」でも、本体の型番と寸法を販売ページで確認してください。'
+            '価格・在庫・地域別の送料は楽天で確認してください。楽天アフィリエイト広告を利用しています。</p></section>')
+
+
 def monthly_pet_sheet_guide():
     """Show a crawlable use-case answer before requiring a size selection."""
     examples = [(1, 30), (3, 90), (5, 150), (10, 300)]
@@ -673,6 +710,7 @@ def category_page(category, items, categories, updated, fixed_group=None):
       {entry_navigation}
       {pet_sheet_answer(category, items) if not fixed_group else ''}
       {cat_litter_answer(category, items) if not fixed_group else ''}
+      {system_sheet_answer(category, items)}
       <section class="condition-panel" id="comparison-conditions" aria-labelledby="condition-heading" data-condition-panel>
         <div class="condition-heading-row"><div><div class="step-label"><span class="step-number">01</span>まずは、いつも使うものから</div><h2 id="condition-heading">{prompt}</h2></div><span class="condition-progress" data-condition-progress>条件を選ぶ <span aria-hidden="true">→</span> 比較する</span></div>
         <p class="condition-note">{fit_note}</p>
